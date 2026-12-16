@@ -298,13 +298,17 @@
             </div>
             <h2 class="font-editorial text-2xl font-semibold text-espresso mb-1">Unlock Owner Mode</h2>
             <p class="text-sm text-muted mb-5">
-                Enter your owner passcode to upload new assignments, edit descriptions, or manage files. <span class="text-espresso font-medium">(Default demo PIN: 1234)</span>
+                Sign in with the owner email and password created in your Supabase project. Owner access is verified by Supabase Row Level Security.
             </p>
             <form onsubmit="submitPasscode(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Owner Passcode</label>
-                    <input type="password" id="passcodeInput" placeholder="Enter PIN (e.g., 1234)" required class="w-full px-4 py-3 rounded-xl bg-cream border border-stone text-espresso focus:outline-none focus:border-terracotta text-center tracking-widest text-lg font-semibold">
-                    <p id="passcodeError" class="hidden text-xs text-red-600 mt-1.5">Incorrect passcode. Try 1234.</p>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Owner email</label>
+                    <input type="email" id="ownerEmailInput" autocomplete="username" placeholder="you@example.com" required class="w-full px-4 py-3 rounded-xl bg-cream border border-stone text-espresso focus:outline-none focus:border-terracotta">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Password</label>
+                    <input type="password" id="passcodeInput" autocomplete="current-password" placeholder="Enter your password" required class="w-full px-4 py-3 rounded-xl bg-cream border border-stone text-espresso focus:outline-none focus:border-terracotta">
+                    <p id="passcodeError" class="hidden text-xs text-red-600 mt-1.5">Sign in failed. Check your email and password.</p>
                 </div>
                 <div class="flex items-center justify-end gap-2.5 pt-2">
                     <button type="button" onclick="closePasscodeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">
@@ -492,11 +496,9 @@
         </div>
     </div>
 
-    <!-- Firebase & Application Logic -->
+    <!-- Supabase & Application Logic -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
         // ==========================================
         // 1. REALISTIC DEMO SAMPLES (Built-in Data URLs so Preview & Download always work)
@@ -549,161 +551,22 @@ startxref
             return 'data:application/pdf;charset=utf-8,' + encodeURIComponent(pdf);
         }
 
-        const SAMPLE_RESOURCES = [
-            {
-                id: 'sample-1',
-                title: 'Digital Logic Design - 3-Bit Synchronous Counter.pdf',
-                category: 'Assignment PDF',
-                subject: 'Digital Logic Design',
-                batch: 'Sem III • Assignment 02',
-                description: 'Complete excitation table, K-map simplification using JK flip-flops, and state transition diagram.',
-                fileName: '3-Bit_Synchronous_Counter.pdf',
-                fileType: 'application/pdf',
-                fileSize: '420 KB',
-                createdAt: Date.now() - 86400000 * 1,
-                fileData: createSamplePdfDataUrl(
-                    'Digital Logic Design: 3-Bit Synchronous Up-Counter',
-                    'Course: MCA-204 | Flip-Flop Design & State Table Analysis',
-                    [
-                        '1. Objective: Design a 3-bit synchronous counter using negative edge-triggered JK Flip-Flops.',
-                        '2. State Sequence: 000 -> 001 -> 010 -> 011 -> 100 -> 101 -> 110 -> 111 -> 000.',
-                        '3. Excitation Equations:',
-                        '   - J0 = 1, K0 = 1 (Toggles on every clock pulse)',
-                        '   - J1 = Q0, K1 = Q0 (Toggles when LSB Q0 is HIGH)',
-                        '   - J2 = Q1 . Q0, K2 = Q1 . Q0 (Toggles when Q1 and Q0 are HIGH)',
-                        '4. Propagation Delay Advantage: All flip-flops share a common CLK signal.'
-                    ]
-                ),
-                isSample: true
-            },
-            {
-                id: 'sample-2',
-                title: 'String Permutation Recursion & Flowchart Output.png',
-                category: 'Output Image',
-                subject: 'Design & Analysis of Algorithms',
-                batch: 'Sem III • Lab Output 05',
-                description: 'High-resolution recursion tree and terminal execution output for backtracking string permutations.',
-                fileName: 'String_Permutation_Output.png',
-                fileType: 'image/svg+xml',
-                fileSize: '285 KB',
-                createdAt: Date.now() - 86400000 * 2,
-                fileData: createSampleSvgDataUrl(
-                    'Backtracking Output: Permutations of "ABC"',
-                    'terminal — bash — 80x24',
-                    [
-                        '$ gcc string_perm.c -o string_perm && ./string_perm',
-                        'Input String : ABC',
-                        'Total Permutations (3!) = 6',
-                        '----------------------------------------',
-                        '[1] ABC   [2] ACB   [3] BAC',
-                        '[4] BCA   [5] CAB   [6] CBA',
-                        'Time Complexity: O(n * n!) | Space: O(n)'
-                    ]
-                ),
-                isSample: true
-            },
-            {
-                id: 'sample-3',
-                title: 'Unix & Linux Shell Scripting Lab Manual.pdf',
-                category: 'Assignment PDF',
-                subject: 'Unix & Linux Programming',
-                batch: 'Sem III • Practical File',
-                description: 'Verified bash scripts covering process management, awk/sed text processing, and file permissions.',
-                fileName: 'Unix_Linux_Lab_Manual.pdf',
-                fileType: 'application/pdf',
-                fileSize: '1.1 MB',
-                createdAt: Date.now() - 86400000 * 4,
-                fileData: createSamplePdfDataUrl(
-                    'Unix & Linux Shell Scripting Lab Manual',
-                    'Practical Record | Bash, Grep, Awk & Process Signals',
-                    [
-                        'Experiment 1: Directory & Permission Automation using chmod & umask.',
-                        'Experiment 2: Log File Filtering with grep -E and awk field extraction.',
-                        'Experiment 3: Interactive Menu-Driven Calculator & Prime Checker in Bash.',
-                        'Experiment 4: Background Process Monitoring using ps, top, and kill signals.'
-                    ]
-                ),
-                isSample: true
-            },
-            {
-                id: 'sample-4',
-                title: 'Data Mining & Warehousing Unit 1-3 Revision Notes.pdf',
-                category: 'Important Document',
-                subject: 'Data Mining & Warehousing',
-                batch: 'Mid-Sem Exam Prep',
-                description: 'Concise exam summary covering OLAP cubes, Apriori association rules, and Decision Tree entropy.',
-                fileName: 'Data_Mining_Unit1_3_Notes.pdf',
-                fileType: 'application/pdf',
-                fileSize: '890 KB',
-                createdAt: Date.now() - 86400000 * 6,
-                fileData: createSamplePdfDataUrl(
-                    'Data Mining & Warehousing — Units 1 to 3 Summary',
-                    'Important Exam Notes | Star Schema, Apriori & Classification',
-                    [
-                        'Unit 1: KDD Process (Selection, Preprocessing, Transformation, Mining, Evaluation).',
-                        'Unit 2: Multidimensional Data Models — Star, Snowflake & Fact Constellation Schemas.',
-                        'Unit 3: Frequent Itemset Mining — Support, Confidence & Apriori Pruning Property.',
-                        'Unit 3B: Information Gain & Gini Index for Decision Tree Induction.'
-                    ]
-                ),
-                isSample: true
-            },
-            {
-                id: 'sample-5',
-                title: 'JK Flip-Flop Timing Waveform Capture.png',
-                category: 'Output Image',
-                subject: 'Digital Logic Design',
-                batch: 'Sem III • Simulation Output',
-                description: 'Logic analyzer timing diagram demonstrating race-around prevention and synchronous state transitions.',
-                fileName: 'JK_FlipFlop_Waveform.png',
-                fileType: 'image/svg+xml',
-                fileSize: '310 KB',
-                createdAt: Date.now() - 86400000 * 7,
-                fileData: createSampleSvgDataUrl(
-                    'Logic Analyzer Waveform: 3-Bit Counter',
-                    'GTKWave Simulation — CLK / Q0 / Q1 / Q2',
-                    [
-                        'CLK : _|¯|_|¯|_|¯|_|¯|_|¯|_|¯|_|¯|_|¯|_',
-                        'Q0  : ___|¯¯¯|___|¯¯¯|___|¯¯¯|___|¯¯¯|_',
-                        'Q1  : _______|¯¯¯¯¯¯¯|_______|¯¯¯¯¯¯¯|_',
-                        'Q2  : _______________|¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯|_',
-                        'DEC :  0   1   2   3   4   5   6   7  0'
-                    ]
-                ),
-                isSample: true
-            },
-            {
-                id: 'sample-6',
-                title: 'Software Engineering SRS Template & Rubric.pdf',
-                category: 'Important Document',
-                subject: 'Software Engineering',
-                batch: 'Project Guidelines',
-                description: 'Official IEEE 830 SRS formatting checklist, DFD Level-0/1 guidelines, and viva evaluation rubric.',
-                fileName: 'SE_SRS_Guidelines.pdf',
-                fileType: 'application/pdf',
-                fileSize: '540 KB',
-                createdAt: Date.now() - 86400000 * 9,
-                fileData: createSamplePdfDataUrl(
-                    'Software Requirements Specification (SRS) Guidelines',
-                    'IEEE 830 Standard Format & Submission Checklist',
-                    [
-                        'Section 1: Introduction, Purpose, Scope & System Overview.',
-                        'Section 2: Functional Requirements & Use-Case Specifications.',
-                        'Section 3: Non-Functional Requirements (Security, Latency, Reliability).',
-                        'Section 4: Data Flow Diagrams (Context Level-0 & Level-1) + ER Diagram.'
-                    ]
-                ),
-                isSample: true
-            }
-        ];
+        // No built-in demo files. Only resources stored in Supabase are displayed.
+        const SAMPLE_RESOURCES = [];
 
         // ==========================================
-        // 2. STATE & FIREBASE INITIALIZATION
+        // 2. STATE & SUPABASE INITIALIZATION
         // ==========================================
-        let db = null;
-        let auth = null;
+        // Replace these two values with: Supabase Dashboard > Project Settings > API.
+        const SUPABASE_URL = 'https://ocgsekrrcktyivykasce.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_K_92nLrOSCitLZ7417-uDA_AJYYEpJe';
+        // Create the owner user in Supabase Authentication, then paste that user's UUID here.
+        const OWNER_USER_ID = 'a0a488ba-0492-4ec1-915a-e9896451d2ab';
+        const STORAGE_BUCKET = 'academic-files'; // Create this bucket as PUBLIC for anonymous friend downloads.
+        // Never put a Supabase service_role/secret key in this browser file.
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
         let currentUser = null;
-        let appId = typeof __app_id !== 'undefined' ? __app_id : 'academic-folio-portal';
         let cloudResources = [];
         let allResources = [...SAMPLE_RESOURCES];
         let isOwnerMode = false;
@@ -711,56 +574,63 @@ startxref
         let viewMode = 'grid';
         let selectedFilePayload = null;
         let pendingDeleteId = null;
-        const OWNER_PIN = 'Siba@2006';
+        let resourcesChannel = null;
 
-        async function initFirebase() {
+        async function initSupabase() {
             try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    auth = getAuth(app);
-                    db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-
-                    onAuthStateChanged(auth, (user) => {
-                        currentUser = user;
-                        if (user) {
-                            subscribeToResources();
-                        }
-                    });
-                } else {
-                    document.getElementById('syncStatusText').textContent = 'Interactive Archive Ready';
+                if (SUPABASE_URL.includes('YOUR_') || SUPABASE_ANON_KEY.includes('YOUR_')) {
+                    document.getElementById('syncStatusText').textContent = 'Add Supabase project settings';
                     refreshUI();
+                    showToast('Add your Supabase URL and publishable key in index.html');
+                    return;
                 }
+                const { data: { session }, error } = await supabase.auth.getSession();
+                if (error) throw error;
+                currentUser = session?.user || null;
+                updateOwnerState();
+                await loadResources();
+                if (resourcesChannel) await supabase.removeChannel(resourcesChannel);
+                resourcesChannel = supabase.channel('academic-resources-live')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'academic_resources' }, () => loadResources())
+                    .subscribe();
+                supabase.auth.onAuthStateChange(async (_event, sessionNow) => {
+                    currentUser = sessionNow?.user || null;
+                    updateOwnerState();
+                    await loadResources();
+                });
             } catch (err) {
-                console.warn('Running in standalone mode:', err);
-                document.getElementById('syncStatusText').textContent = 'Interactive Archive Ready';
+                console.error('Supabase initialization error:', err);
+                document.getElementById('syncStatusText').textContent = 'Supabase connection error';
                 refreshUI();
+                showToast(err.message || 'Could not connect to Supabase');
             }
         }
 
-        function subscribeToResources() {
-            if (!db || !currentUser) return;
-            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'academic_resources');
-            onSnapshot(colRef, (snapshot) => {
-                cloudResources = snapshot.docs.map(docSnap => ({
-                    id: docSnap.id,
-                    ...docSnap.data()
-                }));
-                // Merge cloud resources with sample resources (hide samples if user uploaded real items, or keep both seamlessly)
-                allResources = cloudResources.length > 0
-                    ? [...cloudResources, ...SAMPLE_RESOURCES]
-                    : [...SAMPLE_RESOURCES];
-                document.getElementById('syncStatusText').textContent = 'Cloud Synced • Live for Friends';
-                refreshUI();
-            }, (error) => {
-                console.error('Sync error:', error);
+        function updateOwnerState() {
+            isOwnerMode = Boolean(currentUser && OWNER_USER_ID !== 'YOUR_OWNER_AUTH_USER_UUID' && currentUser.id === OWNER_USER_ID);
+            updateModeUI();
+        }
+
+        async function loadResources() {
+            const { data, error } = await supabase.from('academic_resources').select('*').order('created_at', { ascending: false });
+            if (error) {
+                console.error('Resource loading error:', error);
+                document.getElementById('syncStatusText').textContent = 'Could not sync resources';
+                return;
+            }
+            cloudResources = (data || []).map(item => {
+                const { data: publicData } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(item.storage_path);
+                return {
+                    id: item.id, title: item.title, category: item.category, subject: item.subject,
+                    batch: item.batch || '', description: item.description || '', fileName: item.file_name,
+                    fileType: item.file_type || '', fileSize: item.file_size ? formatBytes(item.file_size) : '',
+                    fileData: publicData.publicUrl, storage_path: item.storage_path,
+                    createdAt: item.created_at ? new Date(item.created_at).getTime() : Date.now(), isSample: false
+                };
             });
+            allResources = [...cloudResources, ...SAMPLE_RESOURCES];
+            document.getElementById('syncStatusText').textContent = 'Supabase Synced • Live for Friends';
+            refreshUI();
         }
 
         // ==========================================
@@ -1019,9 +889,11 @@ startxref
         // ==========================================
         window.handleModeToggle = function() {
             if (isOwnerMode) {
-                isOwnerMode = false;
-                updateModeUI();
-                showToast('Switched to Friend / Guest View');
+                supabase.auth.signOut().then(() => {
+                    currentUser = null;
+                    updateOwnerState();
+                    showToast('Signed out. Friend view is active.');
+                }).catch(err => showToast(err.message));
             } else {
                 document.getElementById('passcodeInput').value = '';
                 document.getElementById('passcodeError').classList.add('hidden');
@@ -1034,16 +906,29 @@ startxref
             document.getElementById('passcodeModal').classList.add('hidden');
         };
 
-        window.submitPasscode = function(e) {
+        window.submitPasscode = async function(e) {
             e.preventDefault();
-            const val = document.getElementById('passcodeInput').value.trim();
-            if (val === OWNER_PIN) {
-                isOwnerMode = true;
+            const email = document.getElementById('ownerEmailInput').value.trim();
+            const password = document.getElementById('passcodeInput').value;
+            const errorEl = document.getElementById('passcodeError');
+            errorEl.classList.add('hidden');
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                currentUser = data.user;
+                updateOwnerState();
+                if (!isOwnerMode) {
+                    await supabase.auth.signOut();
+                    currentUser = null;
+                    updateOwnerState();
+                    throw new Error('This account is not configured as the owner.');
+                }
                 closePasscodeModal();
-                updateModeUI();
-                showToast('Owner Mode unlocked! You can now upload & manage files.');
-            } else {
-                document.getElementById('passcodeError').classList.remove('hidden');
+                showToast('Owner signed in successfully.');
+            } catch (err) {
+                console.error('Owner sign-in error:', err);
+                errorEl.textContent = err.message || 'Sign in failed. Check your credentials.';
+                errorEl.classList.remove('hidden');
             }
         };
 
@@ -1100,48 +985,20 @@ startxref
         };
 
         function processSelectedFile(file) {
-            const sizeStr = formatBytes(file.size);
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('Please choose a file smaller than 10 MB.');
+                return;
+            }
+            selectedFilePayload = file;
             document.getElementById('selectedFileName').textContent = file.name;
-            document.getElementById('selectedFileMeta').textContent = `${file.type || 'Document'} • ${sizeStr}`;
-
-            // Auto-fill title & category if empty
+            document.getElementById('selectedFileMeta').textContent = `${file.type || 'Document'} • ${formatBytes(file.size)}`;
             const titleInput = document.getElementById('resTitle');
-            if (!titleInput.value) {
-                titleInput.value = file.name;
-            }
+            if (!titleInput.value) titleInput.value = file.name;
             const catSelect = document.getElementById('resCategory');
-            if (file.type.startsWith('image/')) {
-                catSelect.value = 'Output Image';
-            } else if (file.type === 'application/pdf') {
-                catSelect.value = 'Assignment PDF';
-            } else {
-                catSelect.value = 'Important Document';
-            }
-
-            // Read file for instant preview & download
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                let dataUrl = evt.target.result;
-                // Compress large images if needed so Firestore document stays well under 1MB limit
-                if (file.type.startsWith('image/') && file.size > 450000) {
-                    compressImage(dataUrl, (compressedUrl) => {
-                        selectedFilePayload = {
-                            fileName: file.name,
-                            fileType: 'image/jpeg',
-                            fileSize: sizeStr,
-                            fileData: compressedUrl
-                        };
-                    });
-                } else {
-                    selectedFilePayload = {
-                        fileName: file.name,
-                        fileType: file.type || 'application/octet-stream',
-                        fileSize: sizeStr,
-                        fileData: dataUrl
-                    };
-                }
-            };
-            reader.readAsDataURL(file);
+            if (file.type.startsWith('image/')) catSelect.value = 'Output Image';
+            else if (file.type === 'application/pdf') catSelect.value = 'Assignment PDF';
+            else catSelect.value = 'Important Document';
         }
 
         function compressImage(dataUrl, callback) {
@@ -1201,96 +1058,53 @@ startxref
 
         window.handleResourceSubmit = async function(e) {
             e.preventDefault();
+            if (!isOwnerMode || !currentUser || currentUser.id !== OWNER_USER_ID) {
+                showToast('Please sign in with the configured owner account.');
+                return;
+            }
             const editId = document.getElementById('editResourceId').value;
             const title = document.getElementById('resTitle').value.trim();
             const category = document.getElementById('resCategory').value;
             const subject = document.getElementById('resSubject').value.trim();
             const batch = document.getElementById('resBatch').value.trim();
             const description = document.getElementById('resDescription').value.trim();
-
             const progressWrap = document.getElementById('uploadProgressWrapper');
             const progressBar = document.getElementById('uploadProgressBar');
             const progressPct = document.getElementById('uploadProgressPercent');
-
             progressWrap.classList.remove('hidden');
-            progressBar.style.width = '45%';
-            progressPct.textContent = '45%';
-
+            progressBar.style.width = '15%';
+            progressPct.textContent = '15%';
             try {
                 if (editId) {
-                    // Updating existing item
-                    const existing = allResources.find(r => r.id === editId);
-                    const updatedFields = { title, category, subject, batch, description };
-
-                    if (db && currentUser && !existing?.isSample) {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'academic_resources', editId);
-                        await updateDoc(docRef, updatedFields);
-                    } else {
-                        Object.assign(existing, updatedFields);
-                        refreshUI();
-                    }
-                    progressBar.style.width = '100%';
-                    progressPct.textContent = '100%';
-                    setTimeout(() => {
-                        closeUploadModal();
-                        showToast('Resource details updated');
-                    }, 250);
+                    const { error } = await supabase.from('academic_resources').update({ title, category, subject, batch, description }).eq('id', editId);
+                    if (error) throw error;
+                    progressBar.style.width = '100%'; progressPct.textContent = '100%';
+                    await loadResources();
+                    closeUploadModal(); showToast('Resource details updated');
                     return;
                 }
-
-                // Creating new item
-                const fallbackFile = selectedFilePayload || {
-                    fileName: title.replace(/\s+/g, '_') + '.pdf',
-                    fileType: 'application/pdf',
-                    fileSize: '320 KB',
-                    fileData: createSamplePdfDataUrl(title, subject, [
-                        description || 'Uploaded academic assignment document.',
-                        'Shared via Academic Folio Portal.'
-                    ])
-                };
-
-                // Firestore has a 1MB doc limit; if fileData exceeds 900KB, store metadata + generated summary fallback in cloud while keeping full data in session
-                const isUnderFirestoreLimit = (fallbackFile.fileData || '').length < 900000;
-
-                const newRecord = {
-                    title,
-                    category,
-                    subject,
-                    batch,
-                    description,
-                    fileName: fallbackFile.fileName,
-                    fileType: fallbackFile.fileType,
-                    fileSize: fallbackFile.fileSize,
-                    fileData: isUnderFirestoreLimit ? fallbackFile.fileData : createSamplePdfDataUrl(title, subject, [
-                        `Original File: ${fallbackFile.fileName} (${fallbackFile.fileSize})`,
-                        description || 'Academic resource uploaded to portal.'
-                    ]),
-                    createdAt: Date.now()
-                };
-
-                progressBar.style.width = '80%';
-                progressPct.textContent = '80%';
-
-                if (db && currentUser) {
-                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'academic_resources');
-                    await addDoc(colRef, newRecord);
-                } else {
-                    allResources.unshift({ id: 'local-' + Date.now(), ...newRecord });
-                    refreshUI();
+                if (!(selectedFilePayload instanceof File)) throw new Error('Please select a file to upload.');
+                const file = selectedFilePayload;
+                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const storagePath = `${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
+                progressBar.style.width = '40%'; progressPct.textContent = '40%';
+                const { error: uploadError } = await supabase.storage.from(STORAGE_BUCKET).upload(storagePath, file, {
+                    cacheControl: '3600', upsert: false, contentType: file.type || 'application/octet-stream'
+                });
+                if (uploadError) throw uploadError;
+                progressBar.style.width = '75%'; progressPct.textContent = '75%';
+                const record = { title, category, subject, batch, description, file_name: file.name, file_type: file.type || 'application/octet-stream', file_size: file.size, storage_path: storagePath };
+                const { error: insertError } = await supabase.from('academic_resources').insert(record);
+                if (insertError) {
+                    await supabase.storage.from(STORAGE_BUCKET).remove([storagePath]);
+                    throw insertError;
                 }
-
-                progressBar.style.width = '100%';
-                progressPct.textContent = '100%';
-
-                setTimeout(() => {
-                    closeUploadModal();
-                    showToast('Published! Your friends can now view & download it.');
-                }, 250);
-
+                progressBar.style.width = '100%'; progressPct.textContent = '100%';
+                await loadResources();
+                closeUploadModal(); showToast('Published! Your friends can now view and download it.');
             } catch (err) {
-                console.error('Upload error:', err);
-                showToast('Saved locally for this session');
-                closeUploadModal();
+                console.error('Supabase save error:', err);
+                showToast(err.message || 'Could not save resource');
             }
         };
 
@@ -1314,15 +1128,17 @@ startxref
             if (!pendingDeleteId) return;
             const target = allResources.find(r => r.id === pendingDeleteId);
             try {
-                if (db && currentUser && target && !target.isSample) {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'academic_resources', pendingDeleteId));
-                } else {
-                    allResources = allResources.filter(r => r.id !== pendingDeleteId);
-                    refreshUI();
+                if (!isOwnerMode || !target || target.isSample) throw new Error('Only cloud resources can be deleted by the owner.');
+                const { error: deleteError } = await supabase.from('academic_resources').delete().eq('id', pendingDeleteId);
+                if (deleteError) throw deleteError;
+                if (target.storage_path) {
+                    const { error: storageError } = await supabase.storage.from(STORAGE_BUCKET).remove([target.storage_path]);
+                    if (storageError) console.warn('File cleanup failed; remove it from Storage later:', storageError);
                 }
+                await loadResources();
                 showToast('Resource removed from archive');
             } catch (err) {
-                console.error(err);
+                console.error(err); showToast(err.message || 'Could not delete resource');
             }
             closeDeleteModal();
         };
@@ -1380,18 +1196,13 @@ startxref
 
         window.downloadResource = function(id) {
             const item = allResources.find(r => r.id === id);
-            if (!item || !item.fileData) {
-                showToast('File not available for download');
-                return;
-            }
-
+            if (!item || !item.fileData) { showToast('File not available for download'); return; }
             const a = document.createElement('a');
-            a.href = item.fileData;
+            const url = item.isSample ? item.fileData : `${item.fileData}${item.fileData.includes('?') ? '&' : '?'}download=${encodeURIComponent(item.fileName || item.title)}`;
+            a.href = url; a.target = '_blank'; a.rel = 'noopener';
             a.download = item.fileName || item.title.replace(/\s+/g, '_');
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            showToast(`Downloading "${item.fileName || item.title}"`);
+            document.body.appendChild(a); a.click(); a.remove();
+            showToast(`Opening download for "${item.fileName || item.title}"`);
         };
 
         window.downloadAllManifest = function() {
@@ -1477,7 +1288,7 @@ startxref
         });
 
         // Boot
-        initFirebase();
+        initSupabase();
     </script>
 </body>
 </html>
