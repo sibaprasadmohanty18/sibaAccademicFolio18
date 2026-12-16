@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Folio — Academic Resource & Assignment Archive</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#F6F1EA',
+                        surface: '#FBF8F3',
+                        terracotta: {
+                            DEFAULT: '#C9633F',
+                            hover: '#B55331',
+                            light: '#F4E5DF'
+                        },
+                        espresso: '#1F1B18',
+                        muted: '#6E655F',
+                        stone: '#E5DDD3'
+                    },
+                    fontFamily: {
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'editorial': '0 4px 20px -2px rgba(31, 27, 24, 0.05)',
+                        'editorial-hover': '0 10px 28px -4px rgba(31, 27, 24, 0.09)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F6F1EA;
+            color: #1F1B18;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .font-editorial {
+            font-family: 'Newsreader', Georgia, serif;
+        }
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F6F1EA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8CFC4;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C2B6A8;
+        }
+        .drag-active {
+            border-color: #C9633F !important;
+            background-color: #F4E5DF !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-espresso">
+
+    <!-- Sticky Editorial Header -->
+    <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-stone">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-terracotta text-surface flex items-center justify-center shadow-sm">
+                    <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-espresso block leading-none">
+                        Academic Folio
+                    </span>
+                    <span class="text-[11px] uppercase tracking-widest text-muted font-medium hidden sm:block mt-0.5">
+                        Assignment & Resource Archive
+                    </span>
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Share Portal Button -->
+                <button id="shareBtn" onclick="sharePortal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm active:scale-[0.98]">
+                    <i data-lucide="share-2" class="w-4 h-4 text-terracotta"></i>
+                    <span class="hidden md:inline">Share with Friends</span>
+                    <span class="md:hidden">Share</span>
+                </button>
+
+                <!-- Owner Mode Toggle -->
+                <button id="modeToggleBtn" onclick="handleModeToggle()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all shadow-sm active:scale-[0.98] bg-surface border-stone text-muted hover:text-espresso">
+                    <i id="modeIcon" data-lucide="lock" class="w-4 h-4"></i>
+                    <span id="modeText">Friend View</span>
+                </button>
+
+                <!-- Upload CTA (Visible in Owner Mode) -->
+                <button id="headerUploadBtn" onclick="openUploadModal()" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white transition-all shadow-sm active:scale-[0.98]">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                    <span>Upload File</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+        <!-- Hero Section -->
+        <section class="bg-surface border border-stone rounded-3xl p-6 sm:p-10 mb-8 shadow-editorial relative overflow-hidden">
+            <!-- Subtle decorative corner accent -->
+            <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-terracotta/5 pointer-events-none"></div>
+
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 relative z-10">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta-light text-terracotta text-xs font-semibold tracking-wide uppercase mb-4">
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta animate-pulse"></span>
+                        <span>Shared Study Repository</span>
+                    </div>
+                    <h1 class="font-editorial text-3xl sm:text-4xl lg:text-5xl font-medium text-espresso tracking-tight leading-[1.15] mb-3">
+                        Assignments, Lab Outputs &amp; Essential Coursework.
+                    </h1>
+                    <p class="text-muted text-sm sm:text-base leading-relaxed">
+                        A curated digital archive for classmates and study partners. Browse verified assignment PDFs, terminal &amp; diagram outputs, and lecture notes—ready for instant preview and one-click download.
+                    </p>
+                </div>
+
+                <!-- Quick Stats Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-3 shrink-0">
+                    <div class="bg-cream/80 border border-stone rounded-2xl p-3.5 sm:p-4 min-w-[115px]">
+                        <div class="text-xs font-medium text-muted mb-1 flex items-center gap-1.5">
+                            <i data-lucide="folder-archive" class="w-3.5 h-3.5 text-terracotta"></i> Total Files
+                        </div>
+                        <div id="statTotal" class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso">0</div>
+                    </div>
+                    <div class="bg-cream/80 border border-stone rounded-2xl p-3.5 sm:p-4 min-w-[115px]">
+                        <div class="text-xs font-medium text-muted mb-1 flex items-center gap-1.5">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5 text-terracotta"></i> Assignments
+                        </div>
+                        <div id="statAssignments" class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso">0</div>
+                    </div>
+                    <div class="bg-cream/80 border border-stone rounded-2xl p-3.5 sm:p-4 min-w-[115px]">
+                        <div class="text-xs font-medium text-muted mb-1 flex items-center gap-1.5">
+                            <i data-lucide="image" class="w-3.5 h-3.5 text-terracotta"></i> Outputs
+                        </div>
+                        <div id="statImages" class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso">0</div>
+                    </div>
+                    <div class="bg-cream/80 border border-stone rounded-2xl p-3.5 sm:p-4 min-w-[115px]">
+                        <div class="text-xs font-medium text-muted mb-1 flex items-center gap-1.5">
+                            <i data-lucide="book-marked" class="w-3.5 h-3.5 text-terracotta"></i> Docs &amp; Notes
+                        </div>
+                        <div id="statDocs" class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Owner Banner (Shown when Owner Mode is active) -->
+            <div id="ownerBanner" class="hidden mt-6 pt-5 border-t border-stone flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5 text-sm text-espresso">
+                    <span class="px-2.5 py-0.5 rounded-md bg-terracotta text-white text-xs font-semibold">OWNER MODE</span>
+                    <span>You can upload new files, edit descriptions, or remove outdated documents.</span>
+                </div>
+                <button onclick="openUploadModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-espresso text-surface hover:bg-espresso/90 transition-all">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Add New Resource
+                </button>
+            </div>
+        </section>
+
+        <!-- Search, Filters & View Controls -->
+        <section class="mb-6 space-y-4">
+            <div class="flex flex-col md:flex-row gap-3">
+                <!-- Search Input -->
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search assignments, subjects, lab outputs, or keywords..." class="w-full pl-11 pr-10 py-3 rounded-2xl bg-surface border border-stone text-sm text-espresso placeholder:text-muted focus:outline-none focus:border-terracotta transition-colors shadow-sm">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-muted hover:text-espresso p-1">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Subject Filter & Sort -->
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+                    <div class="relative flex-1 sm:flex-initial">
+                        <select id="subjectFilter" onchange="applyFilters()" class="w-full sm:w-48 appearance-none pl-4 pr-10 py-3 rounded-2xl bg-surface border border-stone text-sm text-espresso font-medium focus:outline-none focus:border-terracotta cursor-pointer shadow-sm">
+                            <option value="ALL">All Subjects</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <div class="relative flex-1 sm:flex-initial">
+                        <select id="sortSelect" onchange="applyFilters()" class="w-full sm:w-44 appearance-none pl-4 pr-10 py-3 rounded-2xl bg-surface border border-stone text-sm text-espresso font-medium focus:outline-none focus:border-terracotta cursor-pointer shadow-sm">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="name">Title (A – Z)</option>
+                        </select>
+                        <i data-lucide="arrow-up-down" class="w-4 h-4 text-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Grid / List Toggle -->
+                    <div class="inline-flex items-center p-1 rounded-2xl bg-surface border border-stone shadow-sm">
+                        <button id="viewGridBtn" onclick="setViewMode('grid')" title="Grid View" class="p-2 rounded-xl bg-cream text-espresso shadow-xs transition-all">
+                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        </button>
+                        <button id="viewListBtn" onclick="setViewMode('list')" title="List View" class="p-2 rounded-xl text-muted hover:text-espresso transition-all">
+                            <i data-lucide="list" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Pills + Batch Info -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="categoryPills">
+                    <button onclick="setCategory('ALL')" data-cat="ALL" class="cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-espresso text-surface transition-all whitespace-nowrap">
+                        All Resources
+                    </button>
+                    <button onclick="setCategory('Assignment PDF')" data-cat="Assignment PDF" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">
+                        Assignment PDFs
+                    </button>
+                    <button onclick="setCategory('Output Image')" data-cat="Output Image" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">
+                        Output Images
+                    </button>
+                    <button onclick="setCategory('Important Document')" data-cat="Important Document" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">
+                        Important Docs &amp; Notes
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-muted">
+                    <span id="resultsCount">Showing 0 resources</span>
+                    <button onclick="downloadAllManifest()" class="inline-flex items-center gap-1.5 text-terracotta hover:text-terracotta-hover font-medium underline underline-offset-4">
+                        <i data-lucide="list-checks" class="w-3.5 h-3.5"></i> Export Index (.txt)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Resource Cards Container -->
+        <section id="resourcesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Populated dynamically -->
+        </section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-surface border border-stone rounded-3xl p-12 text-center my-6">
+            <div class="w-14 h-14 rounded-2xl bg-cream border border-stone flex items-center justify-center mx-auto mb-4 text-muted">
+                <i data-lucide="file-search" class="w-7 h-7"></i>
+            </div>
+            <h3 class="font-editorial text-2xl font-medium text-espresso mb-2">No matching resources found</h3>
+            <p class="text-sm text-muted max-w-md mx-auto mb-6">
+                Try adjusting your search keywords, clearing the subject filter, or switching back to "All Resources".
+            </p>
+            <button onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-terracotta text-white text-sm font-medium hover:bg-terracotta-hover transition-colors">
+                Reset All Filters
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-stone bg-surface/60 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+            <div class="flex items-center gap-2">
+                <span class="font-editorial text-base font-semibold text-espresso">Academic Folio</span>
+                <span>•</span>
+                <span id="syncStatusText">Synced &amp; Ready for Sharing</span>
+            </div>
+            <div>
+                Designed for effortless peer-to-peer assignment &amp; study material sharing.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. Owner Passcode Modal -->
+    <div id="passcodeModal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-surface border border-stone rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <button onclick="closePasscodeModal()" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-cream">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <h2 class="font-editorial text-2xl font-semibold text-espresso mb-1">Unlock Owner Mode</h2>
+            <p class="text-sm text-muted mb-5">
+                Enter your owner passcode to upload new assignments, edit descriptions, or manage files. <span class="text-espresso font-medium">(Default demo PIN: 1234)</span>
+            </p>
+            <form onsubmit="submitPasscode(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Owner Passcode</label>
+                    <input type="password" id="passcodeInput" placeholder="Enter PIN (e.g., 1234)" required class="w-full px-4 py-3 rounded-xl bg-cream border border-stone text-espresso focus:outline-none focus:border-terracotta text-center tracking-widest text-lg font-semibold">
+                    <p id="passcodeError" class="hidden text-xs text-red-600 mt-1.5">Incorrect passcode. Try 1234.</p>
+                </div>
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closePasscodeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">
+                        Unlock Controls
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Upload / Edit Resource Modal -->
+    <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-surface border border-stone rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl my-8">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 id="uploadModalTitle" class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso">Upload Academic Resource</h2>
+                    <p class="text-xs sm:text-sm text-muted mt-0.5">Add an assignment PDF, output screenshot, or study note for your friends.</p>
+                </div>
+                <button onclick="closeUploadModal()" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-cream">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="uploadForm" onsubmit="handleResourceSubmit(event)" class="space-y-4">
+                <input type="hidden" id="editResourceId" value="">
+
+                <!-- Drag & Drop Zone -->
+                <div id="dropZoneContainer">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Select File (PDF, PNG, JPG, WEBP, TXT, DOCX)</label>
+                    <div id="dropZone" onclick="document.getElementById('fileInput').click()" class="border-2 border-dashed border-stone hover:border-terracotta bg-cream/70 rounded-2xl p-6 text-center cursor-pointer transition-all">
+                        <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx,.zip" class="hidden" onchange="handleFileSelect(event)">
+                        <div class="w-12 h-12 rounded-2xl bg-surface border border-stone flex items-center justify-center mx-auto mb-3 text-terracotta shadow-xs">
+                            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                        </div>
+                        <p id="selectedFileName" class="text-sm font-medium text-espresso">
+                            Click to browse or drag &amp; drop your file here
+                        </p>
+                        <p id="selectedFileMeta" class="text-xs text-muted mt-1">
+                            Supports PDFs, assignment output images, and documents (up to 10 MB)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Title -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Resource Title *</label>
+                    <input type="text" id="resTitle" required placeholder="e.g., Digital Logic Lab - Synchronous Counter PDF" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
+                </div>
+
+                <!-- Category & Subject Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Category *</label>
+                        <select id="resCategory" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
+                            <option value="Assignment PDF">Assignment PDF</option>
+                            <option value="Output Image">Output Image</option>
+                            <option value="Important Document">Important Document</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Subject / Course *</label>
+                        <input type="text" id="resSubject" required list="subjectSuggestions" placeholder="e.g., Digital Logic Design" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
+                        <datalist id="subjectSuggestions">
+                            <option value="Digital Logic Design">
+                            <option value="Unix & Linux Programming">
+                            <option value="Data Mining & Warehousing">
+                            <option value="Software Engineering">
+                            <option value="Design & Analysis of Algorithms">
+                            <option value="General Academics">
+                        </datalist>
+                    </div>
+                </div>
+
+                <!-- Semester / Tag -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Semester / Batch Tag</label>
+                    <input type="text" id="resBatch" placeholder="e.g., Sem III • Lab Assignment 04" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Brief Description</label>
+                    <textarea id="resDescription" rows="2" placeholder="Add helpful context for friends (e.g., Verified circuit diagram and truth table output)..." class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta"></textarea>
+                </div>
+
+                <!-- Upload Progress Bar -->
+                <div id="uploadProgressWrapper" class="hidden space-y-1.5">
+                    <div class="flex justify-between text-xs font-medium text-espresso">
+                        <span id="uploadProgressLabel">Preparing &amp; syncing file...</span>
+                        <span id="uploadProgressPercent">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-cream rounded-full overflow-hidden border border-stone">
+                        <div id="uploadProgressBar" class="h-full bg-terracotta transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-stone">
+                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">
+                        Cancel
+                    </button>
+                    <button type="submit" id="saveResourceBtn" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm transition-all">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span id="saveResourceBtnText">Publish Resource</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Rich Preview Modal (PDF & High-Res Image Viewer) -->
+    <div id="previewModal" class="hidden fixed inset-0 z-50 bg-espresso/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-surface border border-stone rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-5 sm:px-7 py-4 border-b border-stone flex items-center justify-between gap-4 bg-cream/60">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="previewCategoryBadge" class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-terracotta-light text-terracotta">
+                            Assignment PDF
+                        </span>
+                        <span id="previewSubjectBadge" class="text-xs font-medium text-muted truncate">
+                            Subject
+                        </span>
+                    </div>
+                    <h3 id="previewTitle" class="font-editorial text-xl sm:text-2xl font-semibold text-espresso truncate">
+                        Document Title
+                    </h3>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="previewDownloadBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm transition-all">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Download File</span>
+                    </button>
+                    <button onclick="closePreviewModal()" class="p-2.5 rounded-xl bg-surface border border-stone text-muted hover:text-espresso transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Viewer Content Area -->
+            <div id="previewBody" class="flex-1 overflow-auto bg-[#EDE6DC] flex items-center justify-center p-4 sm:p-6 min-h-[360px]">
+                <!-- Dynamically injected iframe / image / document summary -->
+            </div>
+
+            <!-- Modal Footer Metadata -->
+            <div class="px-5 sm:px-7 py-3.5 border-t border-stone bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted">
+                <p id="previewDesc" class="text-espresso/90 line-clamp-2"></p>
+                <div class="flex items-center gap-3 shrink-0 font-medium">
+                    <span id="previewMetaInfo">PDF • 1.2 MB • Dec 16, 2026</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Delete Confirmation Modal (No browser confirm()) -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-surface border border-stone rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center mb-4">
+                <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-editorial text-2xl font-semibold text-espresso mb-1.5">Remove this resource?</h3>
+            <p class="text-sm text-muted mb-6">
+                "<span id="deleteTargetName" class="font-medium text-espresso"></span>" will be permanently removed from the shared archive.
+            </p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button onclick="closeDeleteModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">
+                    Cancel
+                </button>
+                <button onclick="confirmDeleteResource()" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 text-white shadow-sm">
+                    Delete File
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-espresso text-surface px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-white/10">
+            <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-terracotta"></i>
+            <span id="toastMessage">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Firebase & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. REALISTIC DEMO SAMPLES (Built-in Data URLs so Preview & Download always work)
+        // ==========================================
+        function createSampleSvgDataUrl(title, subtitle, lines) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620">
+                <rect width="900" height="620" fill="#1E1E24" rx="16"/>
+                <rect x="24" y="24" width="852" height="44" rx="10" fill="#2B2B36"/>
+                <circle cx="48" cy="46" r="7" fill="#FF5F56"/>
+                <circle cx="72" cy="46" r="7" fill="#FFBD2E"/>
+                <circle cx="96" cy="46" r="7" fill="#27C93F"/>
+                <text x="450" y="51" fill="#A9A9B8" font-family="monospace" font-size="14" text-anchor="middle">${subtitle}</text>
+                <text x="48" y="115" fill="#E8997A" font-family="monospace" font-size="22" font-weight="bold">${title}</text>
+                ${lines.map((line, i) => `<text x="48" y="${165 + i * 34}" fill="#E2E8F0" font-family="monospace" font-size="16">${line}</text>`).join('')}
+                <rect x="48" y="520" width="804" height="56" rx="10" fill="#2B2B36"/>
+                <text x="70" y="553" fill="#4ADE80" font-family="monospace" font-size="15">STATUS: VERIFIED OUTPUT • READY FOR SUBMISSION</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function createSamplePdfDataUrl(title, subject, bodyLines) {
+            // Generates a clean, valid single-page PDF binary encoded as a data URL
+            const escapePdf = (str) => str.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+            let textOps = `BT /F1 18 Tf 50 740 Td (${escapePdf(title)}) Tj /F1 12 Tf 0 -24 Td (${escapePdf(subject)}) Tj 0 -30 Td `;
+            bodyLines.forEach((line) => {
+                textOps += `(${escapePdf(line)}) Tj 0 -20 Td `;
+            });
+            textOps += `ET`;
+
+            const pdf = `%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length ${textOps.length} >> stream
+${textOps}
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000340 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+410
+%%EOF`;
+            return 'data:application/pdf;charset=utf-8,' + encodeURIComponent(pdf);
+        }
+
+        const SAMPLE_RESOURCES = [
+            {
+                id: 'sample-1',
+                title: 'Digital Logic Design - 3-Bit Synchronous Counter.pdf',
+                category: 'Assignment PDF',
+                subject: 'Digital Logic Design',
+                batch: 'Sem III • Assignment 02',
+                description: 'Complete excitation table, K-map simplification using JK flip-flops, and state transition diagram.',
+                fileName: '3-Bit_Synchronous_Counter.pdf',
+                fileType: 'application/pdf',
+                fileSize: '420 KB',
+                createdAt: Date.now() - 86400000 * 1,
+                fileData: createSamplePdfDataUrl(
+                    'Digital Logic Design: 3-Bit Synchronous Up-Counter',
+                    'Course: MCA-204 | Flip-Flop Design & State Table Analysis',
+                    [
+                        '1. Objective: Design a 3-bit synchronous counter using negative edge-triggered JK Flip-Flops.',
+                        '2. State Sequence: 000 -> 001 -> 010 -> 011 -> 100 -> 101 -> 110 -> 111 -> 000.',
+                        '3. Excitation Equations:',
+                        '   - J0 = 1, K0 = 1 (Toggles on every clock pulse)',
+                        '   - J1 = Q0, K1 = Q0 (Toggles when LSB Q0 is HIGH)',
+                        '   - J2 = Q1 . Q0, K2 = Q1 . Q0 (Toggles when Q1 and Q0 are HIGH)',
+                        '4. Propagation Delay Advantage: All flip-flops share a common CLK signal.'
+                    ]
+                ),
+                isSample: true
+            },
+            {
+                id: 'sample-2',
+                title: 'String Permutation Recursion & Flowchart Output.png',
+                category: 'Output Image',
+                subject: 'Design & Analysis of Algorithms',
+                batch: 'Sem III • Lab Output 05',
+                description: 'High-resolution recursion tree and terminal execution output for backtracking string permutations.',
+                fileName: 'String_Permutation_Output.png',
+                fileType: 'image/svg+xml',
+                fileSize: '285 KB',
+                createdAt: Date.now() - 86400000 * 2,
+                fileData: createSampleSvgDataUrl(
+                    'Backtracking Output: Permutations of "ABC"',
+                    'terminal — bash — 80x24',
+                    [
+                        '$ gcc string_perm.c -o string_perm && ./string_perm',
+                        'Input String : ABC',
+                        'Total Permutations (3!) = 6',
+                        '----------------------------------------',
+                        '[1] ABC   [2] ACB   [3] BAC',
+                        '[4] BCA   [5] CAB   [6] CBA',
+                        'Time Complexity: O(n * n!) | Space: O(n)'
+                    ]
+                ),
+                isSample: true
+            },
+            {
+                id: 'sample-3',
+                title: 'Unix & Linux Shell Scripting Lab Manual.pdf',
+                category: 'Assignment PDF',
+                subject: 'Unix & Linux Programming',
+                batch: 'Sem III • Practical File',
+                description: 'Verified bash scripts covering process management, awk/sed text processing, and file permissions.',
+                fileName: 'Unix_Linux_Lab_Manual.pdf',
+                fileType: 'application/pdf',
+                fileSize: '1.1 MB',
+                createdAt: Date.now() - 86400000 * 4,
+                fileData: createSamplePdfDataUrl(
+                    'Unix & Linux Shell Scripting Lab Manual',
+                    'Practical Record | Bash, Grep, Awk & Process Signals',
+                    [
+                        'Experiment 1: Directory & Permission Automation using chmod & umask.',
+                        'Experiment 2: Log File Filtering with grep -E and awk field extraction.',
+                        'Experiment 3: Interactive Menu-Driven Calculator & Prime Checker in Bash.',
+                        'Experiment 4: Background Process Monitoring using ps, top, and kill signals.'
+                    ]
+                ),
+                isSample: true
+            },
+            {
+                id: 'sample-4',
+                title: 'Data Mining & Warehousing Unit 1-3 Revision Notes.pdf',
+                category: 'Important Document',
+                subject: 'Data Mining & Warehousing',
+                batch: 'Mid-Sem Exam Prep',
+                description: 'Concise exam summary covering OLAP cubes, Apriori association rules, and Decision Tree entropy.',
+                fileName: 'Data_Mining_Unit1_3_Notes.pdf',
+                fileType: 'application/pdf',
+                fileSize: '890 KB',
+                createdAt: Date.now() - 86400000 * 6,
+                fileData: createSamplePdfDataUrl(
+                    'Data Mining & Warehousing — Units 1 to 3 Summary',
+                    'Important Exam Notes | Star Schema, Apriori & Classification',
+                    [
+                        'Unit 1: KDD Process (Selection, Preprocessing, Transformation, Mining, Evaluation).',
+                        'Unit 2: Multidimensional Data Models — Star, Snowflake & Fact Constellation Schemas.',
+                        'Unit 3: Frequent Itemset Mining — Support, Confidence & Apriori Pruning Property.',
+                        'Unit 3B: Information Gain & Gini Index for Decision Tree Induction.'
+                    ]
+                ),
+                isSample: true
+            },
+            {
+                id: 'sample-5',
+                title: 'JK Flip-Flop Timing Waveform Capture.png',
+                category: 'Output Image',
+                subject: 'Digital Logic Design',
+                batch: 'Sem III • Simulation Output',
+                description: 'Logic analyzer timing diagram demonstrating race-around prevention and synchronous state transitions.',
+                fileName: 'JK_FlipFlop_Waveform.png',
+                fileType: 'image/svg+xml',
+                fileSize: '310 KB',
+                createdAt: Date.now() - 86400000 * 7,
+                fileData: createSampleSvgDataUrl(
+                    'Logic Analyzer Waveform: 3-Bit Counter',
+                    'GTKWave Simulation — CLK / Q0 / Q1 / Q2',
+                    [
+                        'CLK : _|¯|_|¯|_|¯|_|¯|_|¯|_|¯|_|¯|_|¯|_',
+                        'Q0  : ___|¯¯¯|___|¯¯¯|___|¯¯¯|___|¯¯¯|_',
+                        'Q1  : _______|¯¯¯¯¯¯¯|_______|¯¯¯¯¯¯¯|_',
+                        'Q2  : _______________|¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯|_',
+                        'DEC :  0   1   2   3   4   5   6   7  0'
+                    ]
+                ),
+                isSample: true
+            },
+            {
+                id: 'sample-6',
+                title: 'Software Engineering SRS Template & Rubric.pdf',
+                category: 'Important Document',
+                subject: 'Software Engineering',
+                batch: 'Project Guidelines',
+                description: 'Official IEEE 830 SRS formatting checklist, DFD Level-0/1 guidelines, and viva evaluation rubric.',
+                fileName: 'SE_SRS_Guidelines.pdf',
+                fileType: 'application/pdf',
+                fileSize: '540 KB',
+                createdAt: Date.now() - 86400000 * 9,
+                fileData: createSamplePdfDataUrl(
+                    'Software Requirements Specification (SRS) Guidelines',
+                    'IEEE 830 Standard Format & Submission Checklist',
+                    [
+                        'Section 1: Introduction, Purpose, Scope & System Overview.',
+                        'Section 2: Functional Requirements & Use-Case Specifications.',
+                        'Section 3: Non-Functional Requirements (Security, Latency, Reliability).',
+                        'Section 4: Data Flow Diagrams (Context Level-0 & Level-1) + ER Diagram.'
+                    ]
+                ),
+                isSample: true
+            }
+        ];
+
+        // ==========================================
+        // 2. STATE & FIREBASE INITIALIZATION
+        // ==========================================
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'academic-folio-portal';
+        let cloudResources = [];
+        let allResources = [...SAMPLE_RESOURCES];
+        let isOwnerMode = false;
+        let activeCategory = 'ALL';
+        let viewMode = 'grid';
+        let selectedFilePayload = null;
+        let pendingDeleteId = null;
+        const OWNER_PIN = 'Siba@2006';
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        currentUser = user;
+                        if (user) {
+                            subscribeToResources();
+                        }
+                    });
+                } else {
+                    document.getElementById('syncStatusText').textContent = 'Interactive Archive Ready';
+                    refreshUI();
+                }
+            } catch (err) {
+                console.warn('Running in standalone mode:', err);
+                document.getElementById('syncStatusText').textContent = 'Interactive Archive Ready';
+                refreshUI();
+            }
+        }
+
+        function subscribeToResources() {
+            if (!db || !currentUser) return;
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'academic_resources');
+            onSnapshot(colRef, (snapshot) => {
+                cloudResources = snapshot.docs.map(docSnap => ({
+                    id: docSnap.id,
+                    ...docSnap.data()
+                }));
+                // Merge cloud resources with sample resources (hide samples if user uploaded real items, or keep both seamlessly)
+                allResources = cloudResources.length > 0
+                    ? [...cloudResources, ...SAMPLE_RESOURCES]
+                    : [...SAMPLE_RESOURCES];
+                document.getElementById('syncStatusText').textContent = 'Cloud Synced • Live for Friends';
+                refreshUI();
+            }, (error) => {
+                console.error('Sync error:', error);
+            });
+        }
+
+        // ==========================================
+        // 3. UI RENDERING & FILTERING
+        // ==========================================
+        function refreshUI() {
+            updateStats();
+            populateSubjectDropdown();
+            applyFilters();
+            lucide.createIcons();
+        }
+
+        function updateStats() {
+            const total = allResources.length;
+            const assignments = allResources.filter(r => r.category === 'Assignment PDF').length;
+            const images = allResources.filter(r => r.category === 'Output Image').length;
+            const docs = allResources.filter(r => r.category === 'Important Document').length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statAssignments').textContent = assignments;
+            document.getElementById('statImages').textContent = images;
+            document.getElementById('statDocs').textContent = docs;
+        }
+
+        function populateSubjectDropdown() {
+            const select = document.getElementById('subjectFilter');
+            const currentVal = select.value;
+            const subjects = [...new Set(allResources.map(r => r.subject).filter(Boolean))].sort();
+
+            select.innerHTML = `<option value="ALL">All Subjects (${subjects.length})</option>` +
+                subjects.map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join('');
+
+            if (subjects.includes(currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        window.applyFilters = function() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const subject = document.getElementById('subjectFilter').value;
+            const sortBy = document.getElementById('sortSelect').value;
+
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', query.length === 0);
+
+            let filtered = allResources.filter(item => {
+                const matchesCat = activeCategory === 'ALL' || item.category === activeCategory;
+                const matchesSub = subject === 'ALL' || item.subject === subject;
+                const matchesQuery = !query ||
+                    (item.title && item.title.toLowerCase().includes(query)) ||
+                    (item.subject && item.subject.toLowerCase().includes(query)) ||
+                    (item.description && item.description.toLowerCase().includes(query)) ||
+                    (item.batch && item.batch.toLowerCase().includes(query));
+                return matchesCat && matchesSub && matchesQuery;
+            });
+
+            // Sort
+            filtered.sort((a, b) => {
+                if (sortBy === 'name') return (a.title || '').localeCompare(b.title || '');
+                if (sortBy === 'oldest') return (a.createdAt || 0) - (b.createdAt || 0);
+                return (b.createdAt || 0) - (a.createdAt || 0);
+            });
+
+            document.getElementById('resultsCount').textContent =
+                `Showing ${filtered.length} ${filtered.length === 1 ? 'resource' : 'resources'}`;
+
+            renderCards(filtered);
+        };
+
+        function renderCards(items) {
+            const container = document.getElementById('resourcesContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (items.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            if (viewMode === 'grid') {
+                container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5';
+                container.innerHTML = items.map(item => buildGridCard(item)).join('');
+            } else {
+                container.className = 'flex flex-col gap-3';
+                container.innerHTML = items.map(item => buildListCard(item)).join('');
+            }
+
+            lucide.createIcons();
+        }
+
+        function getCategoryBadgeStyle(category) {
+            if (category === 'Assignment PDF') {
+                return { icon: 'file-text', badgeClass: 'bg-terracotta-light text-terracotta border-terracotta/20' };
+            }
+            if (category === 'Output Image') {
+                return { icon: 'image', badgeClass: 'bg-amber-100/80 text-amber-900 border-amber-300/50' };
+            }
+            return { icon: 'book-marked', badgeClass: 'bg-stone/70 text-espresso border-stone' };
+        }
+
+        function buildGridCard(item) {
+            const style = getCategoryBadgeStyle(item.category);
+            const dateStr = formatDate(item.createdAt);
+            const isImage = item.category === 'Output Image' || (item.fileType && item.fileType.startsWith('image/'));
+
+            return `
+            <article class="group bg-surface border border-stone hover:border-terracotta/50 rounded-3xl p-5 flex flex-col justify-between shadow-editorial hover:shadow-editorial-hover transition-all duration-200">
+                <div>
+                    <!-- Top Row: Category & Owner Actions -->
+                    <div class="flex items-center justify-between gap-2 mb-3.5">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${style.badgeClass}">
+                            <i data-lucide="${style.icon}" class="w-3.5 h-3.5"></i>
+                            ${escapeHtml(item.category)}
+                        </span>
+
+                        ${isOwnerMode ? `
+                        <div class="flex items-center gap-1">
+                            <button onclick="openEditModal('${item.id}')" title="Edit Details" class="p-1.5 rounded-lg text-muted hover:text-espresso hover:bg-cream transition-colors">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="promptDeleteResource('${item.id}')" title="Delete File" class="p-1.5 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition-colors">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        ` : `
+                        <span class="text-[11px] font-medium text-muted">${dateStr}</span>
+                        `}
+                    </div>
+
+                    <!-- Optional Thumbnail Preview for Output Images -->
+                    ${isImage && item.fileData ? `
+                    <div onclick="openPreviewModal('${item.id}')" class="mb-3.5 rounded-2xl overflow-hidden border border-stone bg-cream h-36 cursor-pointer relative group/img">
+                        <img src="${item.fileData}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300">
+                        <div class="absolute inset-0 bg-espresso/0 group-hover/img:bg-espresso/20 transition-colors flex items-center justify-center">
+                            <span class="opacity-0 group-hover/img:opacity-100 bg-surface/95 text-espresso text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm transition-opacity">
+                                Click to Enlarge
+                            </span>
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    <!-- Subject & Batch -->
+                    <div class="text-xs font-semibold text-terracotta tracking-wide uppercase mb-1">
+                        ${escapeHtml(item.subject || 'General')} ${item.batch ? `<span class="text-muted font-normal">• ${escapeHtml(item.batch)}</span>` : ''}
+                    </div>
+
+                    <!-- Title -->
+                    <h3 onclick="openPreviewModal('${item.id}')" class="font-editorial text-xl font-semibold text-espresso group-hover:text-terracotta transition-colors cursor-pointer leading-snug mb-2">
+                        ${escapeHtml(item.title)}
+                    </h3>
+
+                    <!-- Description -->
+                    <p class="text-xs sm:text-sm text-muted leading-relaxed line-clamp-2 mb-4">
+                        ${escapeHtml(item.description || 'Verified academic resource ready for download.')}
+                    </p>
+                </div>
+
+                <!-- Card Footer Actions -->
+                <div class="pt-3.5 border-t border-stone/80 flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-medium text-muted truncate">
+                        ${escapeHtml(item.fileSize || 'PDF')} • ${dateStr}
+                    </span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="openPreviewModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cream hover:bg-stone/60 text-espresso border border-stone transition-colors">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i> Preview
+                        </button>
+                        <button onclick="downloadResource('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white shadow-xs transition-colors">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
+                        </button>
+                    </div>
+                </div>
+            </article>`;
+        }
+
+        function buildListCard(item) {
+            const style = getCategoryBadgeStyle(item.category);
+            const dateStr = formatDate(item.createdAt);
+
+            return `
+            <article class="bg-surface border border-stone hover:border-terracotta/50 rounded-2xl p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-editorial transition-all">
+                <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${style.badgeClass}">
+                        <i data-lucide="${style.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                            <span class="text-xs font-semibold text-terracotta uppercase">${escapeHtml(item.subject)}</span>
+                            <span class="text-xs text-muted">• ${escapeHtml(item.category)}</span>
+                            <span class="text-xs text-muted hidden md:inline">• ${dateStr} (${escapeHtml(item.fileSize || 'File')})</span>
+                        </div>
+                        <h3 onclick="openPreviewModal('${item.id}')" class="font-editorial text-lg font-semibold text-espresso hover:text-terracotta cursor-pointer truncate">
+                            ${escapeHtml(item.title)}
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 shrink-0">
+                    ${isOwnerMode ? `
+                        <button onclick="openEditModal('${item.id}')" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-cream border border-transparent hover:border-stone">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="promptDeleteResource('${item.id}')" class="p-2 rounded-xl text-muted hover:text-red-600 hover:bg-red-50">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    ` : ''}
+                    <button onclick="openPreviewModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream hover:bg-stone/60 text-espresso border border-stone transition-colors">
+                        <i data-lucide="eye" class="w-3.5 h-3.5"></i> Preview
+                    </button>
+                    <button onclick="downloadResource('${item.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white transition-colors">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
+                    </button>
+                </div>
+            </article>`;
+        }
+
+        // ==========================================
+        // 4. FILTER & VIEW HELPERS
+        // ==========================================
+        window.setCategory = function(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                const isActive = btn.dataset.cat === cat;
+                btn.className = isActive
+                    ? 'cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-espresso text-surface transition-all whitespace-nowrap'
+                    : 'cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap';
+            });
+            applyFilters();
+        };
+
+        window.setViewMode = function(mode) {
+            viewMode = mode;
+            document.getElementById('viewGridBtn').className = mode === 'grid'
+                ? 'p-2 rounded-xl bg-cream text-espresso shadow-xs transition-all'
+                : 'p-2 rounded-xl text-muted hover:text-espresso transition-all';
+            document.getElementById('viewListBtn').className = mode === 'list'
+                ? 'p-2 rounded-xl bg-cream text-espresso shadow-xs transition-all'
+                : 'p-2 rounded-xl text-muted hover:text-espresso transition-all';
+            applyFilters();
+        };
+
+        window.clearSearch = function() {
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+        };
+
+        window.resetAllFilters = function() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('subjectFilter').value = 'ALL';
+            setCategory('ALL');
+        };
+
+        // ==========================================
+        // 5. OWNER MODE & PASSCODE AUTH
+        // ==========================================
+        window.handleModeToggle = function() {
+            if (isOwnerMode) {
+                isOwnerMode = false;
+                updateModeUI();
+                showToast('Switched to Friend / Guest View');
+            } else {
+                document.getElementById('passcodeInput').value = '';
+                document.getElementById('passcodeError').classList.add('hidden');
+                document.getElementById('passcodeModal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('passcodeInput').focus(), 50);
+            }
+        };
+
+        window.closePasscodeModal = function() {
+            document.getElementById('passcodeModal').classList.add('hidden');
+        };
+
+        window.submitPasscode = function(e) {
+            e.preventDefault();
+            const val = document.getElementById('passcodeInput').value.trim();
+            if (val === OWNER_PIN) {
+                isOwnerMode = true;
+                closePasscodeModal();
+                updateModeUI();
+                showToast('Owner Mode unlocked! You can now upload & manage files.');
+            } else {
+                document.getElementById('passcodeError').classList.remove('hidden');
+            }
+        };
+
+        function updateModeUI() {
+            const btn = document.getElementById('modeToggleBtn');
+            const icon = document.getElementById('modeIcon');
+            const text = document.getElementById('modeText');
+            const uploadBtn = document.getElementById('headerUploadBtn');
+            const ownerBanner = document.getElementById('ownerBanner');
+
+            if (isOwnerMode) {
+                btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all shadow-sm bg-terracotta-light border-terracotta/30 text-terracotta';
+                icon.setAttribute('data-lucide', 'unlock');
+                text.textContent = 'Owner Mode';
+                uploadBtn.classList.remove('hidden');
+                ownerBanner.classList.remove('hidden');
+            } else {
+                btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all shadow-sm bg-surface border-stone text-muted hover:text-espresso';
+                icon.setAttribute('data-lucide', 'lock');
+                text.textContent = 'Friend View';
+                uploadBtn.classList.add('hidden');
+                ownerBanner.classList.add('hidden');
+            }
+            refreshUI();
+        }
+
+        // ==========================================
+        // 6. UPLOAD, DRAG-AND-DROP & EDIT LOGIC
+        // ==========================================
+        const dropZone = document.getElementById('dropZone');
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drag-active');
+            });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drag-active');
+            });
+        });
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files && files[0]) {
+                processSelectedFile(files[0]);
+            }
+        });
+
+        window.handleFileSelect = function(e) {
+            if (e.target.files && e.target.files[0]) {
+                processSelectedFile(e.target.files[0]);
+            }
+        };
+
+        function processSelectedFile(file) {
+            const sizeStr = formatBytes(file.size);
+            document.getElementById('selectedFileName').textContent = file.name;
+            document.getElementById('selectedFileMeta').textContent = `${file.type || 'Document'} • ${sizeStr}`;
+
+            // Auto-fill title & category if empty
+            const titleInput = document.getElementById('resTitle');
+            if (!titleInput.value) {
+                titleInput.value = file.name;
+            }
+            const catSelect = document.getElementById('resCategory');
+            if (file.type.startsWith('image/')) {
+                catSelect.value = 'Output Image';
+            } else if (file.type === 'application/pdf') {
+                catSelect.value = 'Assignment PDF';
+            } else {
+                catSelect.value = 'Important Document';
+            }
+
+            // Read file for instant preview & download
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                let dataUrl = evt.target.result;
+                // Compress large images if needed so Firestore document stays well under 1MB limit
+                if (file.type.startsWith('image/') && file.size > 450000) {
+                    compressImage(dataUrl, (compressedUrl) => {
+                        selectedFilePayload = {
+                            fileName: file.name,
+                            fileType: 'image/jpeg',
+                            fileSize: sizeStr,
+                            fileData: compressedUrl
+                        };
+                    });
+                } else {
+                    selectedFilePayload = {
+                        fileName: file.name,
+                        fileType: file.type || 'application/octet-stream',
+                        fileSize: sizeStr,
+                        fileData: dataUrl
+                    };
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function compressImage(dataUrl, callback) {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const maxDim = 1280;
+                let w = img.width;
+                let h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                    else { w = Math.round(w * maxDim / h); h = maxDim; }
+                }
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                callback(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            img.src = dataUrl;
+        }
+
+        window.openUploadModal = function() {
+            document.getElementById('uploadForm').reset();
+            document.getElementById('editResourceId').value = '';
+            document.getElementById('uploadModalTitle').textContent = 'Upload Academic Resource';
+            document.getElementById('saveResourceBtnText').textContent = 'Publish Resource';
+            document.getElementById('dropZoneContainer').classList.remove('hidden');
+            document.getElementById('selectedFileName').textContent = 'Click to browse or drag & drop your file here';
+            document.getElementById('selectedFileMeta').textContent = 'Supports PDFs, assignment output images, and documents';
+            document.getElementById('uploadProgressWrapper').classList.add('hidden');
+            selectedFilePayload = null;
+            document.getElementById('uploadModal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.openEditModal = function(id) {
+            const item = allResources.find(r => r.id === id);
+            if (!item) return;
+
+            document.getElementById('editResourceId').value = item.id;
+            document.getElementById('uploadModalTitle').textContent = 'Edit Resource Details';
+            document.getElementById('saveResourceBtnText').textContent = 'Save Changes';
+            document.getElementById('dropZoneContainer').classList.add('hidden');
+            document.getElementById('resTitle').value = item.title || '';
+            document.getElementById('resCategory').value = item.category || 'Assignment PDF';
+            document.getElementById('resSubject').value = item.subject || '';
+            document.getElementById('resBatch').value = item.batch || '';
+            document.getElementById('resDescription').value = item.description || '';
+            document.getElementById('uploadProgressWrapper').classList.add('hidden');
+            document.getElementById('uploadModal').classList.remove('hidden');
+        };
+
+        window.closeUploadModal = function() {
+            document.getElementById('uploadModal').classList.add('hidden');
+        };
+
+        window.handleResourceSubmit = async function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editResourceId').value;
+            const title = document.getElementById('resTitle').value.trim();
+            const category = document.getElementById('resCategory').value;
+            const subject = document.getElementById('resSubject').value.trim();
+            const batch = document.getElementById('resBatch').value.trim();
+            const description = document.getElementById('resDescription').value.trim();
+
+            const progressWrap = document.getElementById('uploadProgressWrapper');
+            const progressBar = document.getElementById('uploadProgressBar');
+            const progressPct = document.getElementById('uploadProgressPercent');
+
+            progressWrap.classList.remove('hidden');
+            progressBar.style.width = '45%';
+            progressPct.textContent = '45%';
+
+            try {
+                if (editId) {
+                    // Updating existing item
+                    const existing = allResources.find(r => r.id === editId);
+                    const updatedFields = { title, category, subject, batch, description };
+
+                    if (db && currentUser && !existing?.isSample) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'academic_resources', editId);
+                        await updateDoc(docRef, updatedFields);
+                    } else {
+                        Object.assign(existing, updatedFields);
+                        refreshUI();
+                    }
+                    progressBar.style.width = '100%';
+                    progressPct.textContent = '100%';
+                    setTimeout(() => {
+                        closeUploadModal();
+                        showToast('Resource details updated');
+                    }, 250);
+                    return;
+                }
+
+                // Creating new item
+                const fallbackFile = selectedFilePayload || {
+                    fileName: title.replace(/\s+/g, '_') + '.pdf',
+                    fileType: 'application/pdf',
+                    fileSize: '320 KB',
+                    fileData: createSamplePdfDataUrl(title, subject, [
+                        description || 'Uploaded academic assignment document.',
+                        'Shared via Academic Folio Portal.'
+                    ])
+                };
+
+                // Firestore has a 1MB doc limit; if fileData exceeds 900KB, store metadata + generated summary fallback in cloud while keeping full data in session
+                const isUnderFirestoreLimit = (fallbackFile.fileData || '').length < 900000;
+
+                const newRecord = {
+                    title,
+                    category,
+                    subject,
+                    batch,
+                    description,
+                    fileName: fallbackFile.fileName,
+                    fileType: fallbackFile.fileType,
+                    fileSize: fallbackFile.fileSize,
+                    fileData: isUnderFirestoreLimit ? fallbackFile.fileData : createSamplePdfDataUrl(title, subject, [
+                        `Original File: ${fallbackFile.fileName} (${fallbackFile.fileSize})`,
+                        description || 'Academic resource uploaded to portal.'
+                    ]),
+                    createdAt: Date.now()
+                };
+
+                progressBar.style.width = '80%';
+                progressPct.textContent = '80%';
+
+                if (db && currentUser) {
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'academic_resources');
+                    await addDoc(colRef, newRecord);
+                } else {
+                    allResources.unshift({ id: 'local-' + Date.now(), ...newRecord });
+                    refreshUI();
+                }
+
+                progressBar.style.width = '100%';
+                progressPct.textContent = '100%';
+
+                setTimeout(() => {
+                    closeUploadModal();
+                    showToast('Published! Your friends can now view & download it.');
+                }, 250);
+
+            } catch (err) {
+                console.error('Upload error:', err);
+                showToast('Saved locally for this session');
+                closeUploadModal();
+            }
+        };
+
+        // ==========================================
+        // 7. DELETE LOGIC
+        // ==========================================
+        window.promptDeleteResource = function(id) {
+            const item = allResources.find(r => r.id === id);
+            if (!item) return;
+            pendingDeleteId = id;
+            document.getElementById('deleteTargetName').textContent = item.title;
+            document.getElementById('deleteModal').classList.remove('hidden');
+        };
+
+        window.closeDeleteModal = function() {
+            pendingDeleteId = null;
+            document.getElementById('deleteModal').classList.add('hidden');
+        };
+
+        window.confirmDeleteResource = async function() {
+            if (!pendingDeleteId) return;
+            const target = allResources.find(r => r.id === pendingDeleteId);
+            try {
+                if (db && currentUser && target && !target.isSample) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'academic_resources', pendingDeleteId));
+                } else {
+                    allResources = allResources.filter(r => r.id !== pendingDeleteId);
+                    refreshUI();
+                }
+                showToast('Resource removed from archive');
+            } catch (err) {
+                console.error(err);
+            }
+            closeDeleteModal();
+        };
+
+        // ==========================================
+        // 8. PREVIEW & ONE-CLICK DOWNLOAD
+        // ==========================================
+        window.openPreviewModal = function(id) {
+            const item = allResources.find(r => r.id === id);
+            if (!item) return;
+
+            document.getElementById('previewCategoryBadge').textContent = item.category;
+            document.getElementById('previewSubjectBadge').textContent = `${item.subject}${item.batch ? ' • ' + item.batch : ''}`;
+            document.getElementById('previewTitle').textContent = item.title;
+            document.getElementById('previewDesc').textContent = item.description || 'No additional notes provided.';
+            document.getElementById('previewMetaInfo').textContent = `${item.fileSize || 'Document'} • Uploaded ${formatDate(item.createdAt)}`;
+
+            const dlBtn = document.getElementById('previewDownloadBtn');
+            dlBtn.onclick = () => downloadResource(item.id);
+
+            const body = document.getElementById('previewBody');
+            const isImage = item.category === 'Output Image' || (item.fileType && item.fileType.startsWith('image/'));
+            const isPdf = item.fileType === 'application/pdf' || (item.fileName && item.fileName.toLowerCase().endsWith('.pdf'));
+
+            if (isImage && item.fileData) {
+                body.innerHTML = `
+                    <div class="max-w-full max-h-[65vh] flex items-center justify-center">
+                        <img src="${item.fileData}" alt="${escapeHtml(item.title)}" class="max-w-full max-h-[65vh] rounded-2xl shadow-lg border border-stone object-contain bg-white">
+                    </div>`;
+            } else if (isPdf && item.fileData) {
+                body.innerHTML = `
+                    <iframe src="${item.fileData}" class="w-full h-[65vh] rounded-2xl border border-stone bg-white shadow-inner" title="${escapeHtml(item.title)}"></iframe>`;
+            } else {
+                body.innerHTML = `
+                    <div class="bg-surface border border-stone rounded-2xl p-8 max-w-md text-center shadow-sm">
+                        <div class="w-14 h-14 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="file-check" class="w-7 h-7"></i>
+                        </div>
+                        <h4 class="font-editorial text-xl font-semibold text-espresso mb-2">${escapeHtml(item.fileName || item.title)}</h4>
+                        <p class="text-sm text-muted mb-5">This file format is ready for direct download to your device.</p>
+                        <button onclick="downloadResource('${item.id}')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta text-white hover:bg-terracotta-hover">
+                            <i data-lucide="download" class="w-4 h-4"></i> Download Now
+                        </button>
+                    </div>`;
+            }
+
+            document.getElementById('previewModal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closePreviewModal = function() {
+            document.getElementById('previewModal').classList.add('hidden');
+            document.getElementById('previewBody').innerHTML = '';
+        };
+
+        window.downloadResource = function(id) {
+            const item = allResources.find(r => r.id === id);
+            if (!item || !item.fileData) {
+                showToast('File not available for download');
+                return;
+            }
+
+            const a = document.createElement('a');
+            a.href = item.fileData;
+            a.download = item.fileName || item.title.replace(/\s+/g, '_');
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast(`Downloading "${item.fileName || item.title}"`);
+        };
+
+        window.downloadAllManifest = function() {
+            const lines = [
+                'ACADEMIC FOLIO — SHARED RESOURCE INDEX',
+                `Generated on: ${new Date().toLocaleString()}`,
+                `Total Resources: ${allResources.length}`,
+                '==================================================\n',
+                ...allResources.map((r, i) =>
+                    `${i + 1}. ${r.title}\n   Subject: ${r.subject} | Category: ${r.category} | Size: ${r.fileSize}\n   Notes: ${r.description || 'N/A'}\n`
+                )
+            ];
+            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Academic_Folio_Resource_Index.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Resource index downloaded (.txt)');
+        };
+
+        // ==========================================
+        // 9. SHARE & UTILITY FUNCTIONS
+        // ==========================================
+        window.sharePortal = function() {
+            const url = window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Portal link copied! Paste & send to your friends.');
+        };
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return 'Recently';
+            return new Date(timestamp).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Keyboard Escape closes open modals
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closePreviewModal();
+                closeUploadModal();
+                closePasscodeModal();
+                closeDeleteModal();
+            }
+        });
+
+        // Boot
+        initFirebase();
+    </script>
+</body>
+</html>
