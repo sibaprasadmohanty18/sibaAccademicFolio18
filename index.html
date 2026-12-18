@@ -737,7 +737,14 @@ startxref
         const OWNER_USER_ID = 'a0a488ba-0492-4ec1-915a-e9896451d2ab';
         const STORAGE_BUCKET = 'academic-files'; // Create this bucket as PUBLIC for anonymous friend downloads.
         // Never put a Supabase service_role/secret key in this browser file.
-        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: {
+                flowType: 'pkce',
+                detectSessionInUrl: true,
+                persistSession: true,
+                autoRefreshToken: true
+            }
+        });
 
         let currentUser = null;
         let cloudResources = [];
@@ -780,19 +787,35 @@ startxref
                     }
                 });
 
-                // Also detect recovery hash/code on initial load if event fired before listener
+                // Also detect recovery hash/code on initial load and exchange PKCE code first
                 const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
                 const searchParams = new URLSearchParams(window.location.search || '');
-                const isRecoveryLink =
-                    hashParams.get('type') === 'recovery' ||
-                    searchParams.get('type') === 'recovery' ||
-                    Boolean(searchParams.get('code')) ||
-                    Boolean(hashParams.get('access_token') && hashParams.get('refresh_token'));
-                if (isRecoveryLink) {
-                    const { data: { session: recoverySession } } = await supabase.auth.getSession();
-                    if (recoverySession?.user || hashParams.get('type') === 'recovery' || searchParams.get('code')) {
+                const authCode = searchParams.get('code');
+                const errorDesc = searchParams.get('error_description') || hashParams.get('error_description');
+
+                if (errorDesc) {
+                    showToast(decodeURIComponent(errorDesc));
+                }
+
+                const isRecoveryType = hashParams.get('type') === 'recovery' || searchParams.get('type') === 'recovery';
+                if (authCode) {
+                    const { data: exchangedData, error: exchangeError } = await supabase.auth.exchangeCodeForSession(authCode);
+                    if (exchangeError) {
+                        console.error('PKCE code exchange error:', exchangeError);
+                        showToast(exchangeError.message || 'Recovery link expired or already used.');
+                        if (isRecoveryType) openRecoveryPasswordModal();
+                    } else if (exchangedData?.session?.user) {
+                        currentUser = exchangedData.session.user;
+                        updateOwnerState();
                         openRecoveryPasswordModal();
                     }
+                } else if (isRecoveryType || Boolean(hashParams.get('access_token') && hashParams.get('refresh_token'))) {
+                    const { data: { session: recoverySession } } = await supabase.auth.getSession();
+                    if (recoverySession?.user) {
+                        currentUser = recoverySession.user;
+                        updateOwnerState();
+                    }
+                    openRecoveryPasswordModal();
                 }
             } catch (err) {
                 console.error('Supabase initialization error:', err);
@@ -1667,9 +1690,7 @@ startxref
                 if (!targetEmail) {
                     throw new Error('Enter your email address first to receive a reset link.');
                 }
-                const redirectTarget = window.location.protocol.startsWith('http')
-                    ? `${window.location.origin}${window.location.pathname}`
-                    : 'https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/';
+                const redirectTarget = 'https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/';
                 const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, {
                     redirectTo: redirectTarget
                 });
@@ -1720,6 +1741,7 @@ startxref
         window.requestBrowserNotifications = async function() {
             if (!('Notification' in window)) {
                 showToast('Browser notifications are not supported on this device.');
+                document.getElementById('notifPanel')?.classList.add('hidden');
                 return;
             }
             const perm = await Notification.requestPermission();
@@ -1729,6 +1751,7 @@ startxref
             } else {
                 showToast('Notification permission denied in browser settings.');
             }
+            document.getElementById('notifPanel')?.classList.add('hidden');
         };
 
         function pushNewUploadNotification(record) {
@@ -1853,6 +1876,16 @@ startxref
                 if (btn) btn.disabled = false;
             }
         };
+
+
+        document.addEventListener('click', (e) => {
+            const panel = document.getElementById('notifPanel');
+            const btn = document.getElementById('notifBtn');
+            if (!panel || panel.classList.contains('hidden')) return;
+            if (!panel.contains(e.target) && (!btn || !btn.contains(e.target))) {
+                panel.classList.add('hidden');
+            }
+        });
 
         // Boot
         syncLoginFirstGate();
