@@ -52,30 +52,16 @@
         .font-editorial {
             font-family: 'Newsreader', Georgia, serif;
         }
-        /* Custom subtle scrollbars */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #F6F1EA;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #D8CFC4;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #C2B6A8;
-        }
-        .drag-active {
-            border-color: #C9633F !important;
-            background-color: #F4E5DF !important;
-        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #F6F1EA; }
+        ::-webkit-scrollbar-thumb { background: #D8CFC4; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #C2B6A8; }
+        .drag-active { border-color: #C9633F !important; background-color: #F4E5DF !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-espresso">
 
-    <!-- Login-First Gate Overlay (Blocks unauthenticated access until login) -->
+    <!-- Login-First Gate Overlay -->
     <div id="loginFirstGate" class="fixed inset-0 z-40 bg-cream/95 backdrop-blur-md flex items-center justify-center p-4">
         <div class="bg-surface border border-stone rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl text-center">
             <div class="w-14 h-14 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center mx-auto mb-4">
@@ -85,12 +71,17 @@
             <p class="text-sm text-muted leading-relaxed mb-6">
                 Sign in with your <strong>Friend Account</strong> (or <strong>Owner Mode</strong>) first to unlock Academic Folio and access assignment PDFs.
             </p>
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button type="button" onclick="openFriendAuthFromGate()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-terracotta hover:bg-terracotta-hover text-white shadow-sm transition-all">
-                    <i data-lucide="mail" class="w-4 h-4"></i> Login
-                </button>
-                <button type="button" onclick="handleModeToggle()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-cream hover:bg-stone/60 text-espresso border border-stone transition-all">
-                    <i data-lucide="shield-check" class="w-4 h-4 text-terracotta"></i> Sign In
+            <div class="flex flex-col gap-3">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button type="button" onclick="openFriendAuthFromGate('login')" class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-terracotta hover:bg-terracotta-hover text-white shadow-sm transition-all">
+                        <i data-lucide="log-in" class="w-4 h-4"></i> Login
+                    </button>
+                    <button type="button" onclick="openFriendAuthFromGate('signup')" class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-cream hover:bg-stone/60 text-espresso border border-stone transition-all">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-terracotta"></i> Sign In
+                    </button>
+                </div>
+                <button type="button" onclick="handleModeToggle()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-terracotta-light/60 hover:bg-terracotta-light text-espresso border border-terracotta/30 transition-all">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-terracotta"></i> Owner Login
                 </button>
             </div>
         </div>
@@ -99,7 +90,6 @@
     <!-- Sticky Editorial Header -->
     <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-stone">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
-            <!-- Brand -->
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-terracotta text-surface flex items-center justify-center shadow-sm">
                     <i data-lucide="book-open-check" class="w-5 h-5"></i>
@@ -114,34 +104,28 @@
                 </div>
             </div>
 
-            <!-- Right Actions -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Notification Bell -->
                 <button id="notifBtn" onclick="toggleNotifPanel()" title="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-xl bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm">
                     <i data-lucide="bell" class="w-4 h-4 text-terracotta"></i>
                     <span id="notifBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-terracotta text-white text-[10px] font-bold flex items-center justify-center">0</span>
                 </button>
 
-                <!-- Friend Login / Account Button -->
                 <button id="friendAuthBtn" onclick="handleFriendAuthClick()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm active:scale-[0.98]">
                     <i id="friendAuthIcon" data-lucide="user" class="w-4 h-4 text-terracotta"></i>
-                    <span id="friendAuthText" class="hidden sm:inline">Friend Login</span>
+                    <span id="friendAuthText" class="hidden sm:inline">Login</span>
                 </button>
 
-                <!-- Share Portal Button -->
                 <button id="shareBtn" onclick="sharePortal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm active:scale-[0.98]">
                     <i data-lucide="share-2" class="w-4 h-4 text-terracotta"></i>
                     <span class="hidden md:inline">Share with Friends</span>
                     <span class="md:hidden">Share</span>
                 </button>
 
-                <!-- Owner Mode Toggle -->
                 <button id="modeToggleBtn" onclick="handleModeToggle()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all shadow-sm active:scale-[0.98] bg-surface border-stone text-muted hover:text-espresso">
                     <i id="modeIcon" data-lucide="lock" class="w-4 h-4"></i>
-                    <span id="modeText">Friend View</span>
+                    <span id="modeText">Owner Login</span>
                 </button>
 
-                <!-- Upload CTA (Visible in Owner Mode) -->
                 <button id="headerUploadBtn" onclick="openUploadModal()" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white transition-all shadow-sm active:scale-[0.98]">
                     <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                     <span>Upload File</span>
@@ -152,12 +136,8 @@
 
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-
-        <!-- Hero Section -->
         <section class="bg-surface border border-stone rounded-3xl p-6 sm:p-10 mb-8 shadow-editorial relative overflow-hidden">
-            <!-- Subtle decorative corner accent -->
             <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-terracotta/5 pointer-events-none"></div>
-
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 relative z-10">
                 <div class="max-w-2xl">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta-light text-terracotta text-xs font-semibold tracking-wide uppercase mb-4">
@@ -172,7 +152,6 @@
                     </p>
                 </div>
 
-                <!-- Quick Stats Grid -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-3 shrink-0">
                     <div class="bg-cream/80 border border-stone rounded-2xl p-3.5 sm:p-4 min-w-[115px]">
                         <div class="text-xs font-medium text-muted mb-1 flex items-center gap-1.5">
@@ -201,7 +180,6 @@
                 </div>
             </div>
 
-            <!-- Owner Banner (Shown when Owner Mode is active) -->
             <div id="ownerBanner" class="hidden mt-6 pt-5 border-t border-stone flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-2.5 text-sm text-espresso">
                     <span class="px-2.5 py-0.5 rounded-md bg-terracotta text-white text-xs font-semibold">OWNER MODE</span>
@@ -213,10 +191,8 @@
             </div>
         </section>
 
-        <!-- Search, Filters & View Controls -->
         <section class="mb-6 space-y-4">
             <div class="flex flex-col md:flex-row gap-3">
-                <!-- Search Input -->
                 <div class="relative flex-1">
                     <i data-lucide="search" class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search assignments, subjects, lab outputs, or keywords..." class="w-full pl-11 pr-10 py-3 rounded-2xl bg-surface border border-stone text-sm text-espresso placeholder:text-muted focus:outline-none focus:border-terracotta transition-colors shadow-sm">
@@ -225,7 +201,6 @@
                     </button>
                 </div>
 
-                <!-- Subject Filter & Sort -->
                 <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
                     <div class="relative flex-1 sm:flex-initial">
                         <select id="subjectFilter" onchange="applyFilters()" class="w-full sm:w-48 appearance-none pl-4 pr-10 py-3 rounded-2xl bg-surface border border-stone text-sm text-espresso font-medium focus:outline-none focus:border-terracotta cursor-pointer shadow-sm">
@@ -243,7 +218,6 @@
                         <i data-lucide="arrow-up-down" class="w-4 h-4 text-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     </div>
 
-                    <!-- Grid / List Toggle -->
                     <div class="inline-flex items-center p-1 rounded-2xl bg-surface border border-stone shadow-sm">
                         <button id="viewGridBtn" onclick="setViewMode('grid')" title="Grid View" class="p-2 rounded-xl bg-cream text-espresso shadow-xs transition-all">
                             <i data-lucide="layout-grid" class="w-4 h-4"></i>
@@ -255,21 +229,12 @@
                 </div>
             </div>
 
-            <!-- Category Pills + Batch Info -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="categoryPills">
-                    <button onclick="setCategory('ALL')" data-cat="ALL" class="cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-espresso text-surface transition-all whitespace-nowrap">
-                        All Resources
-                    </button>
-                    <button onclick="setCategory('Assignment PDF')" data-cat="Assignment PDF" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">
-                        Assignment PDFs
-                    </button>
-                    <button onclick="setCategory('Output Image')" data-cat="Output Image" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">
-                        Output Images
-                    </button>
-                    <button onclick="setCategory('Important Document')" data-cat="Important Document" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">
-                        Important Docs &amp; Notes
-                    </button>
+                    <button onclick="setCategory('ALL')" data-cat="ALL" class="cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-espresso text-surface transition-all whitespace-nowrap">All Resources</button>
+                    <button onclick="setCategory('Assignment PDF')" data-cat="Assignment PDF" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">Assignment PDFs</button>
+                    <button onclick="setCategory('Output Image')" data-cat="Output Image" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">Output Images</button>
+                    <button onclick="setCategory('Important Document')" data-cat="Important Document" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">Important Docs &amp; Notes</button>
                 </div>
 
                 <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-muted">
@@ -281,12 +246,8 @@
             </div>
         </section>
 
-        <!-- Resource Cards Container -->
-        <section id="resourcesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            <!-- Populated dynamically -->
-        </section>
+        <section id="resourcesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
 
-        <!-- Empty State -->
         <div id="emptyState" class="hidden bg-surface border border-stone rounded-3xl p-12 text-center my-6">
             <div class="w-14 h-14 rounded-2xl bg-cream border border-stone flex items-center justify-center mx-auto mb-4 text-muted">
                 <i data-lucide="file-search" class="w-7 h-7"></i>
@@ -299,10 +260,8 @@
                 Reset All Filters
             </button>
         </div>
-
     </main>
 
-    <!-- Footer -->
     <footer class="border-t border-stone bg-surface/60 mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
             <div class="flex items-center gap-2">
@@ -310,13 +269,9 @@
                 <span>•</span>
                 <span id="syncStatusText">Synced &amp; Ready for Sharing</span>
             </div>
-            <div>
-                Designed for effortless peer-to-peer assignment &amp; study material sharing.
-            </div>
+            <div>Designed for effortless peer-to-peer assignment &amp; study material sharing.</div>
         </div>
     </footer>
-
-    <!-- ==================== MODALS ==================== -->
 
     <!-- 1. Owner Passcode Modal -->
     <div id="passcodeModal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -329,7 +284,7 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <h2 class="font-editorial text-2xl font-semibold text-espresso mb-1">Unlock Owner Mode</h2>
+            <h2 class="font-editorial text-2xl font-semibold text-espresso mb-1">Owner Login</h2>
             <p class="text-sm text-muted mb-5">
                 Sign in with the owner email and password created in your Supabase project. Owner access is verified by Supabase Row Level Security.
             </p>
@@ -344,12 +299,8 @@
                     <p id="passcodeError" class="hidden text-xs text-red-600 mt-1.5">Sign in failed. Check your email and password.</p>
                 </div>
                 <div class="flex items-center justify-end gap-2.5 pt-2">
-                    <button type="button" onclick="closePasscodeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">
-                        Cancel
-                    </button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">
-                        Unlock Controls
-                    </button>
+                    <button type="button" onclick="closePasscodeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">Owner Login</button>
                 </div>
             </form>
         </div>
@@ -367,11 +318,8 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-
             <form id="uploadForm" onsubmit="handleResourceSubmit(event)" class="space-y-4">
                 <input type="hidden" id="editResourceId" value="">
-
-                <!-- Drag & Drop Zone -->
                 <div id="dropZoneContainer">
                     <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Select File (PDF, PNG, JPG, WEBP, TXT, DOCX)</label>
                     <div id="dropZone" onclick="document.getElementById('fileInput').click()" class="border-2 border-dashed border-stone hover:border-terracotta bg-cream/70 rounded-2xl p-6 text-center cursor-pointer transition-all">
@@ -379,22 +327,14 @@
                         <div class="w-12 h-12 rounded-2xl bg-surface border border-stone flex items-center justify-center mx-auto mb-3 text-terracotta shadow-xs">
                             <i data-lucide="upload-cloud" class="w-6 h-6"></i>
                         </div>
-                        <p id="selectedFileName" class="text-sm font-medium text-espresso">
-                            Click to browse or drag &amp; drop your file here
-                        </p>
-                        <p id="selectedFileMeta" class="text-xs text-muted mt-1">
-                            Supports PDFs, assignment output images, and documents (up to 10 MB)
-                        </p>
+                        <p id="selectedFileName" class="text-sm font-medium text-espresso">Click to browse or drag &amp; drop your file here</p>
+                        <p id="selectedFileMeta" class="text-xs text-muted mt-1">Supports PDFs, assignment output images, and documents (up to 10 MB)</p>
                     </div>
                 </div>
-
-                <!-- Title -->
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Resource Title *</label>
                     <input type="text" id="resTitle" required placeholder="e.g., Digital Logic Lab - Synchronous Counter PDF" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
                 </div>
-
-                <!-- Category & Subject Grid -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Category *</label>
@@ -417,20 +357,14 @@
                         </datalist>
                     </div>
                 </div>
-
-                <!-- Semester / Tag -->
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Semester / Batch Tag</label>
                     <input type="text" id="resBatch" placeholder="e.g., Sem III • Lab Assignment 04" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
                 </div>
-
-                <!-- Description -->
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Brief Description</label>
-                    <textarea id="resDescription" rows="2" placeholder="Add helpful context for friends (e.g., Verified circuit diagram and truth table output)..." class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta"></textarea>
+                    <textarea id="resDescription" rows="2" placeholder="Add helpful context for friends..." class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta"></textarea>
                 </div>
-
-                <!-- Upload Progress Bar -->
                 <div id="uploadProgressWrapper" class="hidden space-y-1.5">
                     <div class="flex justify-between text-xs font-medium text-espresso">
                         <span id="uploadProgressLabel">Preparing &amp; syncing file...</span>
@@ -440,12 +374,8 @@
                         <div id="uploadProgressBar" class="h-full bg-terracotta transition-all duration-300" style="width: 0%"></div>
                     </div>
                 </div>
-
-                <!-- Submit Buttons -->
                 <div class="flex items-center justify-end gap-3 pt-3 border-t border-stone">
-                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">
-                        Cancel
-                    </button>
+                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">Cancel</button>
                     <button type="submit" id="saveResourceBtn" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm transition-all">
                         <i data-lucide="check" class="w-4 h-4"></i>
                         <span id="saveResourceBtnText">Publish Resource</span>
@@ -455,25 +385,17 @@
         </div>
     </div>
 
-    <!-- 3. Rich Preview Modal (PDF & High-Res Image Viewer) -->
+    <!-- 3. Rich Preview Modal -->
     <div id="previewModal" class="hidden fixed inset-0 z-50 bg-espresso/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
         <div class="bg-surface border border-stone rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-            <!-- Modal Header -->
             <div class="px-5 sm:px-7 py-4 border-b border-stone flex items-center justify-between gap-4 bg-cream/60">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2 mb-1">
-                        <span id="previewCategoryBadge" class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-terracotta-light text-terracotta">
-                            Assignment PDF
-                        </span>
-                        <span id="previewSubjectBadge" class="text-xs font-medium text-muted truncate">
-                            Subject
-                        </span>
+                        <span id="previewCategoryBadge" class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-terracotta-light text-terracotta">Assignment PDF</span>
+                        <span id="previewSubjectBadge" class="text-xs font-medium text-muted truncate">Subject</span>
                     </div>
-                    <h3 id="previewTitle" class="font-editorial text-xl sm:text-2xl font-semibold text-espresso truncate">
-                        Document Title
-                    </h3>
+                    <h3 id="previewTitle" class="font-editorial text-xl sm:text-2xl font-semibold text-espresso truncate">Document Title</h3>
                 </div>
-
                 <div class="flex items-center gap-2 shrink-0">
                     <button id="previewDownloadBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm transition-all">
                         <i data-lucide="download" class="w-4 h-4"></i>
@@ -484,13 +406,7 @@
                     </button>
                 </div>
             </div>
-
-            <!-- Viewer Content Area -->
-            <div id="previewBody" class="flex-1 overflow-auto bg-[#EDE6DC] flex items-center justify-center p-4 sm:p-6 min-h-[360px]">
-                <!-- Dynamically injected iframe / image / document summary -->
-            </div>
-
-            <!-- Modal Footer Metadata -->
+            <div id="previewBody" class="flex-1 overflow-auto bg-[#EDE6DC] flex items-center justify-center p-4 sm:p-6 min-h-[360px]"></div>
             <div class="px-5 sm:px-7 py-3.5 border-t border-stone bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted">
                 <p id="previewDesc" class="text-espresso/90 line-clamp-2"></p>
                 <div class="flex items-center gap-3 shrink-0 font-medium">
@@ -500,7 +416,7 @@
         </div>
     </div>
 
-    <!-- 4. Delete Confirmation Modal (No browser confirm()) -->
+    <!-- 4. Delete Confirmation Modal -->
     <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-surface border border-stone rounded-3xl max-w-md w-full p-6 shadow-2xl">
             <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center mb-4">
@@ -511,17 +427,13 @@
                 "<span id="deleteTargetName" class="font-medium text-espresso"></span>" will be permanently removed from the shared archive.
             </p>
             <div class="flex items-center justify-end gap-2.5">
-                <button onclick="closeDeleteModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">
-                    Cancel
-                </button>
-                <button onclick="confirmDeleteResource()" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 text-white shadow-sm">
-                    Delete File
-                </button>
+                <button onclick="closeDeleteModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">Cancel</button>
+                <button onclick="confirmDeleteResource()" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 text-white shadow-sm">Delete File</button>
             </div>
         </div>
     </div>
 
-    <!-- 5. Friend Login / Sign Up Modal (Phone Number + Password) -->
+    <!-- 5. Friend Login / Sign In (Create Account) Modal -->
     <div id="friendAuthModal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-surface border border-stone rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
@@ -535,12 +447,12 @@
 
             <h2 id="friendAuthTitle" class="font-editorial text-2xl font-semibold text-espresso mb-1">Login</h2>
             <p id="friendAuthSubtitle" class="text-sm text-muted mb-5">
-                Sign in with your email address and password to access assignments and get upload alerts.
+                Log in with your existing email address and password to access assignments and get upload alerts.
             </p>
 
             <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-cream border border-stone mb-4">
                 <button type="button" id="tabLoginBtn" onclick="switchFriendAuthTab('login')" class="py-2 rounded-lg text-xs font-semibold bg-surface text-espresso shadow-xs transition-all">Login</button>
-                <button type="button" id="tabSignupBtn" onclick="switchFriendAuthTab('signup')" class="py-2 rounded-lg text-xs font-semibold text-muted hover:text-espresso transition-all">Create Account</button>
+                <button type="button" id="tabSignupBtn" onclick="switchFriendAuthTab('signup')" class="py-2 rounded-lg text-xs font-semibold text-muted hover:text-espresso transition-all">Sign In</button>
             </div>
 
             <form onsubmit="submitFriendAuth(event)" class="space-y-4">
@@ -562,40 +474,31 @@
                     </div>
                     <div class="flex items-center justify-between mt-1.5">
                         <p id="friendAuthError" class="hidden text-xs text-red-600"></p>
-                        <button type="button" onclick="openForgotPasswordPanel()" class="ml-auto text-xs font-medium text-terracotta hover:underline">
-                            Forgot password?
-                        </button>
+                        <button type="button" onclick="openForgotPasswordPanel()" class="ml-auto text-xs font-medium text-terracotta hover:underline">Forgot password?</button>
                     </div>
                 </div>
 
-                <!-- Forgot Password / Reset Box -->
                 <div id="forgotPasswordBox" class="hidden rounded-2xl bg-cream border border-stone p-4 space-y-3">
                     <div class="text-xs font-semibold text-espresso">Reset Password via Email</div>
                     <p class="text-[11px] text-muted leading-relaxed">
-                        Enter your account email (or use the Email Address field above) and click <strong>Send Reset Link</strong> to receive a Supabase password reset link.
+                        Enter your account email and click <strong>Send Reset Link</strong> to receive a Supabase password reset link.
                     </p>
                     <div class="flex items-center gap-2">
                         <input type="email" id="recoveryEmailInput" placeholder="Enter your account email" class="flex-1 px-3 py-2 rounded-xl bg-surface border border-stone text-xs text-espresso focus:outline-none focus:border-terracotta">
-                        <button type="button" onclick="sendFriendPasswordReset()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-espresso text-surface hover:bg-espresso/90 whitespace-nowrap">
-                            Send Reset Link
-                        </button>
+                        <button type="button" onclick="sendFriendPasswordReset()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-espresso text-surface hover:bg-espresso/90 whitespace-nowrap">Send Reset Link</button>
                     </div>
                     <p id="forgotPasswordStatus" class="hidden text-xs text-terracotta font-medium"></p>
                 </div>
+
                 <div class="flex items-center justify-end gap-2.5 pt-2">
-                    <button type="button" onclick="closeFriendAuthModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">
-                        Cancel
-                    </button>
-                    <button type="submit" id="friendAuthSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">
-                        Sign In
-                    </button>
+                    <button type="button" onclick="closeFriendAuthModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">Cancel</button>
+                    <button type="submit" id="friendAuthSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">Login</button>
                 </div>
             </form>
         </div>
     </div>
 
-
-    <!-- 5b. Set New Password Modal (Supabase PASSWORD_RECOVERY) -->
+    <!-- 5b. Set New Password Modal -->
     <div id="recoveryPasswordModal" class="hidden fixed inset-0 z-50 bg-espresso/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-surface border border-stone rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
@@ -607,9 +510,7 @@
                 </button>
             </div>
             <h2 class="font-editorial text-2xl font-semibold text-espresso mb-1">Set New Password</h2>
-            <p class="text-sm text-muted mb-5">
-                Enter your new password below to finish recovering your Academic Folio account.
-            </p>
+            <p class="text-sm text-muted mb-5">Enter your new password below to finish recovering your Academic Folio account.</p>
             <form onsubmit="submitNewRecoveryPassword(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">New Password</label>
@@ -623,19 +524,13 @@
                 <div class="rounded-2xl bg-cream border border-stone p-3.5 space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Recovery Redirect Target</span>
-                        <button type="button" onclick="applyRecoveryRedirectUrl()" class="text-[11px] font-semibold text-terracotta hover:underline">
-                            Apply &amp; Reload
-                        </button>
+                        <button type="button" onclick="applyRecoveryRedirectUrl()" class="text-[11px] font-semibold text-terracotta hover:underline">Apply &amp; Reload</button>
                     </div>
                     <input type="url" id="recoveryRedirectInput" value="https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/" class="w-full px-3 py-2 rounded-xl bg-surface border border-stone text-xs text-espresso focus:outline-none focus:border-terracotta">
                 </div>
                 <div class="flex items-center justify-end gap-2.5 pt-2">
-                    <button type="button" onclick="closeRecoveryPasswordModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">
-                        Cancel
-                    </button>
-                    <button type="submit" id="recoveryPasswordSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">
-                        Update Password
-                    </button>
+                    <button type="button" onclick="closeRecoveryPasswordModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">Cancel</button>
+                    <button type="submit" id="recoveryPasswordSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">Update Password</button>
                 </div>
             </form>
         </div>
@@ -652,16 +547,14 @@
         </div>
         <div class="px-5 py-3 border-b border-stone flex items-center justify-between bg-surface">
             <span class="text-xs text-muted">Browser alerts on new uploads</span>
-            <button id="enableBrowserNotifBtn" onclick="requestBrowserNotifications()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-terracotta-light text-terracotta hover:bg-terracotta hover:text-white transition-colors">
-                Enable
-            </button>
+            <button id="enableBrowserNotifBtn" onclick="requestBrowserNotifications()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-terracotta-light text-terracotta hover:bg-terracotta hover:text-white transition-colors">Enable</button>
         </div>
         <div id="notifList" class="max-h-72 overflow-y-auto divide-y divide-stone/60">
-            <div class="p-6 text-center text-xs text-muted">No new uploads yet. You will be alerted here whenever a new assignment is posted.</div>
+            <div class="p-6 text-center text-xs text-muted">No new uploads yet.</div>
         </div>
     </div>
 
-    <!-- Toast Notification -->
+    <!-- Toast -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-espresso text-surface px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-white/10">
             <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-terracotta"></i>
@@ -669,81 +562,17 @@
         </div>
     </div>
 
-    <!-- Supabase & Application Logic -->
     <script type="module">
         import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-        // ==========================================
-        // 1. REALISTIC DEMO SAMPLES (Built-in Data URLs so Preview & Download always work)
-        // ==========================================
-        function createSampleSvgDataUrl(title, subtitle, lines) {
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620">
-                <rect width="900" height="620" fill="#1E1E24" rx="16"/>
-                <rect x="24" y="24" width="852" height="44" rx="10" fill="#2B2B36"/>
-                <circle cx="48" cy="46" r="7" fill="#FF5F56"/>
-                <circle cx="72" cy="46" r="7" fill="#FFBD2E"/>
-                <circle cx="96" cy="46" r="7" fill="#27C93F"/>
-                <text x="450" y="51" fill="#A9A9B8" font-family="monospace" font-size="14" text-anchor="middle">${subtitle}</text>
-                <text x="48" y="115" fill="#E8997A" font-family="monospace" font-size="22" font-weight="bold">${title}</text>
-                ${lines.map((line, i) => `<text x="48" y="${165 + i * 34}" fill="#E2E8F0" font-family="monospace" font-size="16">${line}</text>`).join('')}
-                <rect x="48" y="520" width="804" height="56" rx="10" fill="#2B2B36"/>
-                <text x="70" y="553" fill="#4ADE80" font-family="monospace" font-size="15">STATUS: VERIFIED OUTPUT • READY FOR SUBMISSION</text>
-            </svg>`;
-            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-        }
-
-        function createSamplePdfDataUrl(title, subject, bodyLines) {
-            // Generates a clean, valid single-page PDF binary encoded as a data URL
-            const escapePdf = (str) => str.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
-            let textOps = `BT /F1 18 Tf 50 740 Td (${escapePdf(title)}) Tj /F1 12 Tf 0 -24 Td (${escapePdf(subject)}) Tj 0 -30 Td `;
-            bodyLines.forEach((line) => {
-                textOps += `(${escapePdf(line)}) Tj 0 -20 Td `;
-            });
-            textOps += `ET`;
-
-            const pdf = `%PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
-4 0 obj << /Length ${textOps.length} >> stream
-${textOps}
-endstream endobj
-5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
-xref
-0 6
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000241 00000 n 
-0000000340 00000 n 
-trailer << /Size 6 /Root 1 0 R >>
-startxref
-410
-%%EOF`;
-            return 'data:application/pdf;charset=utf-8,' + encodeURIComponent(pdf);
-        }
-
-        // No built-in demo files. Only resources stored in Supabase are displayed.
         const SAMPLE_RESOURCES = [];
-
-        // ==========================================
-        // 2. STATE & SUPABASE INITIALIZATION
-        // ==========================================
-        // Replace these two values with: Supabase Dashboard > Project Settings > API.
         const SUPABASE_URL = 'https://ocgsekrrcktyivykasce.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_K_92nLrOSCitLZ7417-uDA_AJYYEpJe';
-        // Create the owner user in Supabase Authentication, then paste that user's UUID here.
         const OWNER_USER_ID = 'a0a488ba-0492-4ec1-915a-e9896451d2ab';
-        const STORAGE_BUCKET = 'academic-files'; // Create this bucket as PUBLIC for anonymous friend downloads.
-        // Never put a Supabase service_role/secret key in this browser file.
+        const STORAGE_BUCKET = 'academic-files';
+
         const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-            auth: {
-                flowType: 'pkce',
-                detectSessionInUrl: true,
-                persistSession: true,
-                autoRefreshToken: true
-            }
+            auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
         });
 
         let currentUser = null;
@@ -755,15 +584,12 @@ startxref
         let selectedFilePayload = null;
         let pendingDeleteId = null;
         let resourcesChannel = null;
+        let friendAuthMode = 'login';
+        let notifications = JSON.parse(localStorage.getItem('folio_notifications') || '[]');
+        let unreadNotifCount = Number(localStorage.getItem('folio_unread_notifs') || '0');
 
         async function initSupabase() {
             try {
-                if (SUPABASE_URL.includes('YOUR_') || SUPABASE_ANON_KEY.includes('YOUR_')) {
-                    document.getElementById('syncStatusText').textContent = 'Add Supabase project settings';
-                    refreshUI();
-                    showToast('Add your Supabase URL and publishable key in index.html');
-                    return;
-                }
                 const { data: { session }, error } = await supabase.auth.getSession();
                 if (error) throw error;
                 currentUser = session?.user || null;
@@ -778,38 +604,46 @@ startxref
                     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'academic_resources' }, () => loadResources())
                     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'academic_resources' }, () => loadResources())
                     .subscribe();
+
                 supabase.auth.onAuthStateChange(async (event, sessionNow) => {
                     currentUser = sessionNow?.user || null;
                     updateOwnerState();
                     await loadResources();
-                    if (event === 'PASSWORD_RECOVERY') {
-                        openRecoveryPasswordModal();
-                    }
+                    if (event === 'PASSWORD_RECOVERY') openRecoveryPasswordModal();
                 });
 
-                // Also detect recovery hash/code on initial load and exchange PKCE code first
                 const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
                 const searchParams = new URLSearchParams(window.location.search || '');
                 const authCode = searchParams.get('code');
                 const errorDesc = searchParams.get('error_description') || hashParams.get('error_description');
-
-                if (errorDesc) {
-                    showToast(decodeURIComponent(errorDesc));
-                }
+                if (errorDesc) showToast(decodeURIComponent(errorDesc));
 
                 const isRecoveryType = hashParams.get('type') === 'recovery' || searchParams.get('type') === 'recovery';
-                if (authCode) {
+                const accessToken = hashParams.get('access_token');
+                const refreshToken = hashParams.get('refresh_token');
+
+                if (accessToken && refreshToken) {
+                    const { data: setSessionData, error: setSessionError } = await supabase.auth.setSession({
+                        access_token: accessToken,
+                        refresh_token: refreshToken
+                    });
+                    if (setSessionError) {
+                        showToast(setSessionError.message || 'Recovery link expired or invalid.');
+                    } else if (setSessionData?.session?.user) {
+                        currentUser = setSessionData.session.user;
+                        updateOwnerState();
+                        if (isRecoveryType) openRecoveryPasswordModal();
+                    }
+                } else if (authCode) {
                     const { data: exchangedData, error: exchangeError } = await supabase.auth.exchangeCodeForSession(authCode);
                     if (exchangeError) {
-                        console.error('PKCE code exchange error:', exchangeError);
-                        showToast(exchangeError.message || 'Recovery link expired or already used.');
-                        if (isRecoveryType) openRecoveryPasswordModal();
+                        showToast('Old PKCE link detected. Request a new reset email from this page.');
                     } else if (exchangedData?.session?.user) {
                         currentUser = exchangedData.session.user;
                         updateOwnerState();
                         openRecoveryPasswordModal();
                     }
-                } else if (isRecoveryType || Boolean(hashParams.get('access_token') && hashParams.get('refresh_token'))) {
+                } else if (isRecoveryType) {
                     const { data: { session: recoverySession } } = await supabase.auth.getSession();
                     if (recoverySession?.user) {
                         currentUser = recoverySession.user;
@@ -818,24 +652,21 @@ startxref
                     openRecoveryPasswordModal();
                 }
             } catch (err) {
-                console.error('Supabase initialization error:', err);
-                document.getElementById('syncStatusText').textContent = 'Supabase connection error';
+                console.error('Supabase init error:', err);
                 refreshUI();
-                showToast(err.message || 'Could not connect to Supabase');
             }
         }
 
         function updateOwnerState() {
             isOwnerMode = Boolean(currentUser && OWNER_USER_ID !== 'YOUR_OWNER_AUTH_USER_UUID' && currentUser.id === OWNER_USER_ID);
             updateModeUI();
-            if (typeof updateFriendAuthUI === 'function') updateFriendAuthUI();
-            if (typeof syncLoginFirstGate === 'function') syncLoginFirstGate();
+            updateFriendAuthUI();
+            syncLoginFirstGate();
         }
 
         async function loadResources() {
             const { data, error } = await supabase.from('academic_resources').select('*').order('created_at', { ascending: false });
             if (error) {
-                console.error('Resource loading error:', error);
                 document.getElementById('syncStatusText').textContent = 'Could not sync resources';
                 return;
             }
@@ -854,9 +685,6 @@ startxref
             refreshUI();
         }
 
-        // ==========================================
-        // 3. UI RENDERING & FILTERING
-        // ==========================================
         function refreshUI() {
             updateStats();
             populateSubjectDropdown();
@@ -865,35 +693,25 @@ startxref
         }
 
         function updateStats() {
-            const total = allResources.length;
-            const assignments = allResources.filter(r => r.category === 'Assignment PDF').length;
-            const images = allResources.filter(r => r.category === 'Output Image').length;
-            const docs = allResources.filter(r => r.category === 'Important Document').length;
-
-            document.getElementById('statTotal').textContent = total;
-            document.getElementById('statAssignments').textContent = assignments;
-            document.getElementById('statImages').textContent = images;
-            document.getElementById('statDocs').textContent = docs;
+            document.getElementById('statTotal').textContent = allResources.length;
+            document.getElementById('statAssignments').textContent = allResources.filter(r => r.category === 'Assignment PDF').length;
+            document.getElementById('statImages').textContent = allResources.filter(r => r.category === 'Output Image').length;
+            document.getElementById('statDocs').textContent = allResources.filter(r => r.category === 'Important Document').length;
         }
 
         function populateSubjectDropdown() {
             const select = document.getElementById('subjectFilter');
             const currentVal = select.value;
             const subjects = [...new Set(allResources.map(r => r.subject).filter(Boolean))].sort();
-
             select.innerHTML = `<option value="ALL">All Subjects (${subjects.length})</option>` +
                 subjects.map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join('');
-
-            if (subjects.includes(currentVal)) {
-                select.value = currentVal;
-            }
+            if (subjects.includes(currentVal)) select.value = currentVal;
         }
 
         window.applyFilters = function() {
             const query = document.getElementById('searchInput').value.trim().toLowerCase();
             const subject = document.getElementById('subjectFilter').value;
             const sortBy = document.getElementById('sortSelect').value;
-
             document.getElementById('clearSearchBtn').classList.toggle('hidden', query.length === 0);
 
             let filtered = allResources.filter(item => {
@@ -907,50 +725,34 @@ startxref
                 return matchesCat && matchesSub && matchesQuery;
             });
 
-            // Sort
             filtered.sort((a, b) => {
                 if (sortBy === 'name') return (a.title || '').localeCompare(b.title || '');
                 if (sortBy === 'oldest') return (a.createdAt || 0) - (b.createdAt || 0);
                 return (b.createdAt || 0) - (a.createdAt || 0);
             });
 
-            document.getElementById('resultsCount').textContent =
-                `Showing ${filtered.length} ${filtered.length === 1 ? 'resource' : 'resources'}`;
-
+            document.getElementById('resultsCount').textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'resource' : 'resources'}`;
             renderCards(filtered);
         };
 
         function renderCards(items) {
             const container = document.getElementById('resourcesContainer');
             const emptyState = document.getElementById('emptyState');
-
             if (items.length === 0) {
                 container.innerHTML = '';
                 emptyState.classList.remove('hidden');
                 lucide.createIcons();
                 return;
             }
-
             emptyState.classList.add('hidden');
-
-            if (viewMode === 'grid') {
-                container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5';
-                container.innerHTML = items.map(item => buildGridCard(item)).join('');
-            } else {
-                container.className = 'flex flex-col gap-3';
-                container.innerHTML = items.map(item => buildListCard(item)).join('');
-            }
-
+            container.className = viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5' : 'flex flex-col gap-3';
+            container.innerHTML = items.map(item => viewMode === 'grid' ? buildGridCard(item) : buildListCard(item)).join('');
             lucide.createIcons();
         }
 
         function getCategoryBadgeStyle(category) {
-            if (category === 'Assignment PDF') {
-                return { icon: 'file-text', badgeClass: 'bg-terracotta-light text-terracotta border-terracotta/20' };
-            }
-            if (category === 'Output Image') {
-                return { icon: 'image', badgeClass: 'bg-amber-100/80 text-amber-900 border-amber-300/50' };
-            }
+            if (category === 'Assignment PDF') return { icon: 'file-text', badgeClass: 'bg-terracotta-light text-terracotta border-terracotta/20' };
+            if (category === 'Output Image') return { icon: 'image', badgeClass: 'bg-amber-100/80 text-amber-900 border-amber-300/50' };
             return { icon: 'book-marked', badgeClass: 'bg-stone/70 text-espresso border-stone' };
         }
 
@@ -958,80 +760,32 @@ startxref
             const style = getCategoryBadgeStyle(item.category);
             const dateStr = formatDate(item.createdAt);
             const isImage = item.category === 'Output Image' || (item.fileType && item.fileType.startsWith('image/'));
-
             return `
             <article class="group bg-surface border border-stone hover:border-terracotta/50 rounded-3xl p-5 flex flex-col justify-between shadow-editorial hover:shadow-editorial-hover transition-all duration-200">
                 <div>
-                    <!-- Top Row: Category & Owner Actions -->
                     <div class="flex items-center justify-between gap-2 mb-3.5">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${style.badgeClass}">
-                            <i data-lucide="${style.icon}" class="w-3.5 h-3.5"></i>
-                            ${escapeHtml(item.category)}
+                            <i data-lucide="${style.icon}" class="w-3.5 h-3.5"></i> ${escapeHtml(item.category)}
                         </span>
-
                         ${isOwnerMode ? `
                         <div class="flex items-center gap-1">
-                            <button onclick="openEditModal('${item.id}')" title="Edit Details" class="p-1.5 rounded-lg text-muted hover:text-espresso hover:bg-cream transition-colors">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                            </button>
-                            <button onclick="promptDeleteResource('${item.id}')" title="Delete File" class="p-1.5 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition-colors">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                        ` : `
-                        <span class="text-[11px] font-medium text-muted">${dateStr}</span>
-                        `}
+                            <button onclick="openEditModal('${item.id}')" title="Edit Details" class="p-1.5 rounded-lg text-muted hover:text-espresso hover:bg-cream"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="promptDeleteResource('${item.id}')" title="Delete File" class="p-1.5 rounded-lg text-muted hover:text-red-600 hover:bg-red-50"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>` : `<span class="text-[11px] font-medium text-muted">${dateStr}</span>`}
                     </div>
-
-                    <!-- Optional Thumbnail Preview for Output Images -->
                     ${isImage && item.fileData ? `
-                    <div onclick="openPreviewModal('${item.id}')" class="mb-3.5 rounded-2xl overflow-hidden border border-stone bg-cream h-36 cursor-pointer relative group/img">
-                        <img src="${item.fileData}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300">
-                        <div class="absolute inset-0 bg-espresso/0 group-hover/img:bg-espresso/20 transition-colors flex items-center justify-center">
-                            <span class="opacity-0 group-hover/img:opacity-100 bg-surface/95 text-espresso text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm transition-opacity">
-                                Click to Enlarge
-                            </span>
-                        </div>
-                    </div>
-                    ` : ''}
-
-                    <!-- Subject & Batch -->
-                    <div class="text-xs font-semibold text-terracotta tracking-wide uppercase mb-1">
-                        ${escapeHtml(item.subject || 'General')} ${item.batch ? `<span class="text-muted font-normal">• ${escapeHtml(item.batch)}</span>` : ''}
-                    </div>
-
-                    <!-- Title -->
-                    <h3 onclick="openPreviewModal('${item.id}')" class="font-editorial text-xl font-semibold text-espresso group-hover:text-terracotta transition-colors cursor-pointer leading-snug mb-2">
-                        ${escapeHtml(item.title)}
-                    </h3>
-
-                    <!-- Description -->
-                    <p class="text-xs sm:text-sm text-muted leading-relaxed line-clamp-2 mb-4">
-                        ${escapeHtml(item.description || 'Verified academic resource ready for download.')}
-                    </p>
+                    <div onclick="openPreviewModal('${item.id}')" class="mb-3.5 rounded-2xl overflow-hidden border border-stone bg-cream h-36 cursor-pointer relative">
+                        <img src="${item.fileData}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover">
+                    </div>` : ''}
+                    <div class="text-xs font-semibold text-terracotta tracking-wide uppercase mb-1">${escapeHtml(item.subject || 'General')}</div>
+                    <h3 onclick="openPreviewModal('${item.id}')" class="font-editorial text-xl font-semibold text-espresso group-hover:text-terracotta cursor-pointer leading-snug mb-2">${escapeHtml(item.title)}</h3>
+                    <p class="text-xs sm:text-sm text-muted leading-relaxed line-clamp-2 mb-4">${escapeHtml(item.description || 'Verified academic resource ready for download.')}</p>
                 </div>
-
-                <!-- Card Footer Actions -->
                 <div class="pt-3.5 border-t border-stone/80 flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-medium text-muted truncate">
-                        ${escapeHtml(item.fileSize || 'PDF')} • ${dateStr}
-                    </span>
+                    <span class="text-[11px] font-medium text-muted truncate">${escapeHtml(item.fileSize || 'PDF')} • ${dateStr}</span>
                     <div class="flex items-center gap-2 shrink-0">
-                        ${(() => {
-                            const isPdfItem = item.category === 'Assignment PDF' || (item.fileType === 'application/pdf') || (item.fileName && item.fileName.toLowerCase().endsWith('.pdf'));
-                            const locked = isPdfItem && !isAuthenticatedForFiles();
-                            if (locked) {
-                                return `<button onclick="requireAuthForFileAccess('open this PDF')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream hover:bg-stone/60 text-espresso border border-stone transition-colors">
-                                    <i data-lucide="lock" class="w-3.5 h-3.5 text-terracotta"></i> Login to View PDF
-                                </button>`;
-                            }
-                            return `<button onclick="openPreviewModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cream hover:bg-stone/60 text-espresso border border-stone transition-colors">
-                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Preview
-                            </button>
-                            <button onclick="downloadResource('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white shadow-xs transition-colors">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
-                            </button>`;
-                        })()}
+                        <button onclick="openPreviewModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cream hover:bg-stone/60 text-espresso border border-stone"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Preview</button>
+                        <button onclick="downloadResource('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white"><i data-lucide="download" class="w-3.5 h-3.5"></i> Download</button>
                     </div>
                 </div>
             </article>`;
@@ -1040,102 +794,47 @@ startxref
         function buildListCard(item) {
             const style = getCategoryBadgeStyle(item.category);
             const dateStr = formatDate(item.createdAt);
-
             return `
-            <article class="bg-surface border border-stone hover:border-terracotta/50 rounded-2xl p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-editorial transition-all">
+            <article class="bg-surface border border-stone hover:border-terracotta/50 rounded-2xl p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-editorial">
                 <div class="flex items-start sm:items-center gap-3.5 min-w-0">
-                    <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${style.badgeClass}">
-                        <i data-lucide="${style.icon}" class="w-5 h-5"></i>
-                    </div>
+                    <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${style.badgeClass}"><i data-lucide="${style.icon}" class="w-5 h-5"></i></div>
                     <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2 mb-0.5">
-                            <span class="text-xs font-semibold text-terracotta uppercase">${escapeHtml(item.subject)}</span>
-                            <span class="text-xs text-muted">• ${escapeHtml(item.category)}</span>
-                            <span class="text-xs text-muted hidden md:inline">• ${dateStr} (${escapeHtml(item.fileSize || 'File')})</span>
-                        </div>
-                        <h3 onclick="openPreviewModal('${item.id}')" class="font-editorial text-lg font-semibold text-espresso hover:text-terracotta cursor-pointer truncate">
-                            ${escapeHtml(item.title)}
-                        </h3>
+                        <div class="text-xs font-semibold text-terracotta uppercase">${escapeHtml(item.subject)} • ${escapeHtml(item.category)} • ${dateStr}</div>
+                        <h3 onclick="openPreviewModal('${item.id}')" class="font-editorial text-lg font-semibold text-espresso hover:text-terracotta cursor-pointer truncate">${escapeHtml(item.title)}</h3>
                     </div>
                 </div>
-
                 <div class="flex items-center justify-end gap-2 shrink-0">
-                    ${isOwnerMode ? `
-                        <button onclick="openEditModal('${item.id}')" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-cream border border-transparent hover:border-stone">
-                            <i data-lucide="pencil" class="w-4 h-4"></i>
-                        </button>
-                        <button onclick="promptDeleteResource('${item.id}')" class="p-2 rounded-xl text-muted hover:text-red-600 hover:bg-red-50">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    ` : ''}
-                    <button onclick="openPreviewModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream hover:bg-stone/60 text-espresso border border-stone transition-colors">
-                        <i data-lucide="eye" class="w-3.5 h-3.5"></i> Preview
-                    </button>
-                    <button onclick="downloadResource('${item.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white transition-colors">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
-                    </button>
+                    <button onclick="openPreviewModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream text-espresso border border-stone">Preview</button>
+                    <button onclick="downloadResource('${item.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-terracotta text-white">Download</button>
                 </div>
             </article>`;
         }
 
-        // ==========================================
-        // 4. FILTER & VIEW HELPERS
-        // ==========================================
         window.setCategory = function(cat) {
             activeCategory = cat;
             document.querySelectorAll('.cat-pill').forEach(btn => {
                 const isActive = btn.dataset.cat === cat;
                 btn.className = isActive
-                    ? 'cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-espresso text-surface transition-all whitespace-nowrap'
-                    : 'cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap';
+                    ? 'cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-espresso text-surface whitespace-nowrap'
+                    : 'cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso whitespace-nowrap';
             });
             applyFilters();
         };
 
-        window.setViewMode = function(mode) {
-            viewMode = mode;
-            document.getElementById('viewGridBtn').className = mode === 'grid'
-                ? 'p-2 rounded-xl bg-cream text-espresso shadow-xs transition-all'
-                : 'p-2 rounded-xl text-muted hover:text-espresso transition-all';
-            document.getElementById('viewListBtn').className = mode === 'list'
-                ? 'p-2 rounded-xl bg-cream text-espresso shadow-xs transition-all'
-                : 'p-2 rounded-xl text-muted hover:text-espresso transition-all';
-            applyFilters();
-        };
+        window.setViewMode = function(mode) { viewMode = mode; applyFilters(); };
+        window.clearSearch = function() { document.getElementById('searchInput').value = ''; applyFilters(); };
+        window.resetAllFilters = function() { document.getElementById('searchInput').value = ''; document.getElementById('subjectFilter').value = 'ALL'; setCategory('ALL'); };
 
-        window.clearSearch = function() {
-            document.getElementById('searchInput').value = '';
-            applyFilters();
-        };
-
-        window.resetAllFilters = function() {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('subjectFilter').value = 'ALL';
-            setCategory('ALL');
-        };
-
-        // ==========================================
-        // 5. OWNER MODE & PASSCODE AUTH
-        // ==========================================
         window.handleModeToggle = function() {
             if (isOwnerMode) {
-                supabase.auth.signOut().then(() => {
-                    currentUser = null;
-                    updateOwnerState();
-                    showToast('Signed out. Friend view is active.');
-                }).catch(err => showToast(err.message));
+                supabase.auth.signOut().then(() => { currentUser = null; updateOwnerState(); showToast('Signed out from Owner Mode.'); });
             } else {
                 document.getElementById('passcodeInput').value = '';
                 document.getElementById('passcodeError').classList.add('hidden');
                 document.getElementById('passcodeModal').classList.remove('hidden');
-                setTimeout(() => document.getElementById('passcodeInput').focus(), 50);
             }
         };
-
-        window.closePasscodeModal = function() {
-            document.getElementById('passcodeModal').classList.add('hidden');
-        };
-
+        window.closePasscodeModal = () => document.getElementById('passcodeModal').classList.add('hidden');
         window.submitPasscode = async function(e) {
             e.preventDefault();
             const email = document.getElementById('ownerEmailInput').value.trim();
@@ -1156,8 +855,7 @@ startxref
                 closePasscodeModal();
                 showToast('Owner signed in successfully.');
             } catch (err) {
-                console.error('Owner sign-in error:', err);
-                errorEl.textContent = err.message || 'Sign in failed. Check your credentials.';
+                errorEl.textContent = err.message || 'Sign in failed.';
                 errorEl.classList.remove('hidden');
             }
         };
@@ -1168,87 +866,32 @@ startxref
             const text = document.getElementById('modeText');
             const uploadBtn = document.getElementById('headerUploadBtn');
             const ownerBanner = document.getElementById('ownerBanner');
-
             if (isOwnerMode) {
-                btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all shadow-sm bg-terracotta-light border-terracotta/30 text-terracotta';
+                btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border bg-terracotta-light border-terracotta/30 text-terracotta';
                 icon.setAttribute('data-lucide', 'unlock');
                 text.textContent = 'Owner Mode';
                 uploadBtn.classList.remove('hidden');
                 ownerBanner.classList.remove('hidden');
             } else {
-                btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all shadow-sm bg-surface border-stone text-muted hover:text-espresso';
+                btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border bg-surface border-stone text-muted hover:text-espresso';
                 icon.setAttribute('data-lucide', 'lock');
-                text.textContent = 'Friend View';
+                text.textContent = 'Owner Login';
                 uploadBtn.classList.add('hidden');
                 ownerBanner.classList.add('hidden');
             }
-            refreshUI();
         }
 
-        // ==========================================
-        // 6. UPLOAD, DRAG-AND-DROP & EDIT LOGIC
-        // ==========================================
         const dropZone = document.getElementById('dropZone');
-        ['dragenter', 'dragover'].forEach(evt => {
-            dropZone.addEventListener(evt, (e) => {
-                e.preventDefault();
-                dropZone.classList.add('drag-active');
-            });
-        });
-        ['dragleave', 'drop'].forEach(evt => {
-            dropZone.addEventListener(evt, (e) => {
-                e.preventDefault();
-                dropZone.classList.remove('drag-active');
-            });
-        });
-        dropZone.addEventListener('drop', (e) => {
-            const files = e.dataTransfer.files;
-            if (files && files[0]) {
-                processSelectedFile(files[0]);
-            }
-        });
-
-        window.handleFileSelect = function(e) {
-            if (e.target.files && e.target.files[0]) {
-                processSelectedFile(e.target.files[0]);
-            }
-        };
+        ['dragenter', 'dragover'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('drag-active'); }));
+        ['dragleave', 'drop'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove('drag-active'); }));
+        dropZone.addEventListener('drop', e => { if (e.dataTransfer.files?.[0]) processSelectedFile(e.dataTransfer.files[0]); });
+        window.handleFileSelect = e => { if (e.target.files?.[0]) processSelectedFile(e.target.files[0]); };
 
         function processSelectedFile(file) {
-            if (!file) return;
-            if (file.size > 10 * 1024 * 1024) {
-                showToast('Please choose a file smaller than 10 MB.');
-                return;
-            }
+            if (file.size > 10 * 1024 * 1024) return showToast('Please choose a file smaller than 10 MB.');
             selectedFilePayload = file;
             document.getElementById('selectedFileName').textContent = file.name;
             document.getElementById('selectedFileMeta').textContent = `${file.type || 'Document'} • ${formatBytes(file.size)}`;
-            const titleInput = document.getElementById('resTitle');
-            if (!titleInput.value) titleInput.value = file.name;
-            const catSelect = document.getElementById('resCategory');
-            if (file.type.startsWith('image/')) catSelect.value = 'Output Image';
-            else if (file.type === 'application/pdf') catSelect.value = 'Assignment PDF';
-            else catSelect.value = 'Important Document';
-        }
-
-        function compressImage(dataUrl, callback) {
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                const maxDim = 1280;
-                let w = img.width;
-                let h = img.height;
-                if (w > maxDim || h > maxDim) {
-                    if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-                    else { w = Math.round(w * maxDim / h); h = maxDim; }
-                }
-                canvas.width = w;
-                canvas.height = h;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, w, h);
-                callback(canvas.toDataURL('image/jpeg', 0.78));
-            };
-            img.src = dataUrl;
         }
 
         window.openUploadModal = function() {
@@ -1257,18 +900,13 @@ startxref
             document.getElementById('uploadModalTitle').textContent = 'Upload Academic Resource';
             document.getElementById('saveResourceBtnText').textContent = 'Publish Resource';
             document.getElementById('dropZoneContainer').classList.remove('hidden');
-            document.getElementById('selectedFileName').textContent = 'Click to browse or drag & drop your file here';
-            document.getElementById('selectedFileMeta').textContent = 'Supports PDFs, assignment output images, and documents';
-            document.getElementById('uploadProgressWrapper').classList.add('hidden');
             selectedFilePayload = null;
             document.getElementById('uploadModal').classList.remove('hidden');
             lucide.createIcons();
         };
-
         window.openEditModal = function(id) {
             const item = allResources.find(r => r.id === id);
             if (!item) return;
-
             document.getElementById('editResourceId').value = item.id;
             document.getElementById('uploadModalTitle').textContent = 'Edit Resource Details';
             document.getElementById('saveResourceBtnText').textContent = 'Save Changes';
@@ -1278,291 +916,122 @@ startxref
             document.getElementById('resSubject').value = item.subject || '';
             document.getElementById('resBatch').value = item.batch || '';
             document.getElementById('resDescription').value = item.description || '';
-            document.getElementById('uploadProgressWrapper').classList.add('hidden');
             document.getElementById('uploadModal').classList.remove('hidden');
         };
-
-        window.closeUploadModal = function() {
-            document.getElementById('uploadModal').classList.add('hidden');
-        };
-
+        window.closeUploadModal = () => document.getElementById('uploadModal').classList.add('hidden');
         window.handleResourceSubmit = async function(e) {
             e.preventDefault();
-            if (!isOwnerMode || !currentUser || currentUser.id !== OWNER_USER_ID) {
-                showToast('Please sign in with the configured owner account.');
-                return;
-            }
+            if (!isOwnerMode || !currentUser) return showToast('Sign in with Owner Mode first.');
             const editId = document.getElementById('editResourceId').value;
             const title = document.getElementById('resTitle').value.trim();
             const category = document.getElementById('resCategory').value;
             const subject = document.getElementById('resSubject').value.trim();
             const batch = document.getElementById('resBatch').value.trim();
             const description = document.getElementById('resDescription').value.trim();
-            const progressWrap = document.getElementById('uploadProgressWrapper');
-            const progressBar = document.getElementById('uploadProgressBar');
-            const progressPct = document.getElementById('uploadProgressPercent');
-            progressWrap.classList.remove('hidden');
-            progressBar.style.width = '15%';
-            progressPct.textContent = '15%';
-            try {
-                if (editId) {
-                    const { error } = await supabase.from('academic_resources').update({ title, category, subject, batch, description }).eq('id', editId);
-                    if (error) throw error;
-                    progressBar.style.width = '100%'; progressPct.textContent = '100%';
-                    await loadResources();
-                    closeUploadModal(); showToast('Resource details updated');
-                    return;
-                }
-                if (!(selectedFilePayload instanceof File)) throw new Error('Please select a file to upload.');
-                const file = selectedFilePayload;
-                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                const storagePath = `${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
-                progressBar.style.width = '40%'; progressPct.textContent = '40%';
-                const { error: uploadError } = await supabase.storage.from(STORAGE_BUCKET).upload(storagePath, file, {
-                    cacheControl: '3600', upsert: false, contentType: file.type || 'application/octet-stream'
-                });
-                if (uploadError) throw uploadError;
-                progressBar.style.width = '75%'; progressPct.textContent = '75%';
-                const record = { title, category, subject, batch, description, file_name: file.name, file_type: file.type || 'application/octet-stream', file_size: file.size, storage_path: storagePath };
-                const { error: insertError } = await supabase.from('academic_resources').insert(record);
-                if (insertError) {
-                    await supabase.storage.from(STORAGE_BUCKET).remove([storagePath]);
-                    throw insertError;
-                }
-                progressBar.style.width = '100%'; progressPct.textContent = '100%';
-                await loadResources();
-                closeUploadModal(); showToast('Published! Your friends can now view and download it.');
-            } catch (err) {
-                console.error('Supabase save error:', err);
-                showToast(err.message || 'Could not save resource');
+            if (editId) {
+                const { error } = await supabase.from('academic_resources').update({ title, category, subject, batch, description }).eq('id', editId);
+                if (error) return showToast(error.message);
+                await loadResources(); closeUploadModal(); return showToast('Resource updated');
             }
+            if (!(selectedFilePayload instanceof File)) return showToast('Select a file first.');
+            const file = selectedFilePayload;
+            const storagePath = `${currentUser.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+            const { error: uploadError } = await supabase.storage.from(STORAGE_BUCKET).upload(storagePath, file);
+            if (uploadError) return showToast(uploadError.message);
+            const { error: insertError } = await supabase.from('academic_resources').insert({
+                title, category, subject, batch, description, file_name: file.name,
+                file_type: file.type || 'application/octet-stream', file_size: file.size, storage_path: storagePath
+            });
+            if (insertError) return showToast(insertError.message);
+            await loadResources(); closeUploadModal(); showToast('Published!');
         };
 
-        // ==========================================
-        // 7. DELETE LOGIC
-        // ==========================================
-        window.promptDeleteResource = function(id) {
+        window.promptDeleteResource = id => {
             const item = allResources.find(r => r.id === id);
             if (!item) return;
             pendingDeleteId = id;
             document.getElementById('deleteTargetName').textContent = item.title;
             document.getElementById('deleteModal').classList.remove('hidden');
         };
-
-        window.closeDeleteModal = function() {
-            pendingDeleteId = null;
-            document.getElementById('deleteModal').classList.add('hidden');
-        };
-
+        window.closeDeleteModal = () => { pendingDeleteId = null; document.getElementById('deleteModal').classList.add('hidden'); };
         window.confirmDeleteResource = async function() {
             if (!pendingDeleteId) return;
             const target = allResources.find(r => r.id === pendingDeleteId);
-            try {
-                if (!isOwnerMode || !target || target.isSample) throw new Error('Only cloud resources can be deleted by the owner.');
-                const { error: deleteError } = await supabase.from('academic_resources').delete().eq('id', pendingDeleteId);
-                if (deleteError) throw deleteError;
-                if (target.storage_path) {
-                    const { error: storageError } = await supabase.storage.from(STORAGE_BUCKET).remove([target.storage_path]);
-                    if (storageError) console.warn('File cleanup failed; remove it from Storage later:', storageError);
-                }
-                await loadResources();
-                showToast('Resource removed from archive');
-            } catch (err) {
-                console.error(err); showToast(err.message || 'Could not delete resource');
-            }
+            if (!target || !isOwnerMode) return closeDeleteModal();
+            await supabase.from('academic_resources').delete().eq('id', pendingDeleteId);
+            if (target.storage_path) await supabase.storage.from(STORAGE_BUCKET).remove([target.storage_path]);
+            await loadResources();
             closeDeleteModal();
+            showToast('Resource removed');
         };
 
-        // ==========================================
-        // 8. PREVIEW & ONE-CLICK DOWNLOAD
-        // ==========================================
-        window.openPreviewModal = function(id) {
-            if (!requireAuthForFileAccess('preview or download PDFs')) return;
-            const item = allResources.find(r => r.id === id);
-            if (!item) return;
-
-            document.getElementById('previewCategoryBadge').textContent = item.category;
-            document.getElementById('previewSubjectBadge').textContent = `${item.subject}${item.batch ? ' • ' + item.batch : ''}`;
-            document.getElementById('previewTitle').textContent = item.title;
-            document.getElementById('previewDesc').textContent = item.description || 'No additional notes provided.';
-            document.getElementById('previewMetaInfo').textContent = `${item.fileSize || 'Document'} • Uploaded ${formatDate(item.createdAt)}`;
-
-            const dlBtn = document.getElementById('previewDownloadBtn');
-            dlBtn.onclick = () => downloadResource(item.id);
-
-            const body = document.getElementById('previewBody');
-            const isImage = item.category === 'Output Image' || (item.fileType && item.fileType.startsWith('image/'));
-            const isPdf = item.fileType === 'application/pdf' || (item.fileName && item.fileName.toLowerCase().endsWith('.pdf'));
-
-            if (isImage && item.fileData) {
-                body.innerHTML = `
-                    <div class="max-w-full max-h-[65vh] flex items-center justify-center">
-                        <img src="${item.fileData}" alt="${escapeHtml(item.title)}" class="max-w-full max-h-[65vh] rounded-2xl shadow-lg border border-stone object-contain bg-white">
-                    </div>`;
-            } else if (isPdf && item.fileData) {
-                body.innerHTML = `
-                    <iframe src="${item.fileData}" class="w-full h-[65vh] rounded-2xl border border-stone bg-white shadow-inner" title="${escapeHtml(item.title)}"></iframe>`;
-            } else {
-                body.innerHTML = `
-                    <div class="bg-surface border border-stone rounded-2xl p-8 max-w-md text-center shadow-sm">
-                        <div class="w-14 h-14 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center mx-auto mb-4">
-                            <i data-lucide="file-check" class="w-7 h-7"></i>
-                        </div>
-                        <h4 class="font-editorial text-xl font-semibold text-espresso mb-2">${escapeHtml(item.fileName || item.title)}</h4>
-                        <p class="text-sm text-muted mb-5">This file format is ready for direct download to your device.</p>
-                        <button onclick="downloadResource('${item.id}')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta text-white hover:bg-terracotta-hover">
-                            <i data-lucide="download" class="w-4 h-4"></i> Download Now
-                        </button>
-                    </div>`;
-            }
-
-            document.getElementById('previewModal').classList.remove('hidden');
-            lucide.createIcons();
-        };
-
-        window.closePreviewModal = function() {
-            document.getElementById('previewModal').classList.add('hidden');
-            document.getElementById('previewBody').innerHTML = '';
-        };
-
-        window.downloadResource = function(id) {
-            if (!requireAuthForFileAccess('download PDFs')) return;
-            const item = allResources.find(r => r.id === id);
-            if (!item || !item.fileData) { showToast('File not available for download'); return; }
-            const a = document.createElement('a');
-            const url = item.isSample ? item.fileData : `${item.fileData}${item.fileData.includes('?') ? '&' : '?'}download=${encodeURIComponent(item.fileName || item.title)}`;
-            a.href = url; a.target = '_blank'; a.rel = 'noopener';
-            a.download = item.fileName || item.title.replace(/\s+/g, '_');
-            document.body.appendChild(a); a.click(); a.remove();
-            showToast(`Opening download for "${item.fileName || item.title}"`);
-        };
-
-        window.downloadAllManifest = function() {
-            const lines = [
-                'ACADEMIC FOLIO — SHARED RESOURCE INDEX',
-                `Generated on: ${new Date().toLocaleString()}`,
-                `Total Resources: ${allResources.length}`,
-                '==================================================\n',
-                ...allResources.map((r, i) =>
-                    `${i + 1}. ${r.title}\n   Subject: ${r.subject} | Category: ${r.category} | Size: ${r.fileSize}\n   Notes: ${r.description || 'N/A'}\n`
-                )
-            ];
-            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'Academic_Folio_Resource_Index.txt';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Resource index downloaded (.txt)');
-        };
-
-        // ==========================================
-        // 9. SHARE & UTILITY FUNCTIONS
-        // ==========================================
-        window.sharePortal = function() {
-            const url = window.location.href;
-            const tempInput = document.createElement('input');
-            tempInput.value = url;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast('Portal link copied! Paste & send to your friends.');
-        };
-
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMessage').textContent = message;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3200);
-        }
-
-        function formatDate(timestamp) {
-            if (!timestamp) return 'Recently';
-            return new Date(timestamp).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-            });
-        }
-
-        function formatBytes(bytes) {
-            if (!bytes || bytes === 0) return '0 Bytes';
-            const k = 1024;
-            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-            const i = Math.floor(Math.log(bytes) / Math.log(k));
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        // Keyboard Escape closes open modals
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closePreviewModal();
-                closeUploadModal();
-                closePasscodeModal();
-                closeDeleteModal();
-                closeFriendAuthModal();
-                closeRecoveryPasswordModal();
-                document.getElementById('notifPanel')?.classList.add('hidden');
-            }
-        });
-
-        // ==========================================
-        // 10. FRIEND LOGIN (PHONE + PASSWORD) & REAL-TIME NOTIFICATIONS
-        // ==========================================
-        function isAuthenticatedForFiles() {
-            return Boolean(currentUser);
-        }
-
-        function requireAuthForFileAccess(actionLabel = 'access this PDF') {
+        function isAuthenticatedForFiles() { return Boolean(currentUser); }
+        function requireAuthForFileAccess(label = 'access this file') {
             if (isAuthenticatedForFiles()) return true;
-            showToast(`Please log in with your Friend Account to ${actionLabel}.`);
-            window.handleFriendAuthClick();
+            showToast(`Please log in to ${label}.`);
+            window.openFriendAuthFromGate('login');
             return false;
         }
 
-        let friendAuthMode = 'login';
-        let notifications = JSON.parse(localStorage.getItem('folio_notifications') || '[]');
-        let unreadNotifCount = Number(localStorage.getItem('folio_unread_notifs') || '0');
+        window.openPreviewModal = function(id) {
+            if (!requireAuthForFileAccess('preview files')) return;
+            const item = allResources.find(r => r.id === id);
+            if (!item) return;
+            document.getElementById('previewCategoryBadge').textContent = item.category;
+            document.getElementById('previewSubjectBadge').textContent = item.subject;
+            document.getElementById('previewTitle').textContent = item.title;
+            document.getElementById('previewDesc').textContent = item.description || '';
+            document.getElementById('previewMetaInfo').textContent = `${item.fileSize || 'File'} • ${formatDate(item.createdAt)}`;
+            document.getElementById('previewDownloadBtn').onclick = () => downloadResource(item.id);
+            const body = document.getElementById('previewBody');
+            const isImage = item.category === 'Output Image' || (item.fileType && item.fileType.startsWith('image/'));
+            const isPdf = item.fileType === 'application/pdf' || (item.fileName && item.fileName.toLowerCase().endsWith('.pdf'));
+            if (isImage) body.innerHTML = `<img src="${item.fileData}" class="max-w-full max-h-[65vh] rounded-2xl bg-white">`;
+            else if (isPdf) body.innerHTML = `<iframe src="${item.fileData}" class="w-full h-[65vh] rounded-2xl bg-white"></iframe>`;
+            else body.innerHTML = `<div class="bg-surface p-8 rounded-2xl text-center">Ready for download.</div>`;
+            document.getElementById('previewModal').classList.remove('hidden');
+        };
+        window.closePreviewModal = () => { document.getElementById('previewModal').classList.add('hidden'); document.getElementById('previewBody').innerHTML = ''; };
+        window.downloadResource = function(id) {
+            if (!requireAuthForFileAccess('download files')) return;
+            const item = allResources.find(r => r.id === id);
+            if (!item?.fileData) return;
+            const a = document.createElement('a');
+            a.href = item.fileData; a.target = '_blank'; a.download = item.fileName || item.title;
+            document.body.appendChild(a); a.click(); a.remove();
+        };
+        window.downloadAllManifest = function() {
+            const blob = new Blob([allResources.map((r, i) => `${i + 1}. ${r.title} (${r.subject})`).join('\n')], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = 'Academic_Folio_Index.txt';
+            document.body.appendChild(a); a.click(); a.remove();
+        };
+        window.sharePortal = () => { navigator.clipboard?.writeText(window.location.href); showToast('Portal link copied!'); };
 
-        function phoneToVirtualEmail(rawPhone) {
-            const digits = rawPhone.replace(/\D/g, '');
-            if (digits.length < 10) throw new Error('Please enter a valid 10-digit phone number.');
-            return `friend.${digits}@academicfolio.com`;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window._t);
+            window._t = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3200);
         }
+        function formatDate(ts) { return ts ? new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recently'; }
+        function formatBytes(b) { if (!b) return '0 Bytes'; const k = 1024, s = ['Bytes', 'KB', 'MB', 'GB'], i = Math.floor(Math.log(b) / Math.log(k)); return parseFloat((b / Math.pow(k, i)).toFixed(1)) + ' ' + s[i]; }
+        function escapeHtml(s) { return s ? String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : ''; }
 
         function resetFriendPasswordVisibility() {
-            const pwdInput = document.getElementById('friendPasswordInput');
-            const pwdIcon = document.getElementById('friendPasswordEyeIcon');
-            if (pwdInput) pwdInput.type = 'password';
-            if (pwdIcon) {
-                pwdIcon.setAttribute('data-lucide', 'eye');
-                lucide.createIcons();
-            }
+            const input = document.getElementById('friendPasswordInput');
+            const icon = document.getElementById('friendPasswordEyeIcon');
+            if (input) input.type = 'password';
+            if (icon) icon.setAttribute('data-lucide', 'eye');
         }
-
         window.toggleFriendPasswordVisibility = function() {
             const input = document.getElementById('friendPasswordInput');
             const icon = document.getElementById('friendPasswordEyeIcon');
             if (!input || !icon) return;
-            const showPassword = input.type === 'password';
-            input.type = showPassword ? 'text' : 'password';
-            icon.setAttribute('data-lucide', showPassword ? 'eye-off' : 'eye');
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            icon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
             lucide.createIcons();
         };
 
@@ -1571,27 +1040,29 @@ startxref
                 await supabase.auth.signOut();
                 currentUser = null;
                 updateOwnerState();
-                showToast('Signed out from Friend Account.');
-                return;
+                return showToast('Signed out.');
             }
+            window.openFriendAuthFromGate('login');
+        };
+        window.openFriendAuthFromGate = function(mode = 'login') {
             resetFriendPasswordVisibility();
-            document.getElementById('friendAuthError').classList.add('hidden');
-            document.getElementById('friendAuthModal').classList.remove('hidden');
+            switchFriendAuthTab(mode);
+            document.getElementById('friendAuthError')?.classList.add('hidden');
+            document.getElementById('friendAuthModal')?.classList.remove('hidden');
             lucide.createIcons();
         };
-
-        window.closeFriendAuthModal = function() {
-            resetFriendPasswordVisibility();
-            document.getElementById('friendAuthModal').classList.add('hidden');
-        };
+        window.closeFriendAuthModal = () => document.getElementById('friendAuthModal').classList.add('hidden');
 
         window.switchFriendAuthTab = function(mode) {
             friendAuthMode = mode;
             const isSignup = mode === 'signup';
             resetFriendPasswordVisibility();
             document.getElementById('friendNameField').classList.toggle('hidden', !isSignup);
-            document.getElementById('friendAuthTitle').textContent = isSignup ? 'Create Friend Account' : 'Friend Login';
-            document.getElementById('friendAuthSubmitBtn').textContent = isSignup ? 'Create Account' : 'Sign In';
+            document.getElementById('friendAuthTitle').textContent = isSignup ? 'Sign In — Create Account' : 'Login';
+            document.getElementById('friendAuthSubtitle').textContent = isSignup
+                ? 'Create a new account with your email address and password to access assignments and get upload alerts.'
+                : 'Log in with your existing email address and password to access assignments and get upload alerts.';
+            document.getElementById('friendAuthSubmitBtn').textContent = isSignup ? 'Sign In' : 'Login';
             document.getElementById('friendPasswordInput').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
             document.getElementById('tabLoginBtn').className = !isSignup
                 ? 'py-2 rounded-lg text-xs font-semibold bg-surface text-espresso shadow-xs transition-all'
@@ -1609,29 +1080,23 @@ startxref
             const fullName = document.getElementById('friendNameInput').value.trim();
             const errorEl = document.getElementById('friendAuthError');
             errorEl.classList.add('hidden');
-
             try {
-                if (!email) throw new Error('Please enter a valid email address.');
                 if (friendAuthMode === 'signup') {
                     const { data, error } = await supabase.auth.signUp({
-                        email,
-                        password,
+                        email, password,
                         options: {
-                            emailRedirectTo: window.location.protocol.startsWith('http') ? `${window.location.origin}${window.location.pathname}` : 'https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/',
+                            emailRedirectTo: 'https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/',
                             data: { email, full_name: fullName || email, role: 'friend' }
                         }
                     });
                     if (error) throw error;
                     currentUser = data.user;
-                    showToast(data.session ? 'Account created! You will now get upload alerts.' : 'Account created! Check your email to confirm if required.');
+                    showToast(data.session ? 'Account created!' : 'Account created! Check your email to confirm.');
                 } else {
                     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
                     if (error) throw error;
                     currentUser = data.user;
                     showToast('Welcome back!');
-                }
-                if (typeof recordFriendLoginLog === 'function' && currentUser) {
-                    await recordFriendLoginLog(currentUser, email, fullName, friendAuthMode);
                 }
                 closeFriendAuthModal();
                 updateOwnerState();
@@ -1645,249 +1110,84 @@ startxref
             const btnText = document.getElementById('friendAuthText');
             const btnIcon = document.getElementById('friendAuthIcon');
             if (!btnText || !btnIcon) return;
-
             if (currentUser && !isOwnerMode) {
-                const label = currentUser.user_metadata?.full_name || currentUser.email || 'Friend';
-                btnText.textContent = `${label} (Logout)`;
+                btnText.textContent = `${currentUser.email || 'Friend'} (Logout)`;
                 btnIcon.setAttribute('data-lucide', 'log-out');
             } else {
                 btnText.textContent = 'Login';
                 btnIcon.setAttribute('data-lucide', 'user');
             }
-            lucide.createIcons();
         }
-
-        window.toggleNotifPanel = function() {
-            const panel = document.getElementById('notifPanel');
-            panel.classList.toggle('hidden');
-            renderNotifications();
-        };
-
-        window.clearNotifications = function() {
-            unreadNotifCount = 0;
-            localStorage.setItem('folio_unread_notifs', '0');
-            updateNotifBadge();
-            renderNotifications();
-        };
-
-        window.openForgotPasswordPanel = function() {
-            const box = document.getElementById('forgotPasswordBox');
-            const statusEl = document.getElementById('forgotPasswordStatus');
-            if (statusEl) {
-                statusEl.textContent = '';
-                statusEl.classList.add('hidden');
-            }
-            if (box) box.classList.toggle('hidden');
-        };
-
-        window.sendFriendPasswordReset = async function() {
-            const statusEl = document.getElementById('forgotPasswordStatus');
-            const recoveryEmail = document.getElementById('recoveryEmailInput')?.value.trim().toLowerCase();
-            const loginEmail = document.getElementById('friendEmailInput')?.value.trim().toLowerCase();
-            const targetEmail = recoveryEmail || loginEmail;
-
-            try {
-                if (!targetEmail) {
-                    throw new Error('Enter your email address first to receive a reset link.');
-                }
-                const redirectTarget = 'https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/';
-                const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, {
-                    redirectTo: redirectTarget
-                });
-                if (error) throw error;
-                if (statusEl) {
-                    statusEl.textContent = `Password reset link sent to ${targetEmail}. Check your inbox or spam folder.`;
-                    statusEl.classList.remove('hidden');
-                }
-                showToast(`Reset link sent to ${targetEmail}`);
-            } catch (err) {
-                if (statusEl) {
-                    statusEl.textContent = err.message || 'Could not send reset link.';
-                    statusEl.classList.remove('hidden');
-                }
-            }
-        };
-
-        window.openFriendAuthFromGate = function() {
-            resetFriendPasswordVisibility();
-            document.getElementById('friendAuthError')?.classList.add('hidden');
-            document.getElementById('friendAuthModal')?.classList.remove('hidden');
-            lucide.createIcons();
-        };
 
         function syncLoginFirstGate() {
             const gate = document.getElementById('loginFirstGate');
             if (!gate) return;
             const loggedIn = isAuthenticatedForFiles();
             gate.classList.toggle('hidden', loggedIn);
-            if (!loggedIn) {
-                closePreviewModal();
-            }
+            if (!loggedIn) closePreviewModal();
         }
 
-        async function recordFriendLoginLog(user, email, fullName, eventType = 'login') {
-            if (!user?.id) return;
-            const cleanEmail = (email || user.email || '').trim().toLowerCase();
-            const cleanName = fullName || user.user_metadata?.full_name || cleanEmail || 'Friend';
-            const { error } = await supabase.from('login_logs').insert({
-                user_id: user.id,
-                phone: cleanEmail,
-                full_name: cleanName,
-                event_type: eventType
+        window.openForgotPasswordPanel = () => document.getElementById('forgotPasswordBox')?.classList.toggle('hidden');
+        window.sendFriendPasswordReset = async function() {
+            const statusEl = document.getElementById('forgotPasswordStatus');
+            const targetEmail = (document.getElementById('recoveryEmailInput')?.value || document.getElementById('friendEmailInput')?.value || '').trim().toLowerCase();
+            if (!targetEmail) return showToast('Enter your email address first.');
+            const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, {
+                redirectTo: 'https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/'
             });
-            if (error) console.warn('Could not record login log:', error.message);
-        }
-
-        window.requestBrowserNotifications = async function() {
-            if (!('Notification' in window)) {
-                showToast('Browser notifications are not supported on this device.');
-                document.getElementById('notifPanel')?.classList.add('hidden');
-                return;
+            if (statusEl) {
+                statusEl.textContent = error ? error.message : `Reset link sent to ${targetEmail}.`;
+                statusEl.classList.remove('hidden');
             }
-            const perm = await Notification.requestPermission();
-            if (perm === 'granted') {
-                document.getElementById('enableBrowserNotifBtn').textContent = 'Enabled';
-                showToast('Alerts enabled! You will be notified on new uploads.');
-            } else {
-                showToast('Notification permission denied in browser settings.');
-            }
-            document.getElementById('notifPanel')?.classList.add('hidden');
         };
 
+        window.openRecoveryPasswordModal = () => document.getElementById('recoveryPasswordModal')?.classList.remove('hidden');
+        window.closeRecoveryPasswordModal = () => document.getElementById('recoveryPasswordModal')?.classList.add('hidden');
+        window.applyRecoveryRedirectUrl = () => {
+            const target = document.getElementById('recoveryRedirectInput')?.value.trim() || 'https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/';
+            window.location.href = target + (window.location.search || '') + (window.location.hash || '');
+        };
+        window.submitNewRecoveryPassword = async function(e) {
+            e.preventDefault();
+            const p1 = document.getElementById('recoveryNewPasswordInput').value;
+            const p2 = document.getElementById('recoveryConfirmPasswordInput').value;
+            const errEl = document.getElementById('recoveryPasswordError');
+            if (p1 !== p2) { errEl.textContent = 'Passwords do not match.'; errEl.classList.remove('hidden'); return; }
+            const { data, error } = await supabase.auth.updateUser({ password: p1 });
+            if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
+            currentUser = data.user || currentUser;
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            closeRecoveryPasswordModal();
+            updateOwnerState();
+            showToast('Password updated! You are now signed in.');
+        };
+
+        window.toggleNotifPanel = () => { document.getElementById('notifPanel')?.classList.toggle('hidden'); renderNotifications(); };
+        window.clearNotifications = () => { unreadNotifCount = 0; localStorage.setItem('folio_unread_notifs', '0'); updateNotifBadge(); renderNotifications(); };
+        window.requestBrowserNotifications = async () => { if ('Notification' in window) await Notification.requestPermission(); };
         function pushNewUploadNotification(record) {
-            const item = {
-                id: record.id || Date.now(),
-                title: record.title || 'New Assignment',
-                subject: record.subject || 'Academics',
-                time: Date.now()
-            };
-            notifications = [item, ...notifications].slice(0, 20);
+            notifications = [{ id: record.id || Date.now(), title: record.title, subject: record.subject, time: Date.now() }, ...notifications].slice(0, 20);
             unreadNotifCount += 1;
             localStorage.setItem('folio_notifications', JSON.stringify(notifications));
             localStorage.setItem('folio_unread_notifs', String(unreadNotifCount));
             updateNotifBadge();
             renderNotifications();
-
-            showToast(`New upload: ${item.title} (${item.subject})`);
-
-            if ('Notification' in window && Notification.permission === 'granted') {
-                new Notification(`New Upload: ${item.title}`, {
-                    body: `Subject: ${item.subject} — Click to view & download in Academic Folio.`
-                });
-            }
         }
-
         function updateNotifBadge() {
             const badge = document.getElementById('notifBadge');
             if (!badge) return;
-            if (unreadNotifCount > 0) {
-                badge.textContent = unreadNotifCount > 9 ? '9+' : unreadNotifCount;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
+            badge.textContent = unreadNotifCount > 9 ? '9+' : String(unreadNotifCount);
+            badge.classList.toggle('hidden', unreadNotifCount === 0);
         }
-
         function renderNotifications() {
             const list = document.getElementById('notifList');
-            const enableBtn = document.getElementById('enableBrowserNotifBtn');
-            if (enableBtn && 'Notification' in window && Notification.permission === 'granted') {
-                enableBtn.textContent = 'Enabled';
-            }
             if (!list) return;
-            if (notifications.length === 0) {
-                list.innerHTML = `<div class="p-6 text-center text-xs text-muted">No new uploads yet.</div>`;
-                return;
-            }
-            list.innerHTML = notifications.map(n => `
-                <div class="px-5 py-3.5 hover:bg-cream/60 transition-colors">
-                    <div class="text-xs font-semibold text-terracotta uppercase">${escapeHtml(n.subject)}</div>
-                    <div class="text-sm font-medium text-espresso">${escapeHtml(n.title)}</div>
-                    <div class="text-[11px] text-muted mt-0.5">${formatDate(n.time)}</div>
-                </div>
-            `).join('');
+            list.innerHTML = notifications.length ? notifications.map(n => `<div class="px-5 py-3.5"><div class="text-xs font-semibold text-terracotta uppercase">${escapeHtml(n.subject)}</div><div class="text-sm font-medium text-espresso">${escapeHtml(n.title)}</div></div>`).join('') : '<div class="p-6 text-center text-xs text-muted">No new uploads yet.</div>';
         }
-
         updateNotifBadge();
 
-
-        window.openRecoveryPasswordModal = function() {
-            const modal = document.getElementById('recoveryPasswordModal');
-            if (!modal) return;
-            document.getElementById('recoveryNewPasswordInput').value = '';
-            document.getElementById('recoveryConfirmPasswordInput').value = '';
-            const errEl = document.getElementById('recoveryPasswordError');
-            if (errEl) {
-                errEl.textContent = '';
-                errEl.classList.add('hidden');
-            }
-            modal.classList.remove('hidden');
-            lucide.createIcons();
-            setTimeout(() => document.getElementById('recoveryNewPasswordInput')?.focus(), 50);
-        };
-
-        window.applyRecoveryRedirectUrl = function() {
-            const input = document.getElementById('recoveryRedirectInput');
-            const target = (input?.value || '').trim() || 'https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/';
-            const hash = window.location.hash || '';
-            const search = window.location.search || '';
-            window.location.href = target + search + hash;
-        };
-
-        window.closeRecoveryPasswordModal = function() {
-            document.getElementById('recoveryPasswordModal')?.classList.add('hidden');
-        };
-
-        window.submitNewRecoveryPassword = async function(e) {
-            e.preventDefault();
-            const newPassword = document.getElementById('recoveryNewPasswordInput').value;
-            const confirmPassword = document.getElementById('recoveryConfirmPasswordInput').value;
-            const errEl = document.getElementById('recoveryPasswordError');
-            const btn = document.getElementById('recoveryPasswordSubmitBtn');
-
-            if (errEl) errEl.classList.add('hidden');
-
-            try {
-                if (newPassword.length < 6) {
-                    throw new Error('Password must be at least 6 characters.');
-                }
-                if (newPassword !== confirmPassword) {
-                    throw new Error('Passwords do not match.');
-                }
-                if (btn) btn.disabled = true;
-
-                const { data, error } = await supabase.auth.updateUser({ password: newPassword });
-                if (error) throw error;
-
-                currentUser = data.user || currentUser;
-                // Clean recovery tokens from the URL hash/query
-                if (window.history && window.history.replaceState) {
-                    window.history.replaceState({}, document.title, window.location.pathname + window.location.search.replace(/([?&])(code|type)=[^&]*/g, '').replace(/^\?$/, ''));
-                }
-                closeRecoveryPasswordModal();
-                updateOwnerState();
-                showToast('Password updated! You are now signed in.');
-            } catch (err) {
-                if (errEl) {
-                    errEl.textContent = err.message || 'Could not update password.';
-                    errEl.classList.remove('hidden');
-                }
-            } finally {
-                if (btn) btn.disabled = false;
-            }
-        };
-
-
-        document.addEventListener('click', (e) => {
-            const panel = document.getElementById('notifPanel');
-            const btn = document.getElementById('notifBtn');
-            if (!panel || panel.classList.contains('hidden')) return;
-            if (!panel.contains(e.target) && (!btn || !btn.contains(e.target))) {
-                panel.classList.add('hidden');
-            }
-        });
-
-        // Boot
         syncLoginFirstGate();
         initSupabase();
     </script>
