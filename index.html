@@ -246,7 +246,47 @@
             </div>
         </section>
 
-        <section id="resourcesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+        <section id="groupedArchiveSections" class="space-y-8">
+            <div id="groupImportantSection" class="space-y-3.5">
+                <div class="flex items-center justify-between border-b border-stone pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-stone/80 text-espresso flex items-center justify-center">
+                            <i data-lucide="book-marked" class="w-4 h-4"></i>
+                        </span>
+                        <h2 class="font-editorial text-2xl font-semibold text-espresso">Important Files &amp; Notes</h2>
+                    </div>
+                    <span id="groupImportantCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface border border-stone text-muted">0 files</span>
+                </div>
+                <div id="groupImportantGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+
+            <div id="groupAssignmentsSection" class="space-y-3.5">
+                <div class="flex items-center justify-between border-b border-stone pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                        </span>
+                        <h2 class="font-editorial text-2xl font-semibold text-espresso">Assignment Files</h2>
+                    </div>
+                    <span id="groupAssignmentsCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface border border-stone text-muted">0 files</span>
+                </div>
+                <div id="groupAssignmentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+
+            <div id="groupOutputsSection" class="space-y-3.5">
+                <div class="flex items-center justify-between border-b border-stone pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-amber-100/80 text-amber-900 flex items-center justify-center">
+                            <i data-lucide="image" class="w-4 h-4"></i>
+                        </span>
+                        <h2 class="font-editorial text-2xl font-semibold text-espresso">Output Images</h2>
+                    </div>
+                    <span id="groupOutputsCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface border border-stone text-muted">0 files</span>
+                </div>
+                <div id="groupOutputsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+        <section id="resourcesContainer" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
 
         <div id="emptyState" class="hidden bg-surface border border-stone rounded-3xl p-12 text-center my-6">
             <div class="w-14 h-14 rounded-2xl bg-cream border border-stone flex items-center justify-center mx-auto mb-4 text-muted">
@@ -346,15 +386,17 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Subject / Course *</label>
-                        <input type="text" id="resSubject" required list="subjectSuggestions" placeholder="e.g., Digital Logic Design" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
-                        <datalist id="subjectSuggestions">
-                            <option value="Digital Logic Design">
-                            <option value="Unix & Linux Programming">
-                            <option value="Data Mining & Warehousing">
-                            <option value="Software Engineering">
-                            <option value="Design & Analysis of Algorithms">
-                            <option value="General Academics">
-                        </datalist>
+                        <select id="resSubject" required onchange="handleSubjectSelectChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
+                            <option value="">Select Subject / Course</option>
+                            <option value="Digital Logic Design">Digital Logic Design</option>
+                            <option value="Unix & Linux Programming">Unix &amp; Linux Programming</option>
+                            <option value="Data Mining & Warehousing">Data Mining &amp; Warehousing</option>
+                            <option value="Software Engineering">Software Engineering</option>
+                            <option value="Design & Analysis of Algorithms">Design &amp; Analysis of Algorithms</option>
+                            <option value="General Academics">General Academics</option>
+                            <option value="__CUSTOM__">+ Type Custom Subject...</option>
+                        </select>
+                        <input type="text" id="resSubjectCustom" placeholder="Enter custom subject..." class="hidden mt-2 w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
                     </div>
                 </div>
                 <div>
@@ -597,8 +639,12 @@
                 updateOwnerState();
                 await loadResources();
                 if (resourcesChannel) await supabase.removeChannel(resourcesChannel);
+                const seenRealtimeIds = new Set();
                 resourcesChannel = supabase.channel('academic-resources-live')
                     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'academic_resources' }, (payload) => {
+                        const rowId = payload?.new?.id;
+                        if (rowId && seenRealtimeIds.has(rowId)) return;
+                        if (rowId) seenRealtimeIds.add(rowId);
                         loadResources();
                         if (payload?.new) pushNewUploadNotification(payload.new);
                     })
@@ -700,7 +746,14 @@
                 document.getElementById('syncStatusText').textContent = 'Could not sync resources';
                 return;
             }
-            cloudResources = (data || []).map(item => {
+            const seenKeys = new Set();
+            const uniqueRows = (data || []).filter(item => {
+                const key = item.id ?? item.storage_path ?? `${item.title}|${item.file_name}|${item.created_at}`;
+                if (seenKeys.has(key)) return false;
+                seenKeys.add(key);
+                return true;
+            });
+            cloudResources = uniqueRows.map(item => {
                 const { data: publicData } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(item.storage_path);
                 return {
                     id: item.id, title: item.title, category: item.category, subject: item.subject,
@@ -710,7 +763,8 @@
                     createdAt: item.created_at ? new Date(item.created_at).getTime() : Date.now(), isSample: false
                 };
             });
-            allResources = [...cloudResources, ...SAMPLE_RESOURCES];
+            const existingIds = new Set(cloudResources.map(r => r.id));
+            allResources = [...cloudResources, ...SAMPLE_RESOURCES.filter(r => !existingIds.has(r.id))];
             document.getElementById('syncStatusText').textContent = 'Supabase Synced • Live for Friends';
             refreshUI();
         }
@@ -729,6 +783,15 @@
             document.getElementById('statDocs').textContent = allResources.filter(r => r.category === 'Important Document').length;
         }
 
+        const DEFAULT_SUBJECTS = [
+            'Digital Logic Design',
+            'Unix & Linux Programming',
+            'Data Mining & Warehousing',
+            'Software Engineering',
+            'Design & Analysis of Algorithms',
+            'General Academics'
+        ];
+
         function populateSubjectDropdown() {
             const select = document.getElementById('subjectFilter');
             const currentVal = select.value;
@@ -736,7 +799,28 @@
             select.innerHTML = `<option value="ALL">All Subjects (${subjects.length})</option>` +
                 subjects.map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join('');
             if (subjects.includes(currentVal)) select.value = currentVal;
+
+            const uploadSelect = document.getElementById('resSubject');
+            if (uploadSelect) {
+                const prevUploadVal = uploadSelect.value;
+                const merged = [...new Set([...DEFAULT_SUBJECTS, ...subjects])].sort();
+                uploadSelect.innerHTML =
+                    `<option value="">Select Subject / Course</option>` +
+                    merged.map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join('') +
+                    `<option value="__CUSTOM__">+ Type Custom Subject...</option>`;
+                if (prevUploadVal && merged.includes(prevUploadVal)) uploadSelect.value = prevUploadVal;
+            }
         }
+
+        window.handleSubjectSelectChange = function() {
+            const sel = document.getElementById('resSubject');
+            const custom = document.getElementById('resSubjectCustom');
+            if (!sel || !custom) return;
+            const isCustom = sel.value === '__CUSTOM__';
+            custom.classList.toggle('hidden', !isCustom);
+            custom.required = isCustom;
+            if (isCustom) custom.focus();
+        };
 
         window.applyFilters = function() {
             const query = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -745,7 +829,17 @@
             document.getElementById('clearSearchBtn').classList.toggle('hidden', query.length === 0);
 
             let filtered = allResources.filter(item => {
-                const matchesCat = activeCategory === 'ALL' || item.category === activeCategory;
+                const effectiveCategory = (it) => {
+                    const rawCat = String(it.category || '').toLowerCase();
+                    const text = `${it.title || ''} ${it.fileName || ''} ${it.description || ''}`.toLowerCase();
+                    if (rawCat.includes('important') || rawCat.includes('note') || rawCat.includes('doc')) return 'Important Document';
+                    if (rawCat.includes('output') || rawCat.includes('image')) return 'Output Image';
+                    if (rawCat.includes('assignment')) return 'Assignment PDF';
+                    if (/\b(syllabus|important|admit|certificate|id card|marksheet|notes|record|exam|schedule)\b/.test(text)) return 'Important Document';
+                    if (it.fileType && it.fileType.startsWith('image/')) return 'Output Image';
+                    return 'Assignment PDF';
+                };
+                const matchesCat = activeCategory === 'ALL' || effectiveCategory(item) === activeCategory;
                 const matchesSub = subject === 'ALL' || item.subject === subject;
                 const matchesQuery = !query ||
                     (item.title && item.title.toLowerCase().includes(query)) ||
@@ -767,16 +861,76 @@
 
         function renderCards(items) {
             const container = document.getElementById('resourcesContainer');
+            const groupedWrap = document.getElementById('groupedArchiveSections');
             const emptyState = document.getElementById('emptyState');
+
             if (items.length === 0) {
                 container.innerHTML = '';
+                if (groupedWrap) groupedWrap.classList.add('hidden');
                 emptyState.classList.remove('hidden');
                 lucide.createIcons();
                 return;
             }
             emptyState.classList.add('hidden');
-            container.className = viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5' : 'flex flex-col gap-3';
-            container.innerHTML = items.map(item => viewMode === 'grid' ? buildGridCard(item) : buildListCard(item)).join('');
+
+            const layoutClass = viewMode === 'grid'
+                ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'
+                : 'flex flex-col gap-3';
+
+            if (activeCategory === 'ALL' && groupedWrap) {
+                container.classList.add('hidden');
+                groupedWrap.classList.remove('hidden');
+
+                const classifyBucket = (it) => {
+                    const rawCat = String(it.category || '').toLowerCase();
+                    const text = `${it.title || ''} ${it.fileName || ''} ${it.description || ''}`.toLowerCase();
+                    if (rawCat.includes('important') || rawCat.includes('note') || rawCat.includes('doc')) return 'Important Document';
+                    if (rawCat.includes('output') || rawCat.includes('image')) return 'Output Image';
+                    if (rawCat.includes('assignment')) return 'Assignment PDF';
+                    if (/\b(syllabus|important|admit|certificate|id card|marksheet|notes|record|exam|schedule)\b/.test(text)) return 'Important Document';
+                    if (it.fileType && it.fileType.startsWith('image/')) return 'Output Image';
+                    return 'Assignment PDF';
+                };
+
+                const buckets = [
+                    {
+                        cat: 'Important Document',
+                        secId: 'groupImportantSection',
+                        gridId: 'groupImportantGrid',
+                        countId: 'groupImportantCount'
+                    },
+                    {
+                        cat: 'Assignment PDF',
+                        secId: 'groupAssignmentsSection',
+                        gridId: 'groupAssignmentsGrid',
+                        countId: 'groupAssignmentsCount'
+                    },
+                    {
+                        cat: 'Output Image',
+                        secId: 'groupOutputsSection',
+                        gridId: 'groupOutputsGrid',
+                        countId: 'groupOutputsCount'
+                    }
+                ];
+
+                buckets.forEach(b => {
+                    const sec = document.getElementById(b.secId);
+                    const grid = document.getElementById(b.gridId);
+                    const badge = document.getElementById(b.countId);
+                    const groupItems = items.filter(it => classifyBucket(it) === b.cat);
+                    if (badge) badge.textContent = `${groupItems.length} ${groupItems.length === 1 ? 'file' : 'files'}`;
+                    if (sec && grid) {
+                        sec.classList.toggle('hidden', groupItems.length === 0);
+                        grid.className = layoutClass;
+                        grid.innerHTML = groupItems.map(item => viewMode === 'grid' ? buildGridCard(item) : buildListCard(item)).join('');
+                    }
+                });
+            } else {
+                if (groupedWrap) groupedWrap.classList.add('hidden');
+                container.classList.remove('hidden');
+                container.className = layoutClass;
+                container.innerHTML = items.map(item => viewMode === 'grid' ? buildGridCard(item) : buildListCard(item)).join('');
+            }
             lucide.createIcons();
         }
 
@@ -930,6 +1084,9 @@
             document.getElementById('uploadModalTitle').textContent = 'Upload Academic Resource';
             document.getElementById('saveResourceBtnText').textContent = 'Publish Resource';
             document.getElementById('dropZoneContainer').classList.remove('hidden');
+            const customSubj = document.getElementById('resSubjectCustom');
+            if (customSubj) { customSubj.value = ''; customSubj.classList.add('hidden'); customSubj.required = false; }
+            populateSubjectDropdown();
             selectedFilePayload = null;
             document.getElementById('uploadModal').classList.remove('hidden');
             lucide.createIcons();
@@ -943,7 +1100,21 @@
             document.getElementById('dropZoneContainer').classList.add('hidden');
             document.getElementById('resTitle').value = item.title || '';
             document.getElementById('resCategory').value = item.category || 'Assignment PDF';
-            document.getElementById('resSubject').value = item.subject || '';
+            populateSubjectDropdown();
+            const subjSel = document.getElementById('resSubject');
+            const customSubj = document.getElementById('resSubjectCustom');
+            const subjVal = item.subject || '';
+            const hasOption = Array.from(subjSel.options).some(o => o.value === subjVal);
+            if (hasOption) {
+                subjSel.value = subjVal;
+                if (customSubj) { customSubj.value = ''; customSubj.classList.add('hidden'); customSubj.required = false; }
+            } else if (subjVal) {
+                subjSel.value = '__CUSTOM__';
+                if (customSubj) { customSubj.value = subjVal; customSubj.classList.remove('hidden'); customSubj.required = true; }
+            } else {
+                subjSel.value = '';
+                if (customSubj) { customSubj.value = ''; customSubj.classList.add('hidden'); customSubj.required = false; }
+            }
             document.getElementById('resBatch').value = item.batch || '';
             document.getElementById('resDescription').value = item.description || '';
             document.getElementById('uploadModal').classList.remove('hidden');
@@ -951,29 +1122,123 @@
         window.closeUploadModal = () => document.getElementById('uploadModal').classList.add('hidden');
         window.handleResourceSubmit = async function(e) {
             e.preventDefault();
-            if (!isOwnerMode || !currentUser) return showToast('Sign in with Owner Mode first.');
+            const btn = document.getElementById('saveResourceBtn');
+            const btnText = document.getElementById('saveResourceBtnText');
+            const progressWrap = document.getElementById('uploadProgressWrapper');
+            const progressLabel = document.getElementById('uploadProgressLabel');
+            const progressBar = document.getElementById('uploadProgressBar');
+            const progressPercent = document.getElementById('uploadProgressPercent');
+
+            const setProgress = (pct, label) => {
+                if (progressWrap) progressWrap.classList.remove('hidden');
+                if (progressBar) progressBar.style.width = `${pct}%`;
+                if (progressPercent) progressPercent.textContent = `${pct}%`;
+                if (progressLabel && label) progressLabel.textContent = label;
+            };
+
+            const origText = btnText ? btnText.textContent : 'Publish Resource';
+            const setLoading = (loading, label) => {
+                if (btn) btn.disabled = loading;
+                if (btnText) btnText.textContent = loading ? (label || 'Publishing...') : origText;
+            };
+
+            if (!isOwnerMode || !currentUser) {
+                const msg = 'Upload blocked: Sign in with the Owner account first.';
+                console.error('[Academic Folio Upload]', msg, { isOwnerMode, currentUserId: currentUser?.id });
+                showToast(msg);
+                return;
+            }
+
             const editId = document.getElementById('editResourceId').value;
             const title = document.getElementById('resTitle').value.trim();
             const category = document.getElementById('resCategory').value;
-            const subject = document.getElementById('resSubject').value.trim();
+            const rawSubject = document.getElementById('resSubject').value;
+            const customSubject = (document.getElementById('resSubjectCustom')?.value || '').trim();
+            const subject = rawSubject === '__CUSTOM__' ? customSubject : rawSubject.trim();
             const batch = document.getElementById('resBatch').value.trim();
             const description = document.getElementById('resDescription').value.trim();
-            if (editId) {
-                const { error } = await supabase.from('academic_resources').update({ title, category, subject, batch, description }).eq('id', editId);
-                if (error) return showToast(error.message);
-                await loadResources(); closeUploadModal(); return showToast('Resource updated');
+
+            if (!title || !subject) {
+                const msg = 'Please enter both a Resource Title and Subject.';
+                console.error('[Academic Folio Upload]', msg);
+                showToast(msg);
+                return;
             }
-            if (!(selectedFilePayload instanceof File)) return showToast('Select a file first.');
-            const file = selectedFilePayload;
-            const storagePath = `${currentUser.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-            const { error: uploadError } = await supabase.storage.from(STORAGE_BUCKET).upload(storagePath, file);
-            if (uploadError) return showToast(uploadError.message);
-            const { error: insertError } = await supabase.from('academic_resources').insert({
-                title, category, subject, batch, description, file_name: file.name,
-                file_type: file.type || 'application/octet-stream', file_size: file.size, storage_path: storagePath
-            });
-            if (insertError) return showToast(insertError.message);
-            await loadResources(); closeUploadModal(); showToast('Published!');
+
+            setLoading(true, editId ? 'Saving...' : 'Publishing...');
+            setProgress(10, editId ? 'Updating metadata...' : 'Validating file...');
+
+            try {
+                if (editId) {
+                    setProgress(60, 'Saving changes to database...');
+                    const { error } = await supabase
+                        .from('academic_resources')
+                        .update({ title, category, subject, batch, description })
+                        .eq('id', editId);
+                    if (error) {
+                        throw new Error(`DB update failed (${error.code || 'error'}): ${error.message}`);
+                    }
+                    setProgress(100, 'Updated!');
+                    await loadResources();
+                    closeUploadModal();
+                    showToast('Resource updated');
+                    return;
+                }
+
+                if (!(selectedFilePayload instanceof File)) {
+                    throw new Error('No file selected. Please choose a file (up to 10 MB) before publishing.');
+                }
+
+                const file = selectedFilePayload;
+                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const storagePath = `${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
+
+                setProgress(35, 'Uploading file to Supabase Storage...');
+                const { error: uploadError } = await supabase.storage
+                    .from(STORAGE_BUCKET)
+                    .upload(storagePath, file, { cacheControl: '3600', upsert: false });
+
+                if (uploadError) {
+                    throw new Error(
+                        `Storage upload failed [bucket="${STORAGE_BUCKET}", path="${storagePath}"]: ${uploadError.message}`
+                    );
+                }
+
+                setProgress(75, 'Saving record to academic_resources...');
+                const { error: insertError } = await supabase
+                    .from('academic_resources')
+                    .insert({
+                        title,
+                        category,
+                        subject,
+                        batch,
+                        description,
+                        file_name: file.name,
+                        file_type: file.type || 'application/octet-stream',
+                        file_size: file.size,
+                        storage_path: storagePath
+                    });
+
+                if (insertError) {
+                    console.warn('[Academic Folio Upload] DB insert failed; cleaning up orphaned storage object:', storagePath);
+                    await supabase.storage.from(STORAGE_BUCKET).remove([storagePath]).catch(() => {});
+                    throw new Error(
+                        `Database insert failed (${insertError.code || 'error'}): ${insertError.message}`
+                    );
+                }
+
+                setProgress(100, 'Published!');
+                await loadResources();
+                closeUploadModal();
+                showToast('Published!');
+            } catch (err) {
+                const detail = err?.message || String(err);
+                console.error('[Academic Folio Upload Error]', err);
+                setProgress(0, `Failed: ${detail}`);
+                showToast(detail);
+            } finally {
+                setLoading(false);
+            }
         };
 
         window.promptDeleteResource = id => {
