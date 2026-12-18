@@ -110,10 +110,6 @@
                     <span id="notifBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-terracotta text-white text-[10px] font-bold flex items-center justify-center">0</span>
                 </button>
 
-                <button id="changePwdBtn" onclick="openRecoveryPasswordModal()" title="Change password" class="hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm">
-                    <i data-lucide="key-round" class="w-4 h-4 text-terracotta"></i>
-                </button>
-
                 <button id="friendAuthBtn" onclick="handleFriendAuthClick()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm active:scale-[0.98]">
                     <i id="friendAuthIcon" data-lucide="user" class="w-4 h-4 text-terracotta"></i>
                     <span id="friendAuthText" class="hidden sm:inline">Login</span>
@@ -272,8 +268,6 @@
                 <span class="font-editorial text-base font-semibold text-espresso">Academic Folio</span>
                 <span>•</span>
                 <span id="syncStatusText">Synced &amp; Ready for Sharing</span>
-                <span>•</span>
-                <span id="appVersion" class="opacity-60"></span>
             </div>
             <div>Designed for effortless peer-to-peer assignment &amp; study material sharing.</div>
         </div>
@@ -491,7 +485,7 @@
                     </p>
                     <div class="flex items-center gap-2">
                         <input type="email" id="recoveryEmailInput" placeholder="Enter your account email" class="flex-1 px-3 py-2 rounded-xl bg-surface border border-stone text-xs text-espresso focus:outline-none focus:border-terracotta">
-                        <button type="button" id="sendResetBtn" onclick="sendFriendPasswordReset()" class="disabled:opacity-60 px-3.5 py-2 rounded-xl text-xs font-semibold bg-espresso text-surface hover:bg-espresso/90 whitespace-nowrap">Send Reset Link</button>
+                        <button type="button" onclick="sendFriendPasswordReset()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-espresso text-surface hover:bg-espresso/90 whitespace-nowrap">Send Reset Link</button>
                     </div>
                     <p id="forgotPasswordStatus" class="hidden text-xs text-terracotta font-medium"></p>
                 </div>
@@ -527,9 +521,16 @@
                     <input type="password" id="recoveryConfirmPasswordInput" autocomplete="new-password" minlength="6" placeholder="Re-enter new password" required class="w-full px-4 py-3 rounded-xl bg-cream border border-stone text-espresso focus:outline-none focus:border-terracotta">
                     <p id="recoveryPasswordError" class="hidden text-xs text-red-600 mt-1.5"></p>
                 </div>
+                <div class="rounded-2xl bg-cream border border-stone p-3.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Recovery Redirect Target</span>
+                        <button type="button" onclick="applyRecoveryRedirectUrl()" class="text-[11px] font-semibold text-terracotta hover:underline">Apply &amp; Reload</button>
+                    </div>
+                    <input type="url" id="recoveryRedirectInput" value="https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/" class="w-full px-3 py-2 rounded-xl bg-surface border border-stone text-xs text-espresso focus:outline-none focus:border-terracotta">
+                </div>
                 <div class="flex items-center justify-end gap-2.5 pt-2">
                     <button type="button" onclick="closeRecoveryPasswordModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">Cancel</button>
-                    <button type="submit" id="recoveryPasswordSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm disabled:opacity-60">Update Password</button>
+                    <button type="submit" id="recoveryPasswordSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">Update Password</button>
                 </div>
             </form>
         </div>
@@ -569,38 +570,13 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_K_92nLrOSCitLZ7417-uDA_AJYYEpJe';
         const OWNER_USER_ID = 'a0a488ba-0492-4ec1-915a-e9896451d2ab';
         const STORAGE_BUCKET = 'academic-files';
-        // Must also be listed under Supabase > Authentication > URL Configuration > Redirect URLs
-        const APP_URL = 'https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/';
-
-        // FIX 1: Read the reset-link params BEFORE createClient(). Supabase consumes the
-        // URL hash (access_token, type=recovery) and wipes it during startup, so reading it
-        // afterwards always came back empty and the "set new password" step never appeared.
-        const urlHash = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
-        const urlQuery = new URLSearchParams(window.location.search || '');
-        const URL_IS_RECOVERY = urlHash.get('type') === 'recovery' || urlQuery.get('type') === 'recovery';
-        const URL_ACCESS_TOKEN = urlHash.get('access_token');
-        const URL_REFRESH_TOKEN = urlHash.get('refresh_token');
-        const URL_AUTH_CODE = urlQuery.get('code');
-        const URL_ERROR = urlQuery.get('error_description') || urlHash.get('error_description');
 
         const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
             auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
         });
 
-        const APP_VERSION = 'reset-fix v3 (2026-12-18)';
-        const RECOVERY_FLAG_KEY = 'folio_recovery_pending';
-        // Remember "a reset link was opened" across reloads (valid 1 hour, same as the link),
-        // so an in-app-browser redirect or refresh can't lose the set-new-password step.
-        function setRecoveryPending(on) {
-            try { on ? localStorage.setItem(RECOVERY_FLAG_KEY, String(Date.now())) : localStorage.removeItem(RECOVERY_FLAG_KEY); } catch (e) {}
-        }
-        function hasRecoveryPending() {
-            try { const t = Number(localStorage.getItem(RECOVERY_FLAG_KEY) || 0); return t > 0 && Date.now() - t < 3600000; } catch (e) { return false; }
-        }
-        console.log('[Folio] version:', APP_VERSION, '| recovery link in URL:', URL_IS_RECOVERY, '| pending flag:', hasRecoveryPending());
-
         let currentUser = null;
-        let isPasswordRecoveryActive = URL_IS_RECOVERY || hasRecoveryPending();
+        let isPasswordRecoveryActive = false;
         let cloudResources = [];
         let allResources = [...SAMPLE_RESOURCES];
         let isOwnerMode = false;
@@ -614,64 +590,12 @@
         let unreadNotifCount = Number(localStorage.getItem('folio_unread_notifs') || '0');
 
         async function initSupabase() {
-            // FIX 2: register the auth listener FIRST (synchronously) so the PASSWORD_RECOVERY
-            // event fired during client startup is not missed.
-            // FIX 3: the callback must NOT await other supabase calls (loadResources etc.) —
-            // that deadlocks the auth lock and froze the flow. Defer the work with setTimeout.
-            supabase.auth.onAuthStateChange((event, sessionNow) => {
-                currentUser = sessionNow?.user || null;
-                if (event === 'PASSWORD_RECOVERY') { isPasswordRecoveryActive = true; setRecoveryPending(true); }
-                setTimeout(() => {
-                    updateOwnerState();
-                    loadResources();
-                    if (isPasswordRecoveryActive && currentUser) openRecoveryPasswordModal();
-                }, 0);
-            });
-
             try {
-                document.getElementById('appVersion').textContent = APP_VERSION;
-                if (URL_IS_RECOVERY && !URL_ERROR) setRecoveryPending(true);
-                if (URL_ERROR) {
-                    setRecoveryPending(false);
-                    showToast(decodeURIComponent(URL_ERROR.replace(/\+/g, ' ')));
-                    isPasswordRecoveryActive = false;
-                    openFriendAuthFromGate('login');
-                    document.getElementById('forgotPasswordBox')?.classList.remove('hidden');
-                }
-
-                let { data: { session }, error } = await supabase.auth.getSession();
+                const { data: { session }, error } = await supabase.auth.getSession();
                 if (error) throw error;
-
-                // Fallbacks if the client did not pick the session out of the link by itself
-                if (!session && URL_IS_RECOVERY && !URL_ERROR) {
-                    if (URL_ACCESS_TOKEN && URL_REFRESH_TOKEN) {
-                        const res = await supabase.auth.setSession({ access_token: URL_ACCESS_TOKEN, refresh_token: URL_REFRESH_TOKEN });
-                        session = res.data?.session || null;
-                    } else if (URL_AUTH_CODE) {
-                        const res = await supabase.auth.exchangeCodeForSession(URL_AUTH_CODE);
-                        session = res.data?.session || null;
-                    }
-                    if (!session) {
-                        isPasswordRecoveryActive = false;
-                        setRecoveryPending(false);
-                        showToast('Reset link expired or already used. Please request a new one.');
-                        openFriendAuthFromGate('login');
-                        document.getElementById('forgotPasswordBox')?.classList.remove('hidden');
-                    }
-                }
-
                 currentUser = session?.user || null;
-                if (!currentUser) { isPasswordRecoveryActive = false; setRecoveryPending(false); }
                 updateOwnerState();
                 await loadResources();
-
-                if (isPasswordRecoveryActive && currentUser) openRecoveryPasswordModal();
-
-                // Remove leftover tokens / codes from the address bar
-                if (window.location.hash || window.location.search) {
-                    window.history.replaceState({}, document.title, window.location.pathname);
-                }
-
                 if (resourcesChannel) await supabase.removeChannel(resourcesChannel);
                 resourcesChannel = supabase.channel('academic-resources-live')
                     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'academic_resources' }, (payload) => {
@@ -681,6 +605,82 @@
                     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'academic_resources' }, () => loadResources())
                     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'academic_resources' }, () => loadResources())
                     .subscribe();
+
+                supabase.auth.onAuthStateChange(async (event, sessionNow) => {
+                    currentUser = sessionNow?.user || null;
+                    if (event === 'PASSWORD_RECOVERY') {
+                        isPasswordRecoveryActive = true;
+                    }
+                    updateOwnerState();
+                    await loadResources();
+                    if (event === 'PASSWORD_RECOVERY' || isPasswordRecoveryActive) {
+                        openRecoveryPasswordModal();
+                    }
+                });
+
+                const rawHash = window.location.hash || '';
+                const hashParams = new URLSearchParams(rawHash.replace(/^#/, ''));
+                const searchParams = new URLSearchParams(window.location.search || '');
+                const authCode = searchParams.get('code') || hashParams.get('code');
+                const tokenHash = searchParams.get('token_hash') || hashParams.get('token_hash');
+                const errorDesc = searchParams.get('error_description') || hashParams.get('error_description');
+                if (errorDesc) showToast(decodeURIComponent(errorDesc));
+
+                const isRecoveryType = hashParams.get('type') === 'recovery' || searchParams.get('type') === 'recovery' || rawHash.includes('type=recovery');
+                const accessToken = hashParams.get('access_token');
+                const refreshToken = hashParams.get('refresh_token');
+
+                if (isRecoveryType || (accessToken && refreshToken) || authCode || tokenHash) {
+                    isPasswordRecoveryActive = true;
+                    syncLoginFirstGate();
+                    openRecoveryPasswordModal();
+                }
+
+                if (accessToken && refreshToken) {
+                    const { data: setSessionData, error: setSessionError } = await supabase.auth.setSession({
+                        access_token: accessToken,
+                        refresh_token: refreshToken
+                    });
+                    if (setSessionError) {
+                        showToast(setSessionError.message || 'Recovery link expired or invalid.');
+                    } else if (setSessionData?.session?.user) {
+                        currentUser = setSessionData.session.user;
+                        isPasswordRecoveryActive = true;
+                        updateOwnerState();
+                        openRecoveryPasswordModal();
+                    }
+                } else if (tokenHash && isRecoveryType) {
+                    const { data: otpData, error: otpError } = await supabase.auth.verifyOtp({
+                        token_hash: tokenHash,
+                        type: 'recovery'
+                    });
+                    if (otpError) {
+                        showToast(otpError.message || 'Recovery link expired or invalid.');
+                    } else if (otpData?.session?.user) {
+                        currentUser = otpData.session.user;
+                        isPasswordRecoveryActive = true;
+                        updateOwnerState();
+                        openRecoveryPasswordModal();
+                    }
+                } else if (authCode) {
+                    const { data: exchangedData, error: exchangeError } = await supabase.auth.exchangeCodeForSession(authCode);
+                    if (exchangeError) {
+                        showToast('Old PKCE link detected. Request a new reset email from this page.');
+                    } else if (exchangedData?.session?.user) {
+                        currentUser = exchangedData.session.user;
+                        isPasswordRecoveryActive = true;
+                        updateOwnerState();
+                        openRecoveryPasswordModal();
+                    }
+                } else if (isRecoveryType) {
+                    const { data: { session: recoverySession } } = await supabase.auth.getSession();
+                    if (recoverySession?.user) {
+                        currentUser = recoverySession.user;
+                        isPasswordRecoveryActive = true;
+                        updateOwnerState();
+                    }
+                    openRecoveryPasswordModal();
+                }
             } catch (err) {
                 console.error('Supabase init error:', err);
                 refreshUI();
@@ -1115,7 +1115,7 @@
                     const { data, error } = await supabase.auth.signUp({
                         email, password,
                         options: {
-                            emailRedirectTo: APP_URL,
+                            emailRedirectTo: 'https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/',
                             data: { email, full_name: fullName || email, role: 'friend' }
                         }
                     });
@@ -1140,7 +1140,6 @@
             const btnText = document.getElementById('friendAuthText');
             const btnIcon = document.getElementById('friendAuthIcon');
             if (!btnText || !btnIcon) return;
-            document.getElementById('changePwdBtn')?.classList.toggle('hidden', !(currentUser && !isPasswordRecoveryActive));
             if (currentUser && !isOwnerMode) {
                 btnText.textContent = `${currentUser.email || 'Friend'} (Logout)`;
                 btnIcon.setAttribute('data-lucide', 'log-out');
@@ -1160,74 +1159,22 @@
 
         window.openForgotPasswordPanel = () => {
             const box = document.getElementById('forgotPasswordBox');
+            const recInput = document.getElementById('recoveryEmailInput');
+            const loginInput = document.getElementById('friendEmailInput');
+            if (recInput && loginInput && !recInput.value.trim() && loginInput.value.trim()) {
+                recInput.value = loginInput.value.trim();
+            }
             box?.classList.toggle('hidden');
-            const rec = document.getElementById('recoveryEmailInput');
-            const login = document.getElementById('friendEmailInput');
-            if (rec && !rec.value && login?.value) rec.value = login.value.trim();
         };
-        // Turns raw Supabase / network errors into messages that say what to actually do.
-        function explainAuthError(err) {
-            const msg = String(err?.message || err || '');
-            const status = err?.status;
-            if (!navigator.onLine) return 'You appear to be offline. Check your internet connection and try again.';
-            if (/failed to fetch|networkerror|load failed|network request failed|retryable/i.test(msg) || status === 0)
-                return 'Could not reach the server. Check your internet, disable ad-blockers/VPN for this page, and make sure the Supabase project is not paused (Supabase dashboard > Restore project).';
-            if (status === 429 || /rate limit|too many|security purposes/i.test(msg))
-                return 'Too many reset emails requested. Please wait a few minutes (Supabase limits emails per hour) and try again.';
-            if (/redirect/i.test(msg))
-                return 'Redirect URL not allowed. Add ' + APP_URL + ' under Supabase > Authentication > URL Configuration > Redirect URLs.';
-            if (/smtp|sending recovery email|error sending|unexpected_failure/i.test(msg) || status === 500)
-                return 'Supabase could not send the email. Check Authentication > Emails / SMTP settings in your Supabase dashboard.';
-            if (/invalid.*email|email.*invalid|validation/i.test(msg)) return 'Please enter a valid email address.';
-            return msg || 'Something went wrong. Please try again.';
-        }
-
-        let resetCooldownUntil = 0;
         window.sendFriendPasswordReset = async function() {
             const statusEl = document.getElementById('forgotPasswordStatus');
-            const sendBtn = document.getElementById('sendResetBtn');
-            const setStatus = (text, ok) => {
-                if (!statusEl) return showToast(text);
-                statusEl.textContent = text;
-                statusEl.classList.remove('hidden', 'text-terracotta', 'text-red-600');
-                statusEl.classList.add(ok ? 'text-terracotta' : 'text-red-600');
-            };
-            const targetEmail = (document.getElementById('recoveryEmailInput')?.value
-                || document.getElementById('friendEmailInput')?.value || '').trim().toLowerCase();
-            if (!targetEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) return setStatus('Enter a valid email address first.', false);
-            if (Date.now() < resetCooldownUntil) {
-                return setStatus(`Please wait ${Math.ceil((resetCooldownUntil - Date.now()) / 1000)}s before requesting another link.`, false);
-            }
-            if (!navigator.onLine) return setStatus(explainAuthError(null), false);
-
-            const originalLabel = sendBtn ? sendBtn.textContent : '';
-            if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending...'; }
-            setStatus('Sending reset link...', true);
-            try {
-                // One quick retry covers transient network blips / cold starts.
-                let result = null;
-                for (let attempt = 0; attempt < 2; attempt++) {
-                    try {
-                        result = await supabase.auth.resetPasswordForEmail(targetEmail, { redirectTo: APP_URL });
-                    } catch (netErr) {
-                        result = { error: netErr };
-                    }
-                    const m = String(result.error?.message || '');
-                    if (!result.error || !/failed to fetch|network|retryable|load failed/i.test(m)) break;
-                    await new Promise(r => setTimeout(r, 1200));
-                }
-                if (result.error) {
-                    console.error('Password reset error:', result.error);
-                    setStatus(explainAuthError(result.error), false);
-                } else {
-                    resetCooldownUntil = Date.now() + 60000; // Supabase allows ~1 reset email per 60s per user
-                    setStatus(`If an account exists for ${targetEmail}, a reset link has been sent. Check Inbox and Spam.`, true);
-                }
-            } catch (err) {
-                console.error('Password reset error:', err);
-                setStatus(explainAuthError(err), false);
-            } finally {
-                if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = originalLabel || 'Send Reset Link'; }
+            const targetEmail = (document.getElementById('recoveryEmailInput')?.value || document.getElementById('friendEmailInput')?.value || '').trim().toLowerCase();
+            if (!targetEmail) return showToast('Enter your email address first.');
+            const redirectTo = (document.getElementById('recoveryRedirectInput')?.value || (window.location.origin + window.location.pathname)).trim();
+            const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, { redirectTo });
+            if (statusEl) {
+                statusEl.textContent = error ? error.message : `Reset link sent to ${targetEmail}.`;
+                statusEl.classList.remove('hidden');
             }
         };
 
@@ -1235,58 +1182,70 @@
             const modal = document.getElementById('recoveryPasswordModal');
             if (!modal) return;
             document.getElementById('friendAuthModal')?.classList.add('hidden');
+            document.getElementById('passcodeModal')?.classList.add('hidden');
+            document.getElementById('recoveryPasswordError')?.classList.add('hidden');
             modal.classList.remove('hidden');
             lucide.createIcons();
             setTimeout(() => document.getElementById('recoveryNewPasswordInput')?.focus(), 50);
         };
-        // Cancelling mid-recovery signs the temporary session out, so nobody ends up
-        // logged in without having chosen a new password.
-        window.closeRecoveryPasswordModal = async () => {
+        window.closeRecoveryPasswordModal = () => {
+            isPasswordRecoveryActive = false;
             document.getElementById('recoveryPasswordModal')?.classList.add('hidden');
-            if (isPasswordRecoveryActive) {
-                isPasswordRecoveryActive = false;
-                setRecoveryPending(false);
-                await supabase.auth.signOut();
-                currentUser = null;
-                updateOwnerState();
-            }
+            syncLoginFirstGate();
+        };
+        window.applyRecoveryRedirectUrl = () => {
+            const target = document.getElementById('recoveryRedirectInput')?.value.trim() || (window.location.origin + window.location.pathname);
+            window.location.href = target + (window.location.search || '') + (window.location.hash || '');
         };
         window.submitNewRecoveryPassword = async function(e) {
             e.preventDefault();
             const p1 = document.getElementById('recoveryNewPasswordInput').value;
             const p2 = document.getElementById('recoveryConfirmPasswordInput').value;
             const errEl = document.getElementById('recoveryPasswordError');
-            const btn = document.getElementById('recoveryPasswordSubmitBtn');
-            const fail = (msg) => { errEl.textContent = msg; errEl.classList.remove('hidden'); };
             errEl.classList.add('hidden');
-            if (p1.length < 6) return fail('Password must be at least 6 characters.');
-            if (p1 !== p2) return fail('Passwords do not match.');
+            if (p1.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; errEl.classList.remove('hidden'); return; }
+            if (p1 !== p2) { errEl.textContent = 'Passwords do not match.'; errEl.classList.remove('hidden'); return; }
 
-            btn.disabled = true; btn.textContent = 'Updating...';
-            try {
-                const { data: { session } } = await supabase.auth.getSession();
-                if (!session) {
-                    isPasswordRecoveryActive = false;
-                    setRecoveryPending(false);
-                    return fail('Reset link expired. Close this and request a new reset email.');
+            let { data: { session } } = await supabase.auth.getSession();
+            if (!session?.user) {
+                const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+                const searchParams = new URLSearchParams(window.location.search || '');
+                const accessToken = hashParams.get('access_token');
+                const refreshToken = hashParams.get('refresh_token');
+                const tokenHash = searchParams.get('token_hash') || hashParams.get('token_hash');
+                const authCode = searchParams.get('code') || hashParams.get('code');
+                if (accessToken && refreshToken) {
+                    const res = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+                    if (res.error) { errEl.textContent = res.error.message; errEl.classList.remove('hidden'); return; }
+                    session = res.data?.session || null;
+                } else if (tokenHash) {
+                    const res = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' });
+                    if (res.error) { errEl.textContent = res.error.message; errEl.classList.remove('hidden'); return; }
+                    session = res.data?.session || null;
+                } else if (authCode) {
+                    const res = await supabase.auth.exchangeCodeForSession(authCode);
+                    if (res.error) { errEl.textContent = res.error.message; errEl.classList.remove('hidden'); return; }
+                    session = res.data?.session || null;
                 }
-                const { data, error } = await supabase.auth.updateUser({ password: p1 });
-                if (error) return fail(error.message);
-
-                isPasswordRecoveryActive = false;
-                setRecoveryPending(false);
-                currentUser = data.user || session.user;
-                document.getElementById('recoveryNewPasswordInput').value = '';
-                document.getElementById('recoveryConfirmPasswordInput').value = '';
-                document.getElementById('recoveryPasswordModal').classList.add('hidden');
-                updateOwnerState();
-                loadResources();
-                showToast('Password updated! You are now signed in.');
-            } catch (err) {
-                fail(err.message || 'Could not update password.');
-            } finally {
-                btn.disabled = false; btn.textContent = 'Update Password';
             }
+            if (!session?.user) {
+                errEl.textContent = 'Recovery session expired or missing. Request a fresh reset link.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const { data, error } = await supabase.auth.updateUser({ password: p1 });
+            if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
+            isPasswordRecoveryActive = false;
+            currentUser = data.user || session.user;
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            document.getElementById('recoveryNewPasswordInput').value = '';
+            document.getElementById('recoveryConfirmPasswordInput').value = '';
+            closeRecoveryPasswordModal();
+            updateOwnerState();
+            showToast('Password updated! You are now signed in.');
         };
 
         window.toggleNotifPanel = () => { document.getElementById('notifPanel')?.classList.toggle('hidden'); renderNotifications(); };
