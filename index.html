@@ -563,6 +563,13 @@
                     <input type="password" id="recoveryConfirmPasswordInput" autocomplete="new-password" minlength="6" placeholder="Re-enter new password" required class="w-full px-4 py-3 rounded-xl bg-cream border border-stone text-espresso focus:outline-none focus:border-terracotta">
                     <p id="recoveryPasswordError" class="hidden text-xs text-red-600 mt-1.5"></p>
                 </div>
+                <div class="rounded-2xl bg-cream border border-stone p-3.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Recovery Redirect Target</span>
+                        <button type="button" onclick="applyRecoveryRedirectUrl()" class="text-[11px] font-semibold text-terracotta hover:underline">Apply &amp; Reload</button>
+                    </div>
+                    <input type="url" id="recoveryRedirectInput" value="https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/" class="w-full px-3 py-2 rounded-xl bg-surface border border-stone text-xs text-espresso focus:outline-none focus:border-terracotta">
+                </div>
                 <div class="flex items-center justify-end gap-2.5 pt-2">
                     <button type="button" onclick="closeRecoveryPasswordModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">Cancel</button>
                     <button type="submit" id="recoveryPasswordSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">Update Password</button>
@@ -597,6 +604,38 @@
         </div>
     </div>
 
+    <script>
+        (function() {
+            try {
+                const href = window.location.href || '';
+                const hash = window.location.hash || '';
+                const search = window.location.search || '';
+                const hasRecovery =
+                    href.includes('type=recovery') ||
+                    hash.includes('access_token=') ||
+                    hash.includes('token_hash=') ||
+                    search.includes('token_hash=') ||
+                    search.includes('code=') ||
+                    href.includes('otp_expired') ||
+                    href.includes('error_code=');
+                if (hasRecovery) {
+                    window.__FORCE_RECOVERY_MODAL__ = true;
+                    sessionStorage.setItem('folio_pending_recovery_url', href);
+                    sessionStorage.setItem('folio_pending_recovery_hash', hash);
+                    sessionStorage.setItem('folio_pending_recovery_search', search);
+                    // Hide login gate & show Set New Password modal immediately on frame 1
+                    const show = function() {
+                        const gate = document.getElementById('loginFirstGate');
+                        if (gate) gate.classList.add('hidden');
+                        const modal = document.getElementById('recoveryPasswordModal');
+                        if (modal) modal.classList.remove('hidden');
+                    };
+                    show();
+                    document.addEventListener('DOMContentLoaded', show);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <script type="module">
         import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -607,16 +646,11 @@
         const STORAGE_BUCKET = 'academic-files';
 
         const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-            auth: {
-                flowType: 'pkce',
-                detectSessionInUrl: true,
-                persistSession: true,
-                autoRefreshToken: true
-            }
+            auth: { flowType: 'implicit', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true }
         });
 
         let currentUser = null;
-        let isPasswordRecoveryActive = false;
+        let isPasswordRecoveryActive = Boolean(window.__FORCE_RECOVERY_MODAL__);
         let cloudResources = [];
         let allResources = [...SAMPLE_RESOURCES];
         let isOwnerMode = false;
@@ -631,20 +665,109 @@
 
         async function initSupabase() {
             try {
-                // Register first so the recovery event is not missed.
-                supabase.auth.onAuthStateChange((event, sessionNow) => {
+                // 1. Read recovery parameters from live URL or sessionStorage
+                const rawHash = window.location.hash || sessionStorage.getItem('folio_pending_recovery_hash') || '';
+                const rawSearch = window.location.search || sessionStorage.getItem('folio_pending_recovery_search') || '';
+                const hashParams = new URLSearchParams(rawHash.replace(/^#/, ''));
+                const searchParams = new URLSearchParams(rawSearch.replace(/^\?/, ''));
+                const accessToken = hashParams.get('access_token');
+                const refreshToken = hashParams.get('refresh_token');
+                const tokenHash = searchParams.get('token_hash') || hashParams.get('token_hash');
+                const authCode = searchParams.get('code') || hashParams.get('code');
+                const errorDesc = searchParams.get('error_description') || hashParams.get('error_description');
+                const errorCode = searchParams.get('error_code') || hashParams.get('error_code');
+                const isRecoveryType =
+                    hashParams.get('type') === 'recovery' ||
+                    searchParams.get('type') === 'recovery' ||
+                    rawHash.includes('type=recovery') ||
+                    rawSearch.includes('type=recovery');
+
+                const hasRecoveryIntent = Boolean(
+                    window.__FORCE_RECOVERY_MODAL__ ||
+                    isRecoveryType ||
+                    (accessToken && refreshToken) ||
+                    tokenHash ||
+                    authCode ||
+                    errorCode === 'otp_expired' ||
+                    errorDesc
+                );
+
+                // 2. Register auth listener FIRST
+                supabase.auth.onAuthStateChange(async (event, sessionNow) => {
                     currentUser = sessionNow?.user || null;
                     if (event === 'PASSWORD_RECOVERY') {
                         isPasswordRecoveryActive = true;
-                        updateOwnerState();
-                        openRecoveryPasswordModal();
-                    } else if (['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED', 'TOKEN_REFRESHED'].includes(event)) {
-                        updateOwnerState();
+                        window.__FORCE_RECOVERY_MODAL__ = true;
                     }
+                    updateOwnerState();
+                    if (event === 'PASSWORD_RECOVERY' || isPasswordRecoveryActive || window.__FORCE_RECOVERY_MODAL__) {
+                        openRecoveryPasswordModal();
+                    }
+                    await loadResources();
                 });
 
-                // Supabase automatically exchanges the PKCE ?code= callback because
-                // detectSessionInUrl is enabled. Never exchange the same code manually.
+                // 3. If this is a password recovery redirect, lock the modal open and establish session manually
+                if (hasRecoveryIntent) {
+                    isPasswordRecoveryActive = true;
+                    window.__FORCE_RECOVERY_MODAL__ = true;
+                    syncLoginFirstGate();
+                    openRecoveryPasswordModal();
+
+                    const errEl = document.getElementById('recoveryPasswordError');
+                    const showRecoveryError = (msg) => {
+                        if (errEl) {
+                            errEl.textContent = msg;
+                            errEl.classList.remove('hidden');
+                        }
+                        showToast(msg);
+                    };
+
+                    if (errorDesc || errorCode) {
+                        const msg = decodeURIComponent((errorDesc || errorCode).replace(/\+/g, ' '));
+                        showRecoveryError(
+                            errorCode === 'otp_expired' || msg.toLowerCase().includes('expired')
+                                ? 'Reset link expired or already used. On mobile, copy the link from the email and paste it directly into Chrome/Safari, or request a fresh reset link.'
+                                : msg
+                        );
+                    } else if (accessToken && refreshToken) {
+                        const { data: setSessionData, error: setSessionError } = await supabase.auth.setSession({
+                            access_token: accessToken,
+                            refresh_token: refreshToken
+                        });
+                        if (setSessionError) {
+                            showRecoveryError(setSessionError.message || 'Recovery link expired or invalid. Request a fresh reset link.');
+                        } else if (setSessionData?.session?.user) {
+                            currentUser = setSessionData.session.user;
+                            updateOwnerState();
+                            openRecoveryPasswordModal();
+                        }
+                    } else if (tokenHash) {
+                        const { data: otpData, error: otpError } = await supabase.auth.verifyOtp({
+                            token_hash: tokenHash,
+                            type: 'recovery'
+                        });
+                        if (otpError) {
+                            showRecoveryError(otpError.message || 'Recovery link expired or invalid. Request a fresh reset link.');
+                        } else if (otpData?.session?.user) {
+                            currentUser = otpData.session.user;
+                            updateOwnerState();
+                            openRecoveryPasswordModal();
+                        }
+                    } else if (authCode) {
+                        const { data: exchangedData, error: exchangeError } = await supabase.auth.exchangeCodeForSession(authCode);
+                        if (exchangeError) {
+                            showRecoveryError('This reset link could not be verified (old PKCE link or already used). Request a fresh reset email from Login -> Forgot password?.');
+                        } else if (exchangedData?.session?.user) {
+                            currentUser = exchangedData.session.user;
+                            updateOwnerState();
+                            openRecoveryPasswordModal();
+                        }
+                    }
+                    await loadResources();
+                    return;
+                }
+
+                // 4. Normal page load (not a password recovery redirect)
                 const { data: { session }, error } = await supabase.auth.getSession();
                 if (error) throw error;
                 currentUser = session?.user || null;
@@ -664,14 +787,8 @@
                     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'academic_resources' }, () => loadResources())
                     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'academic_resources' }, () => loadResources())
                     .subscribe();
-
-                const params = new URLSearchParams(window.location.search);
-                const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
-                const errorDescription = params.get('error_description') || hashParams.get('error_description');
-                if (errorDescription) showToast(errorDescription.replace(/\+/g, ' '));
             } catch (err) {
                 console.error('Supabase init error:', err);
-                showToast(err?.message || 'Could not initialize authentication.');
                 refreshUI();
             }
         }
@@ -1357,9 +1474,36 @@
             }
         }
 
+        function hasPendingRecoveryParams() {
+            const href = window.location.href || '';
+            const hash = window.location.hash || '';
+            const search = window.location.search || '';
+            const savedHash = sessionStorage.getItem('folio_pending_recovery_hash') || '';
+            const savedSearch = sessionStorage.getItem('folio_pending_recovery_search') || '';
+            return (
+                isPasswordRecoveryActive ||
+                href.includes('type=recovery') ||
+                hash.includes('type=recovery') ||
+                hash.includes('access_token=') ||
+                hash.includes('token_hash=') ||
+                search.includes('token_hash=') ||
+                search.includes('code=') ||
+                savedHash.includes('type=recovery') ||
+                savedHash.includes('access_token=') ||
+                savedHash.includes('token_hash=') ||
+                savedSearch.includes('token_hash=') ||
+                savedSearch.includes('code=')
+            );
+        }
+
         function syncLoginFirstGate() {
             const gate = document.getElementById('loginFirstGate');
             if (!gate) return;
+            if (hasPendingRecoveryParams()) {
+                isPasswordRecoveryActive = true;
+                gate.classList.add('hidden');
+                return;
+            }
             const loggedIn = isAuthenticatedForFiles() && !isPasswordRecoveryActive;
             gate.classList.toggle('hidden', loggedIn);
             if (!loggedIn) closePreviewModal();
@@ -1367,8 +1511,10 @@
 
         window.openForgotPasswordPanel = () => {
             const box = document.getElementById('forgotPasswordBox');
+            const statusEl = document.getElementById('forgotPasswordStatus');
             const recInput = document.getElementById('recoveryEmailInput');
             const loginInput = document.getElementById('friendEmailInput');
+            if (statusEl) { statusEl.textContent = ''; statusEl.classList.add('hidden'); }
             if (recInput && loginInput && !recInput.value.trim() && loginInput.value.trim()) {
                 recInput.value = loginInput.value.trim();
             }
@@ -1376,51 +1522,15 @@
         };
         window.sendFriendPasswordReset = async function() {
             const statusEl = document.getElementById('forgotPasswordStatus');
-            const sendBtn = document.querySelector('#forgotPasswordBox button[onclick="sendFriendPasswordReset()"]');
-            const targetEmail = (
-                document.getElementById('recoveryEmailInput')?.value ||
-                document.getElementById('friendEmailInput')?.value ||
-                ''
-            ).trim().toLowerCase();
-
+            const targetEmail = (document.getElementById('recoveryEmailInput')?.value || document.getElementById('friendEmailInput')?.value || '').trim().toLowerCase();
+            if (!targetEmail) return showToast('Enter your email address first.');
+            const redirectTo = 'https://sibaprasadmohanty18.github.io/sibaAccademicFolio18/';
+            const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, { redirectTo });
             if (statusEl) {
-                statusEl.textContent = '';
-                statusEl.classList.add('hidden');
-            }
-            if (!targetEmail) {
-                if (statusEl) {
-                    statusEl.textContent = 'Enter your account email address first.';
-                    statusEl.classList.remove('hidden');
-                }
-                return;
-            }
-
-            // Add this exact deployed URL to Supabase Auth > URL Configuration > Redirect URLs.
-            const redirectTo = window.location.origin + window.location.pathname;
-            const originalText = sendBtn?.textContent;
-            if (sendBtn) {
-                sendBtn.disabled = true;
-                sendBtn.textContent = 'Sending...';
-            }
-
-            try {
-                const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, { redirectTo });
-                if (error) throw error;
-                if (statusEl) {
-                    statusEl.textContent = `If an account exists for ${targetEmail}, a password reset email has been sent. Check your inbox and spam folder.`;
-                    statusEl.classList.remove('hidden');
-                }
-            } catch (err) {
-                console.error('Password reset email error:', err);
-                if (statusEl) {
-                    statusEl.textContent = err?.message || 'Could not send the reset email. Please try again.';
-                    statusEl.classList.remove('hidden');
-                }
-            } finally {
-                if (sendBtn) {
-                    sendBtn.disabled = false;
-                    sendBtn.textContent = originalText || 'Send Reset Link';
-                }
+                statusEl.textContent = error
+                    ? error.message
+                    : `Reset link sent to ${targetEmail}. On mobile, copy the link from the email and paste it into Chrome/Safari.`;
+                statusEl.classList.remove('hidden');
             }
         };
 
@@ -1436,72 +1546,146 @@
         };
         window.closeRecoveryPasswordModal = () => {
             isPasswordRecoveryActive = false;
+            window.__FORCE_RECOVERY_MODAL__ = false;
+            sessionStorage.removeItem('folio_pending_recovery_url');
+            sessionStorage.removeItem('folio_pending_recovery_hash');
+            sessionStorage.removeItem('folio_pending_recovery_search');
             document.getElementById('recoveryPasswordModal')?.classList.add('hidden');
             syncLoginFirstGate();
         };
         window.applyRecoveryRedirectUrl = () => {
-            const target = document.getElementById('recoveryRedirectInput')?.value.trim() || (window.location.origin + window.location.pathname);
-            window.location.href = target + (window.location.search || '') + (window.location.hash || '');
+            const rawTarget = (document.getElementById('recoveryRedirectInput')?.value || (window.location.origin + window.location.pathname)).trim();
+            const normalizedTarget = rawTarget.endsWith('/') ? rawTarget : rawTarget + '/';
+            const search = window.location.search || sessionStorage.getItem('folio_pending_recovery_search') || '';
+            const hash = window.location.hash || sessionStorage.getItem('folio_pending_recovery_hash') || '';
+            window.location.replace(normalizedTarget + search + hash);
         };
         window.submitNewRecoveryPassword = async function(e) {
             e.preventDefault();
             const p1 = document.getElementById('recoveryNewPasswordInput').value;
             const p2 = document.getElementById('recoveryConfirmPasswordInput').value;
             const errEl = document.getElementById('recoveryPasswordError');
-            const submitBtn = document.getElementById('recoveryPasswordSubmitBtn');
             errEl.classList.add('hidden');
-            errEl.textContent = '';
+            if (p1.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; errEl.classList.remove('hidden'); return; }
+            if (p1 !== p2) { errEl.textContent = 'Passwords do not match.'; errEl.classList.remove('hidden'); return; }
 
-            if (p1.length < 6) {
-                errEl.textContent = 'Password must be at least 6 characters.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            if (p1 !== p2) {
-                errEl.textContent = 'Passwords do not match.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            const originalText = submitBtn?.textContent;
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Updating...';
-            }
-
-            try {
-                // The PKCE callback is exchanged automatically during Supabase initialization.
-                const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-                if (sessionError) throw sessionError;
-                if (!session?.user) {
-                    throw new Error('Your password-reset session is missing or expired. Request a new reset link and open it in the same browser.');
+            let { data: { session } } = await supabase.auth.getSession();
+            if (!session?.user) {
+                const hashParams = new URLSearchParams((window.location.hash || sessionStorage.getItem('folio_pending_recovery_hash') || '').replace(/^#/, ''));
+                const searchParams = new URLSearchParams((window.location.search || sessionStorage.getItem('folio_pending_recovery_search') || '').replace(/^\?/, ''));
+                const accessToken = hashParams.get('access_token');
+                const refreshToken = hashParams.get('refresh_token');
+                const tokenHash = searchParams.get('token_hash') || hashParams.get('token_hash');
+                const authCode = searchParams.get('code') || hashParams.get('code');
+                if (accessToken && refreshToken) {
+                    const res = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+                    if (res.error) { errEl.textContent = res.error.message; errEl.classList.remove('hidden'); return; }
+                    session = res.data?.session || null;
+                } else if (tokenHash) {
+                    const res = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' });
+                    if (res.error) { errEl.textContent = res.error.message; errEl.classList.remove('hidden'); return; }
+                    session = res.data?.session || null;
+                } else if (authCode) {
+                    const res = await supabase.auth.exchangeCodeForSession(authCode);
+                    if (res.error) { errEl.textContent = res.error.message; errEl.classList.remove('hidden'); return; }
+                    session = res.data?.session || null;
                 }
+            }
+            if (!session?.user) {
+                errEl.textContent = 'Recovery session expired or missing. Request a fresh reset link.';
+                errEl.classList.remove('hidden');
+                return;
+            }
 
-                const { data, error } = await supabase.auth.updateUser({ password: p1 });
-                if (error) throw error;
-
-                currentUser = data.user || session.user;
-                isPasswordRecoveryActive = false;
+            const { data, error } = await supabase.auth.updateUser({ password: p1 });
+            if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
+            isPasswordRecoveryActive = false;
+            window.__FORCE_RECOVERY_MODAL__ = false;
+            sessionStorage.removeItem('folio_pending_recovery_url');
+            sessionStorage.removeItem('folio_pending_recovery_hash');
+            sessionStorage.removeItem('folio_pending_recovery_search');
+            currentUser = data.user || session.user;
+            if (window.history && window.history.replaceState) {
                 window.history.replaceState({}, document.title, window.location.pathname);
-                document.getElementById('recoveryNewPasswordInput').value = '';
-                document.getElementById('recoveryConfirmPasswordInput').value = '';
-                document.getElementById('recoveryPasswordModal').classList.add('hidden');
-                updateOwnerState();
-                showToast('Password updated successfully. You can now log in with your new password.');
-            } catch (err) {
-                console.error('Password update error:', err);
-                errEl.textContent = err?.message || 'Could not update password. Request a new reset link.';
-                errEl.classList.remove('hidden');
-            } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = originalText || 'Update Password';
-                }
             }
+            document.getElementById('recoveryNewPasswordInput').value = '';
+            document.getElementById('recoveryConfirmPasswordInput').value = '';
+            closeRecoveryPasswordModal();
+            updateOwnerState();
+            showToast('Password updated! You are now signed in.');
         };
 
         window.toggleNotifPanel = () => { document.getElementById('notifPanel')?.classList.toggle('hidden'); renderNotifications(); };
         window.clearNotifications = () => { unreadNotifCount = 0; localStorage.setItem('folio_unread_notifs', '0'); updateNotifBadge(); renderNotifications(); };
+        const VAPID_PUBLIC_KEY = 'BAFxDHaTGoBzsAEdgXRaw53RU5yOXM8PbRzSrIK0-E4BwbeGjjYfZ4fwrSDsWFzuCc8rhBzw7M5xloBR7XB7jKQ';
+
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = atob(base64);
+            return Uint8Array.from([...rawData].map((ch) => ch.charCodeAt(0)));
+        }
+
+        async function subscribeStudentToPush() {
+            if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+            if (!currentUser) return;
+            if (!VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY === 'BAFxDHaTGoBzsAEdgXRaw53RU5yOXM8PbRzSrIK0-E4BwbeGjjYfZ4fwrSDsWFzuCc8rhBzw7M5xloBR7XB7jKQ') return;
+
+            const registration = await navigator.serviceWorker.register('./sw.js', {
+                scope: '/sibaAccademicFolio18/'
+            });
+            await navigator.serviceWorker.ready;
+
+            let subscription = await registration.pushManager.getSubscription();
+            if (!subscription) {
+                subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+                });
+            }
+
+            const subJson = subscription.toJSON();
+            const { error } = await supabase
+                .from('push_subscriptions')
+                .upsert(
+                    {
+                        user_id: currentUser.id,
+                        endpoint: subJson.endpoint,
+                        subscription: subJson,
+                        updated_at: new Date().toISOString()
+                    },
+                    { onConflict: 'endpoint' }
+                );
+
+            if (error) console.warn('Push subscription save failed:', error);
+        }
+
+        async function showUploadBrowserNotification(fileName, subject = 'Academic Folio') {
+            const body = `${fileName} is uploaded check it`;
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.getRegistration();
+                    if (reg) {
+                        await reg.showNotification(subject || 'Academic Folio', {
+                            body,
+                            tag: `upload-${fileName}`,
+                            renotify: true
+                        });
+                        return;
+                    }
+                }
+                const n = new Notification(subject || 'Academic Folio', { body });
+                n.onclick = () => {
+                    window.focus();
+                    document.getElementById('notifPanel')?.classList.remove('hidden');
+                };
+            } catch (err) {
+                console.warn('Browser notification failed:', err);
+            }
+        }
+
         window.requestBrowserNotifications = async () => {
             const btn = document.getElementById('enableBrowserNotifBtn');
             const panel = document.getElementById('notifPanel');
@@ -1513,6 +1697,7 @@
             const perm = await Notification.requestPermission();
             if (perm === 'granted') {
                 if (btn) btn.textContent = 'Enabled';
+                await subscribeStudentToPush().catch((err) => console.warn('Push subscribe error:', err));
                 showToast('Alerts enabled! You will be notified on new uploads.');
             } else {
                 showToast('Notification permission denied in browser settings.');
@@ -1520,12 +1705,20 @@
             panel?.classList.add('hidden');
         };
         function pushNewUploadNotification(record) {
-            notifications = [{ id: record.id || Date.now(), title: record.title, subject: record.subject, time: Date.now() }, ...notifications].slice(0, 20);
+            const fileName = record.file_name || record.title || 'New file';
+            notifications = [
+                { id: record.id || Date.now(), title: record.title || fileName, fileName, subject: record.subject || 'General', time: Date.now() },
+                ...notifications
+            ].slice(0, 20);
             unreadNotifCount += 1;
             localStorage.setItem('folio_notifications', JSON.stringify(notifications));
             localStorage.setItem('folio_unread_notifs', String(unreadNotifCount));
             updateNotifBadge();
             renderNotifications();
+
+            if (document.visibilityState === 'visible' || document.visibilityState === 'hidden') {
+                showUploadBrowserNotification(fileName, record.subject);
+            }
         }
         function updateNotifBadge() {
             const badge = document.getElementById('notifBadge');
