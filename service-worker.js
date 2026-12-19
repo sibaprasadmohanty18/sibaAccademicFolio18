@@ -1,30 +1,40 @@
-self.addEventListener('push', event => {
-  let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data?.text() || 'A new resource is available.' }; }
-  const title = data.title || 'New Academic Resource';
-  const options = {
-    body: data.body || 'A new study resource has been uploaded.',
-    icon: './favicon.ico',
-    badge: './favicon.ico',
-    tag: data.tag || 'academic-folio-upload',
-    renotify: true,
-    data: { url: data.url || './' }
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
+self.addEventListener('push', (event) => {
+    let data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch (_) {
+        data = { body: event.data ? event.data.text() : '' };
+    }
+
+    const fileName = data.fileName || data.title || 'A new file';
+    const title = data.subject || 'Academic Folio';
+    const body = data.body || `${fileName} is uploaded check it`;
+    const url = data.url || '/sibaAccademicFolio18/';
+
+    event.waitUntil(
+        self.registration.showNotification(title, {
+            body,
+            tag: data.tag || `upload-${fileName}`,
+            renotify: true,
+            data: { url }
+        })
+    );
 });
 
-self.addEventListener('notificationclick', event => {
-  event.notification.close();
-  const target = new URL(event.notification.data?.url || './', self.location.origin).href;
-  event.waitUntil((async () => {
-    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of windows) {
-      if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-        await client.focus();
-        if ('navigate' in client) await client.navigate(target);
-        return;
-      }
-    }
-    await clients.openWindow(target);
-  })());
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const targetUrl = event.notification?.data?.url || '/sibaAccademicFolio18/';
+
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+            for (const client of clientList) {
+                if (client.url.includes('/sibaAccademicFolio18/') && 'focus' in client) {
+                    return client.focus();
+                }
+            }
+            if (clients.openWindow) {
+                return clients.openWindow(targetUrl);
+            }
+        })
+    );
 });
