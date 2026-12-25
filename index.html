@@ -48,6 +48,7 @@
             color: #1F1B18;
             font-family: 'Inter', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
         }
         .font-editorial {
             font-family: 'Newsreader', Georgia, serif;
@@ -57,9 +58,180 @@
         ::-webkit-scrollbar-thumb { background: #D8CFC4; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #C2B6A8; }
         .drag-active { border-color: #C9633F !important; background-color: #F4E5DF !important; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @media (max-width: 639px) {
+            header .header-actions {
+                gap: 0.375rem;
+            }
+            header .header-actions button {
+                padding-left: 0.625rem;
+                padding-right: 0.625rem;
+            }
+            #notifBtn, #themeToggleBtn {
+                width: 2.25rem;
+                height: 2.25rem;
+            }
+        }
+        /* Night / Dark Mode */
+        html.dark body {
+            background-color: #0F1117;
+            color: #F3EFE9;
+        }
+        html.dark header {
+            background-color: rgba(15, 17, 23, 0.88) !important;
+            border-color: #262A36 !important;
+        }
+        html.dark .bg-cream,
+        html.dark .bg-cream\/90,
+        html.dark .bg-cream\/80,
+        html.dark .bg-cream\/70,
+        html.dark .bg-cream\/60,
+        html.dark .bg-cream\/95 {
+            background-color: #161922 !important;
+        }
+        html.dark .bg-surface,
+        html.dark .bg-surface\/60 {
+            background-color: #1C202B !important;
+        }
+        html.dark .text-espresso:not(#mStatSubjects),
+        html.dark .text-espresso\/90 {
+            color: #F3EFE9 !important;
+        }
+        html.dark .text-muted {
+            color: #9CA3AF !important;
+        }
+        html.dark .border-stone,
+        html.dark .border-stone\/80,
+        html.dark .divide-stone\/60 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #2A2F3D !important;
+        }
+        html.dark .bg-stone\/80,
+        html.dark .bg-stone\/70 {
+            background-color: #262A36 !important;
+        }
+        html.dark .bg-terracotta-light,
+        html.dark .bg-terracotta-light\/60 {
+            background-color: rgba(201, 99, 63, 0.18) !important;
+        }
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            background-color: #161922 !important;
+            color: #F3EFE9 !important;
+            border-color: #2A2F3D !important;
+        }
+        html.dark #previewBody {
+            background-color: #12151C !important;
+        }
+        html.dark ::-webkit-scrollbar-track { background: #0F1117; }
+        html.dark ::-webkit-scrollbar-thumb { background: #2E3444; }
+        html.dark ::-webkit-scrollbar-thumb:hover { background: #434B61; }
+
+        /* Mobile Floating Pill Bottom Navigation */
+        .mobile-bottom-nav {
+            background: rgba(251, 248, 243, 0.92);
+            border: 1px solid #E5DDD3;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 12px 32px -6px rgba(31, 27, 24, 0.16);
+        }
+        html.dark .mobile-bottom-nav {
+            background: rgba(26, 29, 38, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.55);
+        }
+        .mobile-nav-item {
+            color: #6E655F;
+            transition: all 0.2s ease;
+        }
+        html.dark .mobile-nav-item {
+            color: #8E95A5;
+        }
+        .mobile-nav-item.active {
+            background-color: #F4E5DF;
+            color: #C9633F;
+        }
+        html.dark .mobile-nav-item.active {
+            background-color: rgba(201, 99, 63, 0.22);
+            color: #E07A56;
+        }
+        /* Explicit Day & Night theme colors for Profile & Syllabus views */
+        #profileViewModal,
+        #syllabusViewModal {
+            background: radial-gradient(circle at top right, rgba(201, 99, 63, 0.08), transparent 45%), #F6F1EA;
+            color: #1F1B18;
+        }
+        html.dark #profileViewModal,
+        html.dark #syllabusViewModal {
+            background: radial-gradient(circle at top right, rgba(201, 99, 63, 0.14), transparent 45%), #0F1117;
+            color: #F3EFE9;
+        }
+        #profileViewModal .folio-card,
+        #syllabusViewModal .folio-syllabus-card {
+            background-color: #FBF8F3;
+            border-color: #E5DDD3;
+            color: #1F1B18;
+            box-shadow: 0 12px 32px -8px rgba(31, 27, 24, 0.08);
+        }
+        html.dark #profileViewModal .folio-card,
+        html.dark #syllabusViewModal .folio-syllabus-card {
+            background-color: #141721;
+            border-color: #262A36;
+            color: #F3EFE9;
+            box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.55);
+        }
+        #profileViewModal h2, #profileViewModal h3, #profileViewModal .folio-val,
+        #syllabusViewModal h2, #syllabusViewModal h3 {
+            color: #1F1B18;
+        }
+        html.dark #profileViewModal h2, html.dark #profileViewModal h3, html.dark #profileViewModal .folio-val,
+        html.dark #syllabusViewModal h2, html.dark #syllabusViewModal h3 {
+            color: #F3EFE9;
+        }
+        #profileViewModal .folio-muted,
+        #syllabusViewModal .folio-muted {
+            color: #6E655F;
+        }
+        html.dark #profileViewModal .folio-muted,
+        html.dark #syllabusViewModal .folio-muted {
+            color: #9CA3AF;
+        }
+        #profileViewModal .folio-back-btn {
+            background-color: #F6F1EA;
+            color: #1F1B18;
+            border-color: #E5DDD3;
+        }
+        html.dark #profileViewModal .folio-back-btn {
+            background-color: #191D29;
+            color: #F3EFE9;
+            border-color: #2E3444;
+        }
+        #profileSemesterSelect,
+        #profileSemesterSelect option {
+            background-color: #FBF8F3;
+            color: #1F1B18;
+            border-color: #D8CFC4;
+        }
+        html.dark #profileSemesterSelect,
+        html.dark #profileSemesterSelect option {
+            background-color: #191D29;
+            color: #F3EFE9;
+            border-color: #2E3444;
+        }
+            html.dark #mStatSubjects { color: #000000 !important; }
     </style>
+    <script>
+        (function() {
+            try {
+                if (localStorage.getItem('folio_theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-espresso">
+<body class="min-h-screen flex flex-col pb-24 md:pb-0 selection:bg-terracotta/20 selection:text-espresso">
 
     <!-- Login-First Gate Overlay -->
     <div id="loginFirstGate" class="fixed inset-0 z-40 bg-cream/95 backdrop-blur-md flex items-center justify-center p-4">
@@ -89,13 +261,13 @@
 
     <!-- Sticky Editorial Header -->
     <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-stone">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-terracotta text-surface flex items-center justify-center shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-terracotta text-surface flex items-center justify-center shadow-sm shrink-0">
                     <i data-lucide="book-open-check" class="w-5 h-5"></i>
                 </div>
-                <div>
-                    <span class="font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-espresso block leading-none">
+                <div class="min-w-0">
+                    <span class="font-editorial text-lg sm:text-2xl font-semibold tracking-tight text-espresso block leading-none truncate">
                         Academic Folio
                     </span>
                     <span class="text-[11px] uppercase tracking-widest text-muted font-medium hidden sm:block mt-0.5">
@@ -104,191 +276,297 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
-                <button id="notifBtn" onclick="toggleNotifPanel()" title="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-xl bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm">
+            <div class="header-actions flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <button id="themeToggleBtn" type="button" onclick="toggleTheme()" title="Toggle Day / Night Mode" aria-label="Toggle Day / Night Mode" class="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface border border-stone text-espresso hover:border-terracotta/60 transition-all shadow-sm active:scale-[0.98]">
+                    <i id="themeToggleIcon" data-lucide="moon" class="w-4 h-4 text-terracotta"></i>
+                </button>
+
+                <button id="notifBtn" onclick="toggleNotifPanel()" title="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm">
                     <i data-lucide="bell" class="w-4 h-4 text-terracotta"></i>
                     <span id="notifBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-terracotta text-white text-[10px] font-bold flex items-center justify-center">0</span>
                 </button>
 
-                <button id="friendAuthBtn" onclick="handleFriendAuthClick()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm active:scale-[0.98]">
+                <button id="friendAuthBtn" onclick="handleFriendAuthClick()" class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm active:scale-[0.98]">
                     <i id="friendAuthIcon" data-lucide="user" class="w-4 h-4 text-terracotta"></i>
                     <span id="friendAuthText" class="hidden sm:inline">Login</span>
                 </button>
 
-                <button id="shareBtn" onclick="sharePortal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm active:scale-[0.98]">
+                <button id="shareBtn" onclick="sharePortal()" class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface border border-stone text-espresso hover:border-terracotta/60 hover:bg-white transition-all shadow-sm active:scale-[0.98]">
                     <i data-lucide="share-2" class="w-4 h-4 text-terracotta"></i>
                     <span class="hidden md:inline">Share with Friends</span>
-                    <span class="md:hidden">Share</span>
+                    <span class="hidden sm:inline md:hidden">Share</span>
                 </button>
 
-                <button id="modeToggleBtn" onclick="handleModeToggle()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all shadow-sm active:scale-[0.98] bg-surface border-stone text-muted hover:text-espresso">
+                <button id="modeToggleBtn" onclick="handleModeToggle()" class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all shadow-sm active:scale-[0.98] bg-surface border-stone text-muted hover:text-espresso">
                     <i id="modeIcon" data-lucide="lock" class="w-4 h-4"></i>
-                    <span id="modeText">Owner Login</span>
+                    <span id="modeText" class="hidden sm:inline">Owner Login</span>
                 </button>
 
-                <button id="headerUploadBtn" onclick="openUploadModal()" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white transition-all shadow-sm active:scale-[0.98]">
+                <button id="headerUploadBtn" onclick="openUploadModal()" class="hidden inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white transition-all shadow-sm active:scale-[0.98]">
                     <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                    <span>Upload File</span>
+                    <span class="hidden sm:inline">Upload File</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        <section class="bg-surface border border-stone rounded-3xl p-6 sm:p-10 mb-8 shadow-editorial relative overflow-hidden">
-            <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-terracotta/5 pointer-events-none"></div>
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 relative z-10">
-                <div class="max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta-light text-terracotta text-xs font-semibold tracking-wide uppercase mb-4">
-                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta animate-pulse"></span>
-                        <span>Shared Study Repository</span>
-                    </div>
-                    <h1 class="font-editorial text-3xl sm:text-4xl lg:text-5xl font-medium text-espresso tracking-tight leading-[1.15] mb-3">
-                        Assignments, Lab Outputs & Essential Coursework.
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        <!-- Mobile Home Dashboard (Matches Reference Layout in Website Colors) -->
+        <section id="mobileHomeDashboard" class="md:hidden space-y-6 mb-8">
+                        <!-- Mobile Welcome & Update Banner -->
+            <div id="mobileWelcomeSection" class="space-y-3">
+                <div>
+                    <h1 id="mobileWelcomeHeading" class="font-editorial text-2xl font-semibold text-espresso tracking-tight">
+                        Welcome, <span id="mobileWelcomeName" class="text-terracotta">Sibaprasad</span>
                     </h1>
-                    <p class="text-muted text-sm sm:text-base leading-relaxed">
-                        A curated digital archive for classmates and study partners. Browse verified assignment PDFs, terminal & diagram outputs, and lecture notes—ready for instant preview and one-click download.
-                    </p>
+                    <p class="text-xs text-muted mt-0.5">Your MCA notes, PYQs and assignments — all in one place.</p>
                 </div>
+                <div id="mobileUpdateBanner" class="bg-surface border border-stone border-l-4 border-l-terracotta rounded-2xl px-4 py-3 flex items-start justify-between gap-3 shadow-editorial">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-terracotta">
+                            <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                            <span>UPDATE</span>
+                        </div>
+                        <p class="text-xs text-espresso mt-1 leading-relaxed">
+                            Welcome to Academic Folio! 🎉 Dive into your study materials now.
+                        </p>
+                    </div>
+                    <button type="button" onclick="dismissMobileUpdateBanner()" aria-label="Dismiss update" class="p-1 rounded-lg text-muted hover:text-espresso hover:bg-cream shrink-0">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-3 shrink-0">
-                    <div class="bg-cream/80 border border-stone rounded-2xl p-3.5 sm:p-4 min-w-[115px]">
-                        <div class="text-xs font-medium text-muted mb-1 flex items-center gap-1.5">
-                            <i data-lucide="folder-archive" class="w-3.5 h-3.5 text-terracotta"></i> Total Files
+            <!-- Mobile Summary Grid: Total Files, Subjects, Semesters -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-surface border border-stone rounded-2xl p-3 text-center shadow-editorial">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-muted">Total Files</div>
+                    <div id="mStatFiles" class="font-editorial text-2xl font-semibold text-espresso mt-0.5">0</div>
+                </div>
+                <div class="bg-surface border border-stone rounded-2xl p-3 text-center shadow-editorial">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-muted">Subjects</div>
+                    <div id="mStatSubjects" class="font-editorial text-2xl font-semibold mt-0.5" style="color: #000000;">0</div>
+                </div>
+                <div class="bg-surface border border-stone rounded-2xl p-3 text-center shadow-editorial">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-muted">Semesters</div>
+                    <div id="mStatSemesters" class="font-editorial text-2xl font-semibold text-espresso mt-0.5">4</div>
+                </div>
+            </div>
+
+            <!-- Semesters List Only -->
+            <div id="semestersAnchor">
+                <h2 class="text-xs font-bold tracking-widest uppercase text-muted px-1 mb-3">Semesters</h2>
+                <div id="mobileSemestersList" class="space-y-3"></div>
+            </div>
+                        <div class="pt-1">
+                <div class="flex items-center justify-between px-1 mb-3">
+                    <h2 class="text-xs font-bold tracking-widest uppercase text-muted">Recently Added Files</h2>
+                    <span class="text-[11px] font-medium text-terracotta">Latest uploads</span>
+                </div>
+                <div id="mobileRecentlyAddedList" class="bg-surface border border-stone rounded-3xl divide-y divide-stone overflow-hidden shadow-editorial"></div>
+            </div>
+        </section>
+
+        <!-- Desktop / Laptop Repository Hero & Filter Toolbar (Matches Screenshot) -->
+        <section id="desktopArchiveHeader" class="hidden md:block space-y-5 mb-8">
+            <!-- Desktop Welcome & Update Banner -->
+            <div id="desktopWelcomeSection" class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
+                <div>
+                    <h2 class="font-editorial text-3xl font-semibold text-espresso tracking-tight">
+                        Welcome, <span id="desktopWelcomeName" class="text-terracotta">Sibaprasad</span>
+                    </h2>
+                    <p class="text-sm text-muted mt-0.5">Your MCA notes, PYQs and assignments — all in one place.</p>
+                </div>
+                <div id="desktopUpdateBanner" class="bg-surface border border-stone border-l-4 border-l-terracotta rounded-2xl px-4 py-2.5 flex items-center justify-between gap-4 shadow-editorial">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-terracotta">
+                            <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                            <span>UPDATE</span>
                         </div>
-                        <div id="statTotal" class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso">0</div>
+                        <p class="text-xs text-espresso mt-0.5">
+                            Welcome to Academic Folio! 🎉 Dive into your study materials now.
+                        </p>
                     </div>
-                    <div class="bg-cream/80 border border-stone rounded-2xl p-3.5 sm:p-4 min-w-[115px]">
-                        <div class="text-xs font-medium text-muted mb-1 flex items-center gap-1.5">
-                            <i data-lucide="file-text" class="w-3.5 h-3.5 text-terracotta"></i> Assignments
+                    <button type="button" onclick="document.getElementById('desktopUpdateBanner')?.classList.add('hidden')" aria-label="Dismiss update" class="p-1 rounded-lg text-muted hover:text-espresso hover:bg-cream shrink-0">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative overflow-hidden bg-surface border border-stone rounded-3xl p-7 lg:p-9 shadow-editorial">
+                <div class="pointer-events-none -right-16 -top-16 w-64 h-64 rounded-full bg-terracotta-light/60 absolute"></div>
+                <div class="relative flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+                    <div class="max-w-xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta-light text-terracotta text-[11px] font-bold uppercase tracking-wider mb-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+                            Shared Study Repository
                         </div>
-                        <div id="statAssignments" class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso">0</div>
+                        <h1 class="font-editorial text-4xl lg:text-5xl font-semibold text-espresso leading-[1.08] tracking-tight">
+                            Assignments, Lab Outputs &amp; Essential Coursework.
+                        </h1>
+                        <p class="text-sm text-muted mt-3 leading-relaxed">
+                            A curated digital archive for classmates and study partners. Browse verified assignment PDFs, terminal &amp; diagram outputs, and lecture notes—ready for instant preview and one-click download.
+                        </p>
                     </div>
-                    <div class="bg-cream/80 border border-stone rounded-2xl p-3.5 sm:p-4 min-w-[115px]">
-                        <div class="text-xs font-medium text-muted mb-1 flex items-center gap-1.5">
-                            <i data-lucide="image" class="w-3.5 h-3.5 text-terracotta"></i> Outputs
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
+                        <div class="bg-cream/80 border border-stone rounded-2xl px-4 py-3.5 min-w-[128px]">
+                            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                                <i data-lucide="folder-open" class="w-3.5 h-3.5 text-terracotta"></i>
+                                <span>Total Files</span>
+                            </div>
+                            <div id="dStatTotal" class="font-editorial text-3xl font-semibold text-espresso mt-1">0</div>
                         </div>
-                        <div id="statImages" class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso">0</div>
-                    </div>
-                    <div class="bg-cream/80 border border-stone rounded-2xl p-3.5 sm:p-4 min-w-[115px]">
-                        <div class="text-xs font-medium text-muted mb-1 flex items-center gap-1.5">
-                            <i data-lucide="book-marked" class="w-3.5 h-3.5 text-terracotta"></i> Docs & Notes
+                        <div class="bg-cream/80 border border-stone rounded-2xl px-4 py-3.5 min-w-[128px]">
+                            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5 text-terracotta"></i>
+                                <span>Assignments</span>
+                            </div>
+                            <div id="dStatAssignments" class="font-editorial text-3xl font-semibold text-espresso mt-1">0</div>
                         </div>
-                        <div id="statDocs" class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso">0</div>
+                        <div class="bg-cream/80 border border-stone rounded-2xl px-4 py-3.5 min-w-[128px]">
+                            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                                <i data-lucide="image" class="w-3.5 h-3.5 text-terracotta"></i>
+                                <span>Outputs</span>
+                            </div>
+                            <div id="dStatImages" class="font-editorial text-3xl font-semibold text-espresso mt-1">0</div>
+                        </div>
+                        <div class="bg-cream/80 border border-stone rounded-2xl px-4 py-3.5 min-w-[128px]">
+                            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                                <i data-lucide="book-marked" class="w-3.5 h-3.5 text-terracotta"></i>
+                                <span>Docs &amp; Notes</span>
+                            </div>
+                            <div id="dStatDocs" class="font-editorial text-3xl font-semibold text-espresso mt-1">0</div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div id="ownerBanner" class="hidden mt-6 pt-5 border-t border-stone flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-2.5 text-sm text-espresso">
-                    <span class="px-2.5 py-0.5 rounded-md bg-terracotta text-white text-xs font-semibold">OWNER MODE</span>
-                    <span>You can upload new files, edit descriptions, or remove outdated documents.</span>
+            <!-- Search, Semester, Subject, Sort & View Controls -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="relative flex-1 min-w-[260px]">
+                    <i data-lucide="search" class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="desktopSearchInput" oninput="syncDesktopSearch(this.value)" placeholder="Search assignments, subjects, lab outputs, or keywords..." class="w-full pl-11 pr-10 py-2.5 rounded-full bg-surface border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta shadow-xs">
+                    <button type="button" id="desktopClearSearchBtn" onclick="syncDesktopSearch(''); clearSearch();" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-muted hover:text-espresso">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
                 </div>
-                <button onclick="openUploadModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-espresso text-surface hover:bg-espresso/90 transition-all">
-                    <i data-lucide="plus" class="w-4 h-4"></i> Add New Resource
+                <button type="button" onclick="openSemesterModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface border border-stone text-sm font-medium text-espresso hover:border-terracotta/60 shadow-xs">
+                    <i data-lucide="calendar-range" class="w-4 h-4 text-terracotta"></i>
+                    <span id="desktopChooseSemesterBtnText">Choose Semesters</span>
                 </button>
-            </div>
-        </section>
-
-        <section class="mb-6 space-y-4">
-            <div class="flex flex-col md:flex-row gap-3">
-                <div class="relative flex-1">
-                    <i data-lucide="search" class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search assignments, subjects, lab outputs, or keywords..." class="w-full pl-11 pr-10 py-3 rounded-2xl bg-surface border border-stone text-sm text-espresso placeholder:text-muted focus:outline-none focus:border-terracotta transition-colors shadow-sm">
-                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-muted hover:text-espresso p-1">
-                        <i data-lucide="x" class="w-4 h-4"></i>
+                <select id="desktopSubjectFilter" onchange="syncDesktopSubject(this.value)" class="px-4 py-2.5 rounded-full bg-surface border border-stone text-sm font-medium text-espresso focus:outline-none focus:border-terracotta shadow-xs">
+                    <option value="ALL">All Subjects</option>
+                </select>
+                <select id="desktopSortSelect" onchange="syncDesktopSort(this.value)" class="px-4 py-2.5 rounded-full bg-surface border border-stone text-sm font-medium text-espresso focus:outline-none focus:border-terracotta shadow-xs">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="name">Name (A–Z)</option>
+                </select>
+                <div class="inline-flex items-center rounded-full bg-surface border border-stone p-1 shadow-xs">
+                    <button type="button" onclick="setViewMode('grid')" class="p-1.5 rounded-full text-espresso hover:bg-cream" title="Grid view">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="setViewMode('list')" class="p-1.5 rounded-full text-muted hover:text-espresso hover:bg-cream" title="List view">
+                        <i data-lucide="list" class="w-4 h-4"></i>
                     </button>
                 </div>
-
-                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
-                    <div class="relative flex-1 sm:flex-initial">
-                        <select id="subjectFilter" onchange="applyFilters()" class="w-full sm:w-48 appearance-none pl-4 pr-10 py-3 rounded-2xl bg-surface border border-stone text-sm text-espresso font-medium focus:outline-none focus:border-terracotta cursor-pointer shadow-sm">
-                            <option value="ALL">All Subjects</option>
-                        </select>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    </div>
-
-                    <div class="relative flex-1 sm:flex-initial">
-                        <select id="sortSelect" onchange="applyFilters()" class="w-full sm:w-44 appearance-none pl-4 pr-10 py-3 rounded-2xl bg-surface border border-stone text-sm text-espresso font-medium focus:outline-none focus:border-terracotta cursor-pointer shadow-sm">
-                            <option value="newest">Newest First</option>
-                            <option value="oldest">Oldest First</option>
-                            <option value="name">Title (A – Z)</option>
-                        </select>
-                        <i data-lucide="arrow-up-down" class="w-4 h-4 text-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    </div>
-
-                    <div class="inline-flex items-center p-1 rounded-2xl bg-surface border border-stone shadow-sm">
-                        <button id="viewGridBtn" onclick="setViewMode('grid')" title="Grid View" class="p-2 rounded-xl bg-cream text-espresso shadow-xs transition-all">
-                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                        </button>
-                        <button id="viewListBtn" onclick="setViewMode('list')" title="List View" class="p-2 rounded-xl text-muted hover:text-espresso transition-all">
-                            <i data-lucide="list" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="categoryPills">
-                    <button onclick="setCategory('ALL')" data-cat="ALL" class="cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-espresso text-surface transition-all whitespace-nowrap">All Resources</button>
-                    <button onclick="setCategory('Assignment PDF')" data-cat="Assignment PDF" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">Assignment PDFs</button>
-                    <button onclick="setCategory('Output Image')" data-cat="Output Image" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">Output Images</button>
-                    <button onclick="setCategory('Important Document')" data-cat="Important Document" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso transition-all whitespace-nowrap">Important Docs & Notes</button>
+            <!-- Category Pills & Results Summary -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div id="desktopCategoryPills" class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-cat="ALL" onclick="setCategory('ALL')" class="cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-espresso text-surface">All Resources</button>
+                    <button type="button" data-cat="Assignment PDF" onclick="setCategory('Assignment PDF')" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso">Assignment PDFs</button>
+                    <button type="button" data-cat="Output Image" onclick="setCategory('Output Image')" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso">Output Images</button>
+                    <button type="button" data-cat="Important Document" onclick="setCategory('Important Document')" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso">Important Docs &amp; Notes</button>
+                    <button type="button" data-cat="Previous Year Question" onclick="setCategory('Previous Year Question')" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso">Previous Year Questions</button>
                 </div>
-
-                <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-muted">
-                    <span id="resultsCount">Showing 0 resources</span>
-                    <button onclick="downloadAllManifest()" class="inline-flex items-center gap-1.5 text-terracotta hover:text-terracotta-hover font-medium underline underline-offset-4">
-                        <i data-lucide="list-checks" class="w-3.5 h-3.5"></i> Export Index (.txt)
+                <div class="flex items-center gap-3 text-xs text-muted">
+                    <span id="desktopResultsCount">Showing 0 resources</span>
+                    <button type="button" onclick="downloadAllManifest()" class="inline-flex items-center gap-1 font-semibold text-terracotta hover:underline">
+                        <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                        <span>Export Index (.txt)</span>
                     </button>
                 </div>
             </div>
         </section>
 
-        <section id="groupedArchiveSections" class="space-y-8">
+        <!-- Hidden defaults so existing JS filters/stats stay safe -->
+        <div class="hidden" aria-hidden="true">
+            <span id="statTotal">0</span>
+            <span id="statAssignments">0</span>
+            <span id="statImages">0</span>
+            <span id="statDocs">0</span>
+            <div id="ownerBanner"></div>
+            <input type="text" id="searchInput" value="">
+            <button id="clearSearchBtn"></button>
+            <span id="chooseSemesterBtnText">Choose Semesters</span>
+            <select id="subjectFilter"><option value="ALL">All Subjects</option></select>
+            <select id="sortSelect"><option value="newest">Newest First</option></select>
+            <div id="categoryPills"></div>
+            <span id="resultsCount">Showing 0 resources</span>
+        </div>
+
+        <!-- Subject-wise Semester Files View (Shown when a Semester is clicked on Mobile) -->
+        <section id="subjectWiseView" class="hidden md:hidden space-y-5 mb-8">
+            <div class="flex items-center justify-between gap-3">
+                <button type="button" onclick="backToMobileSemesters()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-stone text-sm font-semibold text-espresso hover:border-terracotta/50 shadow-sm">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-terracotta"></i>
+                    <span>Semesters</span>
+                </button>
+                <span id="subjectWiseFileCount" class="text-xs font-semibold px-3 py-1 rounded-full bg-terracotta-light text-terracotta">0 files</span>
+            </div>
+            <div>
+                <h2 id="subjectWiseTitle" class="font-editorial text-2xl font-semibold text-espresso">Semester 1</h2>
+                <p id="subjectWiseSubtitle" class="text-xs text-muted mt-0.5">Files grouped subject-wise</p>
+            </div>
+            <div id="subjectWiseGroups" class="space-y-5"></div>
+        </section>
+
+        <section id="groupedArchiveSections" class="hidden space-y-8">
             <div id="groupImportantSection" class="space-y-3.5">
-                <div class="flex items-center justify-between border-b border-stone pb-2.5">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-8 h-8 rounded-xl bg-stone/80 text-espresso flex items-center justify-center">
+                <div class="flex items-center justify-between border-b border-stone pb-2.5 gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-stone/80 text-espresso flex items-center justify-center shrink-0">
                             <i data-lucide="book-marked" class="w-4 h-4"></i>
                         </span>
-                        <h2 class="font-editorial text-2xl font-semibold text-espresso">Important Files & Notes</h2>
+                        <h2 class="font-editorial text-xl sm:text-2xl font-semibold text-espresso truncate">Important Files & Notes</h2>
                     </div>
-                    <span id="groupImportantCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface border border-stone text-muted">0 files</span>
+                    <span id="groupImportantCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface border border-stone text-muted shrink-0">0 files</span>
                 </div>
                 <div id="groupImportantGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
 
             <div id="groupAssignmentsSection" class="space-y-3.5">
-                <div class="flex items-center justify-between border-b border-stone pb-2.5">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-8 h-8 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center">
+                <div class="flex items-center justify-between border-b border-stone pb-2.5 gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center shrink-0">
                             <i data-lucide="file-text" class="w-4 h-4"></i>
                         </span>
-                        <h2 class="font-editorial text-2xl font-semibold text-espresso">Assignment Files</h2>
+                        <h2 class="font-editorial text-xl sm:text-2xl font-semibold text-espresso truncate">Assignment Files</h2>
                     </div>
-                    <span id="groupAssignmentsCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface border border-stone text-muted">0 files</span>
+                    <span id="groupAssignmentsCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface border border-stone text-muted shrink-0">0 files</span>
                 </div>
                 <div id="groupAssignmentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
 
             <div id="groupOutputsSection" class="space-y-3.5">
-                <div class="flex items-center justify-between border-b border-stone pb-2.5">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-8 h-8 rounded-xl bg-amber-100/80 text-amber-900 flex items-center justify-center">
+                <div class="flex items-center justify-between border-b border-stone pb-2.5 gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-amber-100/80 text-amber-900 flex items-center justify-center shrink-0">
                             <i data-lucide="image" class="w-4 h-4"></i>
                         </span>
-                        <h2 class="font-editorial text-2xl font-semibold text-espresso">Output Images</h2>
+                        <h2 class="font-editorial text-xl sm:text-2xl font-semibold text-espresso truncate">Output Images</h2>
                     </div>
-                    <span id="groupOutputsCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface border border-stone text-muted">0 files</span>
+                    <span id="groupOutputsCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface border border-stone text-muted shrink-0">0 files</span>
                 </div>
                 <div id="groupOutputsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
         </section>
         <section id="resourcesContainer" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
 
-        <div id="emptyState" class="hidden bg-surface border border-stone rounded-3xl p-12 text-center my-6">
+        <div id="emptyState" class="hidden bg-surface border border-stone rounded-3xl p-8 sm:p-12 text-center my-6">
             <div class="w-14 h-14 rounded-2xl bg-cream border border-stone flex items-center justify-center mx-auto mb-4 text-muted">
                 <i data-lucide="file-search" class="w-7 h-7"></i>
             </div>
@@ -300,29 +578,154 @@
                 Reset All Filters
             </button>
         </div>
+    
+        <!-- Help, Quote, Quick Links & Connect Section (Mobile & Laptop) -->
+        <section id="lowerInfoSection" class="space-y-6 mt-10">
+            <div class="bg-surface border border-stone rounded-3xl p-6 sm:p-8 text-center shadow-editorial">
+                <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso leading-snug">
+                    Need <span class="text-terracotta">help?</span> Or want to <span class="block sm:inline">contribute?</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-muted mt-2.5 leading-relaxed max-w-xl mx-auto">
+                    Got a question, found a bug, or have notes to share? Email us at
+                    <a href="mailto:sibaprasadmohanty32@gmail.com?subject=Academic%20Folio%20Support" class="text-terracotta font-semibold hover:underline">sibaprasadmohanty32@gmail.com</a>
+                    — we&apos;ll take it from there.
+                </p>
+                <div class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto">
+                    <button type="button" onclick="openEmailSupportAction()" class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold bg-espresso text-surface hover:opacity-95 transition-all cursor-pointer">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <span>Email Support</span>
+                    </button>
+                    <button type="button" onclick="openShareMaterialsAction()" class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold bg-cream border border-stone text-espresso hover:border-terracotta/60 transition-all cursor-pointer">
+                        <i data-lucide="send" class="w-4 h-4 text-terracotta"></i>
+                        <span>Share Materials</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-surface border border-stone rounded-3xl p-6 sm:p-8 shadow-editorial space-y-6">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-terracotta text-surface flex items-center justify-center shrink-0">
+                            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                        </div>
+                        <span class="font-editorial text-xl font-semibold text-espresso">Academic Folio</span>
+                    </div>
+                    <span id="syncStatusText" class="text-xs text-muted">Synced &amp; Ready for Sharing</span>
+                </div>
+
+                <blockquote class="border-l-2 border-terracotta/60 pl-4 text-sm italic leading-relaxed" style="color: #3A3532;">
+                    &ldquo;College goes by way faster than you think when you&apos;re buried in assignments. Say yes to the random chai breaks, stay back after class just to talk, and don&apos;t rush through these years. One day, these ordinary campus afternoons will be the memories you wish you could replay.&rdquo;
+                    <footer class="not-italic text-xs text-muted mt-2">&mdash; <strong class="font-bold text-espresso">Sibaprasad</strong></footer>
+                </blockquote>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-1">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted mb-2">
+                            <span class="w-6 h-6 rounded-lg bg-terracotta-light text-terracotta flex items-center justify-center">
+                                <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                            </span>
+                            <span>Quick Links</span>
+                        </div>
+                        <a href="#semestersAnchor" onclick="scrollToSemesters(event)" class="w-full flex items-center justify-between py-2.5 border-b border-stone/70 text-sm font-medium text-espresso hover:text-terracotta">
+                            <span>Semesters</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+                        </a>
+                        <button type="button" onclick="openSyllabusView()" class="w-full flex items-center justify-between py-2.5 border-b border-stone/70 text-sm font-medium text-espresso hover:text-terracotta">
+                            <span>Syllabus</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+                        </button>
+                        <a href="https://soaportals.com/StudentPortalSOA/#/" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between py-2.5 text-sm font-medium text-espresso hover:text-terracotta">
+                            <span>Student Portal</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+                        </a>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted mb-2">
+                            <span class="w-6 h-6 rounded-lg bg-terracotta-light text-terracotta flex items-center justify-center">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                            </span>
+                            <span>Legal</span>
+                        </div>
+                        <button type="button" onclick="openLegalModal('terms')" class="w-full flex items-center justify-between py-2.5 border-b border-stone/70 text-sm font-medium text-espresso hover:text-terracotta">
+                            <span>Terms &amp; Conditions</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+                        </button>
+                        <button type="button" onclick="openLegalModal('privacy')" class="w-full flex items-center justify-between py-2.5 text-sm font-medium text-espresso hover:text-terracotta">
+                            <span>Privacy Policy</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted">
+                            <span class="w-6 h-6 rounded-lg bg-terracotta-light text-terracotta flex items-center justify-center">
+                                <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                            </span>
+                            <span>Connect</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <a href="https://www.instagram.com/s.prasad_02" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram (@s.prasad_02)" class="w-11 h-11 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center hover:bg-terracotta hover:text-white transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                                </svg>
+                            </a>
+                            <a href="https://t.me/Sibaprasad_18" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram (@Sibaprasad_18)" class="w-11 h-11 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center hover:bg-terracotta hover:text-white transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m22 2-7 20-4-9-9-4Z"></path>
+                                    <path d="M22 2 11 13"></path>
+                                </svg>
+                            </a>
+                            <a href="mailto:sibaprasadmohanty32@gmail.com?subject=Academic%20Folio%20Inquiry" aria-label="Email" title="Email (sibaprasadmohanty32@gmail.com)" class="w-11 h-11 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center hover:bg-terracotta hover:text-white transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-stone/70 text-center text-xs text-muted space-y-1">
+                    <p>&copy; 2026 Academic Folio. All rights reserved.</p>
+                    <p>Crafted with <span class="text-terracotta">&hearts;</span> by <span class="font-semibold text-espresso">Sibaprasad Mohanty</span></p>
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <footer class="border-t border-stone bg-surface/60 mt-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
-        <div class="flex items-center gap-2">
-            <span class="font-editorial text-base font-semibold text-espresso">Academic Folio</span>
-            <span>•</span>
-            <span id="syncStatusText">Synced &amp; Ready for Sharing</span>
-        </div>
-        <div class="flex items-center gap-3 flex-wrap justify-center">
-            <span>Having any problem? Contact</span>
-            <a
-                href="https://instagram.com/s.prasad_02"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-terracotta-light text-terracotta font-semibold hover:bg-terracotta hover:text-white transition-colors"
-            >
-                <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
-                <span>@s.prasad_02</span>
-            </a>
+    <!-- Choose Semesters Modal -->
+    <div id="semesterModal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-surface border border-stone rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center">
+                        <i data-lucide="calendar-range" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-editorial text-2xl font-semibold text-espresso leading-tight">Choose Semesters</h3>
+                        <p class="text-xs text-muted">Filter archive by semester tag</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSemesterModal()" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-cream">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 mb-5" id="semesterChoices">
+                <button type="button" data-sem="ALL" onclick="selectSemester('ALL')" class="sem-btn col-span-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-stone bg-cream text-espresso text-left transition-all">All Semesters</button>
+                <button type="button" data-sem="Sem I" onclick="selectSemester('Sem I')" class="sem-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-stone bg-surface text-espresso text-left transition-all">Semester I</button>
+                <button type="button" data-sem="Sem II" onclick="selectSemester('Sem II')" class="sem-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-stone bg-surface text-espresso text-left transition-all">Semester II</button>
+                <button type="button" data-sem="Sem III" onclick="selectSemester('Sem III')" class="sem-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-stone bg-surface text-espresso text-left transition-all">Semester III</button>
+                <button type="button" data-sem="Sem IV" onclick="selectSemester('Sem IV')" class="sem-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-stone bg-surface text-espresso text-left transition-all">Semester IV</button>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="closeSemesterModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-espresso text-surface hover:bg-espresso/90">Done</button>
+            </div>
         </div>
     </div>
-</footer>
 
     <!-- 1. Owner Passcode Modal -->
     <div id="passcodeModal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -363,7 +766,7 @@
             <div class="flex items-center justify-between mb-5">
                 <div>
                     <h2 id="uploadModalTitle" class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso">Upload Academic Resource</h2>
-                    <p class="text-xs sm:text-sm text-muted mt-0.5">Add an assignment PDF, output screenshot, or study note for your friends.</p>
+                    <p id="uploadModalSubtitle" class="text-xs sm:text-sm text-muted mt-0.5">Add an assignment PDF, output screenshot, or study note for your friends.</p>
                 </div>
                 <button onclick="closeUploadModal()" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-cream">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -393,6 +796,7 @@
                             <option value="Assignment PDF">Assignment PDF</option>
                             <option value="Output Image">Output Image</option>
                             <option value="Important Document">Important Document</option>
+                            <option value="Previous Year Question">Previous Year Question</option>
                         </select>
                     </div>
                     <div>
@@ -665,6 +1069,7 @@
         let allResources = [...SAMPLE_RESOURCES];
         let isOwnerMode = false;
         let activeCategory = 'ALL';
+        let activeSemester = 'ALL';
         let viewMode = 'grid';
         let selectedFilePayload = null;
         let pendingDeleteId = null;
@@ -678,6 +1083,182 @@
         let badgeRefreshInFlight = null;
         let currentAlertItems = [];
         let userNotificationState = null;
+
+        function updateThemeIcon() {
+            const icon = document.getElementById('themeToggleIcon');
+            if (!icon) return;
+            const isDark = document.documentElement.classList.contains('dark');
+            icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('folio_theme', isDark ? 'dark' : 'light');
+            updateThemeIcon();
+            showToast(isDark ? 'Night mode enabled' : 'Day mode enabled');
+        };
+
+        function setActiveMobileTab(tab) {
+            document.querySelectorAll('#mobileBottomNav .mobile-nav-item').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.nav === tab);
+            });
+        }
+
+        window.closeProfileAndSyllabusViews = function(targetTab = 'home') {
+            document.getElementById('profileViewModal')?.classList.add('hidden');
+            document.getElementById('syllabusViewModal')?.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            setActiveMobileTab(targetTab);
+            if (targetTab === 'home') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+
+        window.openProfileView = function() {
+            if (!currentUser) {
+                window.openFriendAuthFromGate('login');
+                return;
+            }
+            document.getElementById('syllabusViewModal')?.classList.add('hidden');
+
+            const fullName = currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || currentUser.email?.split('@')[0] || 'Student';
+            const email = currentUser.email || '—';
+            const avatarLetter = (fullName || email || 'S').trim().charAt(0).toUpperCase();
+            const isOwner = Boolean(OWNER_USER_ID && currentUser.id === OWNER_USER_ID);
+            const provider = currentUser.app_metadata?.provider || 'email';
+            const signInLabel = provider === 'google' ? 'Google account' : 'Email account';
+            const createdDate = currentUser.created_at
+                ? new Date(currentUser.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+                : '—';
+
+            const avatarEl = document.getElementById('profileAvatar');
+            const nameEl = document.getElementById('profileDisplayName');
+            const emailEl = document.getElementById('profileDisplayEmail');
+            const roleEl = document.getElementById('profileRoleBadge');
+            const sinceEl = document.getElementById('profileMemberSince');
+            const methodEl = document.getElementById('profileSignInMethod');
+            const semSelect = document.getElementById('profileSemesterSelect');
+
+            if (avatarEl) avatarEl.textContent = avatarLetter;
+            if (nameEl) nameEl.textContent = fullName;
+            if (emailEl) emailEl.textContent = email;
+            if (roleEl) roleEl.innerHTML = `<i data-lucide="${isOwner ? 'shield-check' : 'graduation-cap'}" class="w-3.5 h-3.5"></i><span>${isOwner ? 'OWNER' : 'STUDENT'}</span>`;
+            if (sinceEl) sinceEl.textContent = createdDate;
+            if (methodEl) methodEl.textContent = signInLabel;
+            if (semSelect) semSelect.value = activeSemester || 'ALL';
+
+            document.getElementById('profileViewModal')?.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            setActiveMobileTab('profile');
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.handleProfileSemesterChange = function(sem) {
+            activeSemester = sem || 'ALL';
+            const btnText = document.getElementById('chooseSemesterBtnText');
+            if (btnText) btnText.textContent = activeSemester === 'ALL' ? 'Choose Semesters' : activeSemester;
+            applyFilters();
+            showToast(activeSemester === 'ALL' ? 'Showing all semesters' : `Semester set to ${activeSemester}`);
+        };
+
+        window.signOutFromProfile = async function() {
+            await supabase.auth.signOut();
+            currentUser = null;
+            closeProfileAndSyllabusViews('home');
+            updateOwnerState();
+            showToast('Signed out.');
+        };
+
+        window.openSyllabusView = function() {
+            document.getElementById('profileViewModal')?.classList.add('hidden');
+            document.getElementById('syllabusViewModal')?.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            setActiveMobileTab('syllabus');
+            if (window.lucide) lucide.createIcons();
+        };
+
+
+        window.openNotesSemesterPopup = function() {
+            document.getElementById('notesSemesterPopup')?.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        };
+        window.closeNotesSemesterPopup = function() {
+            document.getElementById('notesSemesterPopup')?.classList.add('hidden');
+            setActiveMobileTab('home');
+        };
+        window.openNotesForSemester = function(semKey) {
+            document.getElementById('notesSemesterPopup')?.classList.add('hidden');
+            activeCategory = 'Important Document';
+            openMobileSemester(semKey);
+            setActiveMobileTab('notes');
+        };
+
+        window.handleMobileNav = function(tab) {
+            if (tab === 'home') {
+                closeProfileAndSyllabusViews('home');
+                backToMobileSemesters();
+            } else if (tab === 'notes') {
+                closeProfileAndSyllabusViews('notes');
+                setActiveMobileTab('notes');
+                openNotesSemesterPopup();
+            } else if (tab === 'portal') {
+                window.open('https://soaportals.com/StudentPortalSOA/#/', '_blank', 'noopener,noreferrer');
+            } else if (tab === 'syllabus') {
+                openSyllabusView();
+            } else if (tab === 'profile') {
+                openProfileView();
+            }
+        };
+
+        updateThemeIcon();
+
+        window.openSemesterModal = function() {
+            const modal = document.getElementById('semesterModal');
+            if (!modal) return;
+            document.querySelectorAll('.sem-btn').forEach(btn => {
+                const isSelected = btn.dataset.sem === activeSemester;
+                btn.className = isSelected
+                    ? 'sem-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-terracotta bg-terracotta-light text-terracotta text-left transition-all' + (btn.dataset.sem === 'ALL' ? ' col-span-2' : '')
+                    : 'sem-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-stone bg-surface text-espresso text-left transition-all' + (btn.dataset.sem === 'ALL' ? ' col-span-2' : '');
+            });
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeSemesterModal = function() {
+            document.getElementById('semesterModal')?.classList.add('hidden');
+        };
+
+        window.selectSemester = function(sem) {
+            activeSemester = sem || 'ALL';
+            const btnText = document.getElementById('chooseSemesterBtnText');
+            if (btnText) {
+                btnText.textContent = activeSemester === 'ALL' ? 'Choose Semesters' : activeSemester;
+            }
+            closeSemesterModal();
+            applyFilters();
+            showToast(activeSemester === 'ALL' ? 'Showing all semesters' : `Filtered to ${activeSemester}`);
+        };
+
+        window.openExamQuestionsUploadModal = function() {
+            if (!isOwnerMode || !currentUser) {
+                showToast('Sign in with Owner Mode to upload exam questions.');
+                document.getElementById('passcodeInput').value = '';
+                document.getElementById('passcodeError').classList.add('hidden');
+                document.getElementById('passcodeModal').classList.remove('hidden');
+                return;
+            }
+            openUploadModal();
+            document.getElementById('uploadModalTitle').textContent = 'Upload Exam Questions';
+            document.getElementById('uploadModalSubtitle').textContent = 'Add previous year question papers or exam question sets.';
+            document.getElementById('resCategory').value = 'Important Document';
+            if (activeSemester !== 'ALL') {
+                document.getElementById('resBatch').value = `${activeSemester} • Exam Questions`;
+            } else {
+                document.getElementById('resBatch').value = 'Exam Questions';
+            }
+        };
 
         function setNotificationBadgeCount(count) {
             unreadNotifCount = Math.max(0, Number(count) || 0);
@@ -826,7 +1407,6 @@
 
         async function initSupabase() {
             try {
-                // 1. Read recovery parameters from live URL or sessionStorage
                 const rawHash = window.location.hash || sessionStorage.getItem('folio_pending_recovery_hash') || '';
                 const rawSearch = window.location.search || sessionStorage.getItem('folio_pending_recovery_search') || '';
                 const hashParams = new URLSearchParams(rawHash.replace(/^#/, ''));
@@ -853,7 +1433,6 @@
                     errorDesc
                 );
 
-                // 2. Register auth listener FIRST (deferred DB sync avoids re-entrancy)
                 supabase.auth.onAuthStateChange(async (event, sessionNow) => {
                     const nextUser = sessionNow?.user || null;
                     const userChanged = nextUser?.id !== currentUser?.id;
@@ -894,7 +1473,6 @@
                     await loadResources();
                 });
 
-                // 3. If this is a password recovery redirect, lock the modal open and establish session manually
                 if (hasRecoveryIntent) {
                     isPasswordRecoveryActive = true;
                     window.__FORCE_RECOVERY_MODAL__ = true;
@@ -955,7 +1533,6 @@
                     return;
                 }
 
-                // 4. Normal page load (not a password recovery redirect)
                 const { data: { session }, error } = await supabase.auth.getSession();
                 if (error) throw error;
                 currentUser = session?.user || null;
@@ -978,6 +1555,72 @@
                 syncNotificationBadgeForUser(currentUser.id);
             }
         });
+
+        
+
+        window.openEmailSupportAction = function() {
+            const mailto = 'mailto:sibaprasadmohanty32@gmail.com?subject=' + encodeURIComponent('Academic Folio Support');
+            try {
+                navigator.clipboard?.writeText('sibaprasadmohanty32@gmail.com').catch(() => {});
+            } catch (e) {}
+            const link = document.createElement('a');
+            link.href = mailto;
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            showToast('Opening mail app... Email copied: sibaprasadmohanty32@gmail.com');
+        };
+        window.openShareMaterialsAction = function() {
+            const subject = encodeURIComponent('Academic Folio — Study Material Contribution');
+            const body = encodeURIComponent('Hi Siba,\n\nI would like to share notes / assignments / PYQs for Academic Folio:\n- Semester: \n- Subject: \n- Details: ');
+            const mailto = `mailto:sibaprasadmohanty32@gmail.com?subject=${subject}&body=${body}`;
+            try {
+                navigator.clipboard?.writeText('sibaprasadmohanty32@gmail.com').catch(() => {});
+            } catch (e) {}
+            const link = document.createElement('a');
+            link.href = mailto;
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            showToast('Opening mail draft to share materials with Siba');
+        };
+        window.openContributeModal = window.openShareMaterialsAction;
+
+        window.scrollToSemesters = function(e) {
+            if (e) e.preventDefault();
+            backToMobileSemesters();
+            const target = document.getElementById('semestersAnchor') || document.getElementById('desktopArchiveHeader');
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        };
+        window.openLegalModal = function(type) {
+            const titleEl = document.getElementById('legalModalTitle');
+            const bodyEl = document.getElementById('legalModalBody');
+            if (!titleEl || !bodyEl) return;
+            if (type === 'privacy') {
+                titleEl.textContent = 'Privacy Policy';
+                bodyEl.innerHTML = `
+                    <p><strong class="text-espresso">Account Data:</strong> Academic Folio uses Supabase authentication to store your sign-in session and profile details solely for accessing course materials.</p>
+                    <p><strong class="text-espresso">Files &amp; Alerts:</strong> Uploaded notes, assignments, and notification preferences are used only to keep the shared study archive synchronized.</p>
+                    <p><strong class="text-espresso">Contact:</strong> For privacy or removal requests, email <a href="mailto:sibaprasadmohanty32@gmail.com" class="text-terracotta underline">sibaprasadmohanty32@gmail.com</a>.</p>
+                `;
+            } else {
+                titleEl.textContent = 'Terms & Conditions';
+                bodyEl.innerHTML = `
+                    <p><strong class="text-espresso">Educational Use:</strong> All notes, lab outputs, and question papers on Academic Folio are provided for peer study and reference.</p>
+                    <p><strong class="text-espresso">Academic Integrity:</strong> Do not submit shared materials as-is where original work is required by your institution.</p>
+                    <p><strong class="text-espresso">Availability:</strong> Content may be updated, corrected, or removed by maintainers without prior notice.</p>
+                `;
+            }
+            document.getElementById('legalModal')?.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        };
+        window.closeLegalModal = function() {
+            document.getElementById('legalModal')?.classList.add('hidden');
+        };
 
         function updateOwnerState() {
             isOwnerMode = Boolean(currentUser && OWNER_USER_ID !== 'YOUR_OWNER_AUTH_USER_UUID' && currentUser.id === OWNER_USER_ID);
@@ -1015,19 +1658,227 @@
             refreshUI();
         }
 
+        function formatRelativeTime(ts) {
+            if (!ts) return 'Recently';
+            const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+            if (diffSec < 60) return 'Just now';
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin}m ago`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr}h ago`;
+            const diffDay = Math.floor(diffHr / 24);
+            if (diffDay < 7) return `${diffDay}d ago`;
+            const diffWk = Math.floor(diffDay / 7);
+            if (diffWk < 5) return `${diffWk}w ago`;
+            return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function updateMobileHomeDashboard() {
+            const mFiles = document.getElementById('mStatFiles');
+            const mSubjects = document.getElementById('mStatSubjects');
+            const mSemList = document.getElementById('mobileSemestersList');
+            const mRecentList = document.getElementById('mobileRecentlyAddedList');
+            if (!mSemList || !mRecentList) return;
+
+            const uniqueSubjects = new Set(allResources.map(r => r.subject).filter(Boolean));
+            if (mFiles) mFiles.textContent = allResources.length;
+            if (mSubjects) mSubjects.textContent = uniqueSubjects.size;
+
+            const semesters = [
+                { key: 'Sem I', label: 'Semester 1', tokens: ['sem i', 'sem 1', 'semester 1', 'semester i'] },
+                { key: 'Sem II', label: 'Semester 2', tokens: ['sem ii', 'sem 2', 'semester 2', 'semester ii'] },
+                { key: 'Sem III', label: 'Semester 3', tokens: ['sem iii', 'sem 3', 'semester 3', 'semester iii'] },
+                { key: 'Sem IV', label: 'Semester 4', tokens: ['sem iv', 'sem 4', 'semester 4', 'semester iv'] }
+            ];
+
+            mSemList.innerHTML = semesters.map(sem => {
+                const matched = allResources.filter(item => {
+                    const text = `${item.batch || ''} ${item.title || ''} ${item.description || ''}`.toLowerCase();
+                    return sem.tokens.some(t => text.includes(t));
+                });
+                const subCount = new Set(matched.map(r => r.subject).filter(Boolean)).size;
+                const latestTs = matched.length ? Math.max(...matched.map(r => r.createdAt || 0)) : 0;
+                const latestStr = latestTs ? new Date(latestTs).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+                const meta = matched.length
+                    ? `${subCount} ${subCount === 1 ? 'subject' : 'subjects'} · ${matched.length} ${matched.length === 1 ? 'file' : 'files'}${latestStr ? ' · ' + latestStr : ''}`
+                    : '0 subjects · 0 files';
+                const soonBadge = matched.length === 0
+                    ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase bg-cream border border-stone text-muted">Soon</span>`
+                    : '';
+
+                return `
+                <button type="button" onclick="openMobileSemester('${sem.key}')" class="w-full text-left bg-surface border border-stone hover:border-terracotta/50 rounded-3xl p-4 flex items-center justify-between gap-3.5 shadow-editorial transition-all active:scale-[0.99]">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center shrink-0">
+                            <i data-lucide="folder" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base font-bold text-espresso truncate">${sem.label}</span>
+                                ${soonBadge}
+                            </div>
+
+                            <div class="text-xs text-muted mt-0.5 truncate">${meta}</div>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
+                </button>`;
+            }).join('');
+
+            const recent = [...allResources]
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+                .slice(0, 5);
+
+            mRecentList.innerHTML = recent.length
+                ? recent.map(item => `
+                    <button type="button" onclick="openPreviewModal('${item.id}')" class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-cream/60 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-cream border border-stone text-terracotta flex items-center justify-center shrink-0">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-semibold text-espresso truncate">${escapeHtml(item.title)}</div>
+                                <div class="text-[11px] text-muted truncate mt-0.5">${escapeHtml(item.subject || 'General')}${item.batch ? ' · ' + escapeHtml(item.batch) : ''}</div>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-medium text-muted shrink-0">${formatRelativeTime(item.createdAt)}</span>
+                    </button>
+                `).join('')
+                : '<div class="p-5 text-center text-xs text-muted">No files added yet.</div>';
+        }
+
+        window.openMobileSemester = function(semKey) {
+            activeSemester = semKey;
+            const btnText = document.getElementById('chooseSemesterBtnText');
+            if (btnText) btnText.textContent = semKey;
+            const semLabels = {
+                'Sem I': 'Semester 1',
+                'Sem II': 'Semester 2',
+                'Sem III': 'Semester 3',
+                'Sem IV': 'Semester 4'
+            };
+            const tokensMap = {
+                'Sem I': ['sem i', 'sem 1', 'semester 1', 'semester i'],
+                'Sem II': ['sem ii', 'sem 2', 'semester 2', 'semester ii'],
+                'Sem III': ['sem iii', 'sem 3', 'semester 3', 'semester iii'],
+                'Sem IV': ['sem iv', 'sem 4', 'semester 4', 'semester iv']
+            };
+            const tokens = tokensMap[semKey] || [semKey.toLowerCase()];
+            const semMatched = allResources.filter(item => {
+                const text = `${item.batch || ''} ${item.title || ''} ${item.description || ''}`.toLowerCase();
+                return tokens.some(t => text.includes(t));
+            });
+            const isNotesMode = activeCategory === 'Important Document';
+            const matched = isNotesMode
+                ? semMatched.filter(item => {
+                    const rawCat = String(item.category || '').toLowerCase();
+                    const text = `${item.title || ''} ${item.fileName || ''} ${item.description || ''}`.toLowerCase();
+                    return rawCat.includes('important') || rawCat.includes('note') || rawCat.includes('doc') || /\b(syllabus|important|admit|certificate|id card|marksheet|notes|record|exam|schedule)\b/.test(text);
+                })
+                : semMatched;
+
+            const homeDash = document.getElementById('mobileHomeDashboard');
+            const subjView = document.getElementById('subjectWiseView');
+            const titleEl = document.getElementById('subjectWiseTitle');
+            const subEl = document.getElementById('subjectWiseSubtitle');
+            const countEl = document.getElementById('subjectWiseFileCount');
+            const groupsEl = document.getElementById('subjectWiseGroups');
+
+            if (homeDash) homeDash.classList.add('hidden');
+            if (subjView) subjView.classList.remove('hidden');
+            if (titleEl) titleEl.textContent = semLabels[semKey] || semKey;
+
+            const bySubject = new Map();
+            matched.forEach(item => {
+                const subj = item.subject || 'General';
+                if (!bySubject.has(subj)) bySubject.set(subj, []);
+                bySubject.get(subj).push(item);
+            });
+
+            if (countEl) countEl.textContent = `${matched.length} ${matched.length === 1 ? 'file' : 'files'}`;
+            if (subEl) subEl.textContent = `${bySubject.size} ${bySubject.size === 1 ? 'subject' : 'subjects'} · Subject-wise files`;
+
+            if (groupsEl) {
+                if (!bySubject.size) {
+                    groupsEl.innerHTML = `<div class="bg-surface border border-stone rounded-3xl p-6 text-center text-sm text-muted">No ${isNotesMode ? 'notes' : 'files'} uploaded for ${escapeHtml(semLabels[semKey] || semKey)} yet.</div>`;
+                } else {
+                    groupsEl.innerHTML = Array.from(bySubject.entries())
+                        .sort((a, b) => a[0].localeCompare(b[0]))
+                        .map(([subj, files]) => `
+                            <div class="bg-surface border border-stone rounded-3xl overflow-hidden shadow-editorial">
+                                <div class="px-4 py-3 bg-cream/70 border-b border-stone flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="w-2 h-2 rounded-full bg-terracotta shrink-0"></span>
+                                        <h3 class="text-sm font-bold text-espresso truncate">${escapeHtml(subj)}</h3>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-muted shrink-0">${files.length} ${files.length === 1 ? 'file' : 'files'}</span>
+                                </div>
+                                <div class="divide-y divide-stone">
+                                    ${files.map(item => `
+                                        <div class="p-4 flex items-center justify-between gap-3">
+                                            <button type="button" onclick="openPreviewModal('${item.id}')" class="min-w-0 text-left flex-1">
+                                                <div class="text-sm font-semibold text-espresso truncate">${escapeHtml(item.title)}</div>
+                                                <div class="text-[11px] text-muted mt-0.5 truncate">${escapeHtml(item.category || 'Resource')}${item.fileSize ? ' · ' + escapeHtml(item.fileSize) : ''}</div>
+                                            </button>
+                                            <button type="button" onclick="downloadResource('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white shrink-0">
+                                                Download
+                                            </button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('');
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        };
+
+        window.backToMobileSemesters = function() {
+            activeSemester = 'ALL';
+            activeCategory = 'ALL';
+            const btnText = document.getElementById('chooseSemesterBtnText');
+            if (btnText) btnText.textContent = 'Choose Semesters';
+            document.getElementById('subjectWiseView')?.classList.add('hidden');
+            document.getElementById('mobileHomeDashboard')?.classList.remove('hidden');
+            applyFilters();
+        };
+
         function refreshUI() {
             updateStats();
+            updateMobileHomeDashboard();
             populateSubjectDropdown();
             applyFilters();
             lucide.createIcons();
         }
 
         function updateStats() {
-            document.getElementById('statTotal').textContent = allResources.length;
-            document.getElementById('statAssignments').textContent = allResources.filter(r => r.category === 'Assignment PDF').length;
-            document.getElementById('statImages').textContent = allResources.filter(r => r.category === 'Output Image').length;
-            document.getElementById('statDocs').textContent = allResources.filter(r => r.category === 'Important Document').length;
+            const total = allResources.length;
+            const assignments = allResources.filter(r => r.category === 'Assignment PDF').length;
+            const images = allResources.filter(r => r.category === 'Output Image').length;
+            const docs = allResources.filter(r => r.category === 'Important Document').length;
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statAssignments').textContent = assignments;
+            document.getElementById('statImages').textContent = images;
+            document.getElementById('statDocs').textContent = docs;
+            const dt = document.getElementById('dStatTotal'); if (dt) dt.textContent = total;
+            const da = document.getElementById('dStatAssignments'); if (da) da.textContent = assignments;
+            const di = document.getElementById('dStatImages'); if (di) di.textContent = images;
+            const dd = document.getElementById('dStatDocs'); if (dd) dd.textContent = docs;
         }
+        window.syncDesktopSearch = function(val) {
+            document.getElementById('searchInput').value = val;
+            document.getElementById('desktopClearSearchBtn')?.classList.toggle('hidden', !val);
+            applyFilters();
+        };
+        window.syncDesktopSubject = function(val) {
+            document.getElementById('subjectFilter').value = val;
+            applyFilters();
+        };
+        window.syncDesktopSort = function(val) {
+            document.getElementById('sortSelect').value = val;
+            applyFilters();
+        };
 
         const DEFAULT_SUBJECTS = [
             'Digital Logic Design',
@@ -1045,6 +1896,11 @@
             select.innerHTML = `<option value="ALL">All Subjects (${subjects.length})</option>` +
                 subjects.map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join('');
             if (subjects.includes(currentVal)) select.value = currentVal;
+            const dSelect = document.getElementById('desktopSubjectFilter');
+            if (dSelect) {
+                dSelect.innerHTML = select.innerHTML;
+                dSelect.value = select.value;
+            }
 
             const uploadSelect = document.getElementById('resSubject');
             if (uploadSelect) {
@@ -1078,6 +1934,8 @@
                 const effectiveCategory = (it) => {
                     const rawCat = String(it.category || '').toLowerCase();
                     const text = `${it.title || ''} ${it.fileName || ''} ${it.description || ''}`.toLowerCase();
+                    if (rawCat.includes('previous year') || rawCat.includes('pyq') || rawCat.includes('question')) return 'Previous Year Question';
+                    if (/\b(pyq|previous year|question paper|exam question|mid sem|end sem)\b/.test(text)) return 'Previous Year Question';
                     if (rawCat.includes('important') || rawCat.includes('note') || rawCat.includes('doc')) return 'Important Document';
                     if (rawCat.includes('output') || rawCat.includes('image')) return 'Output Image';
                     if (rawCat.includes('assignment')) return 'Assignment PDF';
@@ -1087,12 +1945,14 @@
                 };
                 const matchesCat = activeCategory === 'ALL' || effectiveCategory(item) === activeCategory;
                 const matchesSub = subject === 'ALL' || item.subject === subject;
+                const semText = `${item.batch || ''} ${item.title || ''} ${item.description || ''}`.toLowerCase();
+                const matchesSem = activeSemester === 'ALL' || semText.includes(activeSemester.toLowerCase());
                 const matchesQuery = !query ||
                     (item.title && item.title.toLowerCase().includes(query)) ||
                     (item.subject && item.subject.toLowerCase().includes(query)) ||
                     (item.description && item.description.toLowerCase().includes(query)) ||
                     (item.batch && item.batch.toLowerCase().includes(query));
-                return matchesCat && matchesSub && matchesQuery;
+                return matchesCat && matchesSub && matchesSem && matchesQuery;
             });
 
             filtered.sort((a, b) => {
@@ -1101,7 +1961,12 @@
                 return (b.createdAt || 0) - (a.createdAt || 0);
             });
 
-            document.getElementById('resultsCount').textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'resource' : 'resources'}`;
+            const countText = `Showing ${filtered.length} ${filtered.length === 1 ? 'resource' : 'resources'}`;
+            document.getElementById('resultsCount').textContent = countText;
+            const dCount = document.getElementById('desktopResultsCount');
+            if (dCount) dCount.textContent = countText;
+            const dSem = document.getElementById('desktopChooseSemesterBtnText');
+            if (dSem) dSem.textContent = activeSemester === 'ALL' ? 'Choose Semesters' : activeSemester;
             renderCards(filtered);
         };
 
@@ -1124,8 +1989,14 @@
                 : 'flex flex-col gap-3';
 
             if (activeCategory === 'ALL' && groupedWrap) {
-                container.classList.add('hidden');
-                groupedWrap.classList.remove('hidden');
+                const isMobile = window.innerWidth < 768;
+                if (isMobile) {
+                    groupedWrap.classList.add('hidden');
+                    container.classList.add('hidden');
+                } else {
+                    container.classList.add('hidden');
+                    groupedWrap.classList.remove('hidden');
+                }
 
                 const classifyBucket = (it) => {
                     const rawCat = String(it.category || '').toLowerCase();
@@ -1230,15 +2101,22 @@
             document.querySelectorAll('.cat-pill').forEach(btn => {
                 const isActive = btn.dataset.cat === cat;
                 btn.className = isActive
-                    ? 'cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-espresso text-surface whitespace-nowrap'
-                    : 'cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso whitespace-nowrap';
+                    ? 'cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-espresso text-surface whitespace-nowrap shrink-0'
+                    : 'cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-stone text-muted hover:text-espresso whitespace-nowrap shrink-0';
             });
             applyFilters();
         };
 
         window.setViewMode = function(mode) { viewMode = mode; applyFilters(); };
         window.clearSearch = function() { document.getElementById('searchInput').value = ''; applyFilters(); };
-        window.resetAllFilters = function() { document.getElementById('searchInput').value = ''; document.getElementById('subjectFilter').value = 'ALL'; setCategory('ALL'); };
+        window.resetAllFilters = function() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('subjectFilter').value = 'ALL';
+            activeSemester = 'ALL';
+            const btnText = document.getElementById('chooseSemesterBtnText');
+            if (btnText) btnText.textContent = 'Choose Semesters';
+            setCategory('ALL');
+        };
 
         window.handleModeToggle = function() {
             if (isOwnerMode) {
@@ -1282,13 +2160,13 @@
             const uploadBtn = document.getElementById('headerUploadBtn');
             const ownerBanner = document.getElementById('ownerBanner');
             if (isOwnerMode) {
-                btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border bg-terracotta-light border-terracotta/30 text-terracotta';
+                btn.className = 'inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border bg-terracotta-light border-terracotta/30 text-terracotta';
                 icon.setAttribute('data-lucide', 'unlock');
                 text.textContent = 'Owner Mode';
                 uploadBtn.classList.remove('hidden');
                 ownerBanner.classList.remove('hidden');
             } else {
-                btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border bg-surface border-stone text-muted hover:text-espresso';
+                btn.className = 'inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border bg-surface border-stone text-muted hover:text-espresso';
                 icon.setAttribute('data-lucide', 'lock');
                 text.textContent = 'Owner Login';
                 uploadBtn.classList.add('hidden');
@@ -1313,6 +2191,7 @@
             document.getElementById('uploadForm').reset();
             document.getElementById('editResourceId').value = '';
             document.getElementById('uploadModalTitle').textContent = 'Upload Academic Resource';
+            document.getElementById('uploadModalSubtitle').textContent = 'Add an assignment PDF, output screenshot, or study note for your friends.';
             document.getElementById('saveResourceBtnText').textContent = 'Publish Resource';
             document.getElementById('dropZoneContainer').classList.remove('hidden');
             const customSubj = document.getElementById('resSubjectCustom');
@@ -1327,6 +2206,7 @@
             if (!item) return;
             document.getElementById('editResourceId').value = item.id;
             document.getElementById('uploadModalTitle').textContent = 'Edit Resource Details';
+            document.getElementById('uploadModalSubtitle').textContent = 'Update resource metadata for your classmates.';
             document.getElementById('saveResourceBtnText').textContent = 'Save Changes';
             document.getElementById('dropZoneContainer').classList.add('hidden');
             document.getElementById('resTitle').value = item.title || '';
@@ -1543,7 +2423,7 @@
         }
         function formatDate(ts) { return ts ? new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recently'; }
         function formatBytes(b) { if (!b) return '0 Bytes'; const k = 1024, s = ['Bytes', 'KB', 'MB', 'GB'], i = Math.floor(Math.log(b) / Math.log(k)); return parseFloat((b / Math.pow(k, i)).toFixed(1)) + ' ' + s[i]; }
-        function escapeHtml(s) { return s ? String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"') : ''; }
+        function escapeHtml(s) { return s ? String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : ''; }
 
         function resetFriendPasswordVisibility() {
             const input = document.getElementById('friendPasswordInput');
@@ -1562,11 +2442,9 @@
         };
 
         window.handleFriendAuthClick = async function() {
-            if (currentUser && !isOwnerMode) {
-                await supabase.auth.signOut();
-                currentUser = null;
-                updateOwnerState();
-                return showToast('Signed out.');
+            if (currentUser) {
+                openProfileView();
+                return;
             }
             window.openFriendAuthFromGate('login');
         };
@@ -1637,8 +2515,8 @@
             const btnIcon = document.getElementById('friendAuthIcon');
             if (!btnText || !btnIcon) return;
             if (currentUser && !isOwnerMode) {
-                btnText.textContent = `${currentUser.email || 'Friend'} (Logout)`;
-                btnIcon.setAttribute('data-lucide', 'log-out');
+                btnText.textContent = 'Profile';
+                btnIcon.setAttribute('data-lucide', 'user');
             } else {
                 btnText.textContent = 'Login';
                 btnIcon.setAttribute('data-lucide', 'user');
@@ -1955,5 +2833,171 @@
         syncLoginFirstGate();
         initSupabase();
     </script>
+
+
+    <!-- Student Profile View -->
+    <div id="profileViewModal" class="hidden fixed inset-0 z-40 overflow-y-auto px-4 pt-6 pb-28">
+        <div class="max-w-md mx-auto">
+            <div class="folio-card border rounded-3xl p-6">
+                <!-- Header: Avatar + Name + Email -->
+                <div class="flex items-center gap-4 pb-6 border-b border-stone dark:border-[#262A36]">
+                    <div id="profileAvatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#C9633F] to-[#8F5B48] text-white font-sans text-3xl font-semibold flex items-center justify-center shrink-0 shadow-sm">
+                        S
+                    </div>
+                    <div class="min-w-0">
+                        <h2 id="profileDisplayName" class="text-xl font-bold truncate">Student</h2>
+                        <p id="profileDisplayEmail" class="folio-muted text-sm truncate">student@example.com</p>
+                    </div>
+                </div>
+
+                <!-- Details Rows -->
+                <div class="divide-y divide-stone dark:divide-[#262A36] text-sm">
+                    <div class="flex items-center justify-between py-4">
+                        <span class="folio-muted">Role</span>
+                        <span id="profileRoleBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-terracotta-light text-terracotta border border-terracotta/25">
+                            <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                            <span>STUDENT</span>
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between py-4">
+                        <span class="folio-muted">Semester</span>
+                        <div class="relative">
+                            <select id="profileSemesterSelect" onchange="handleProfileSemesterChange(this.value)" class="appearance-none border rounded-xl pl-3.5 pr-9 py-1.5 text-right text-sm font-semibold focus:outline-none focus:border-terracotta cursor-pointer">
+                                <option value="ALL">All Semesters</option>
+                                <option value="Sem I">Semester 1</option>
+                                <option value="Sem II">Semester 2</option>
+                                <option value="Sem III">Semester 3</option>
+                                <option value="Sem IV">Semester 4</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="w-4 h-4 folio-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between py-4">
+                        <span class="folio-muted">Member since</span>
+                        <span id="profileMemberSince" class="folio-val font-semibold">—</span>
+                    </div>
+
+                    <div class="flex items-center justify-between py-4">
+                        <span class="folio-muted">Sign-in</span>
+                        <span id="profileSignInMethod" class="folio-val font-semibold">Email account</span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-6 space-y-3">
+                    <button type="button" onclick="closeProfileAndSyllabusViews('home')" class="folio-back-btn w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full text-sm font-semibold border hover:border-terracotta/60 transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Back to Home</span>
+                    </button>
+                    <button type="button" onclick="signOutFromProfile()" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full text-sm font-semibold bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 hover:bg-red-500/20 transition-all">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MCA Curriculum / Syllabus View (Latest Only) -->
+    <div id="syllabusViewModal" class="hidden fixed inset-0 z-40 overflow-y-auto px-4 pt-6 pb-28">
+        <div class="max-w-md mx-auto">
+            <button type="button" onclick="closeProfileAndSyllabusViews('home')" class="folio-muted inline-flex items-center gap-1.5 text-sm font-semibold hover:text-terracotta mb-6">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Home</span>
+            </button>
+
+            <div class="flex items-start gap-4 pb-6 border-b border-stone dark:border-[#262A36] mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center shrink-0">
+                    <i data-lucide="book-open" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="font-editorial text-3xl font-semibold leading-tight">
+                        MCA <span class="text-terracotta">Curriculum</span>
+                    </h2>
+                    <p class="folio-muted text-sm mt-1 leading-relaxed">
+                        View the latest official SOA syllabus for your admission batch.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Single Latest Syllabus Card -->
+            <a href="https://soadu.app.box.com/s/b4max265gyeafd0w8u30yfqw5l3qvnfi" target="_blank" rel="noopener noreferrer" class="folio-syllabus-card block border hover:border-terracotta/60 rounded-3xl p-6 transition-all group">
+                <div class="flex items-start justify-between gap-3 mb-2">
+                    <h3 class="text-xl font-bold">MCA 2026</h3>
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-terracotta-light text-terracotta border border-terracotta/25">
+                        LATEST
+                    </span>
+                </div>
+                <p class="folio-muted text-sm mb-5">Admission Batch 2026 &amp; 2027</p>
+                <div class="inline-flex items-center gap-2 text-sm font-semibold text-terracotta group-hover:underline">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>View Syllabus</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </div>
+            </a>
+
+            <p class="folio-muted text-center text-xs mt-8">
+                Source: <span class="text-terracotta font-medium">soa.ac.in/mca-academic-curriculum</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Notes Semester Popup Modal (4 Compact Single-Line Semesters) -->
+    <div id="notesSemesterPopup" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeNotesSemesterPopup()">
+        <div class="bg-surface border border-stone rounded-2xl w-full max-w-[260px] p-3 shadow-2xl space-y-1.5">
+            <div class="flex items-center justify-between px-1 pb-1 border-b border-stone/70">
+                <span class="text-xs font-bold uppercase tracking-wider text-muted">Notes</span>
+                <button type="button" onclick="closeNotesSemesterPopup()" class="p-1 rounded-lg text-muted hover:text-espresso hover:bg-cream" aria-label="Close">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+            <button type="button" onclick="openNotesForSemester('Sem I')" class="w-full px-3 py-2 rounded-xl text-sm font-semibold text-espresso bg-cream hover:bg-terracotta-light hover:text-terracotta border border-stone/70 text-left whitespace-nowrap transition-colors">Semester 1</button>
+            <button type="button" onclick="openNotesForSemester('Sem II')" class="w-full px-3 py-2 rounded-xl text-sm font-semibold text-espresso bg-cream hover:bg-terracotta-light hover:text-terracotta border border-stone/70 text-left whitespace-nowrap transition-colors">Semester 2</button>
+            <button type="button" onclick="openNotesForSemester('Sem III')" class="w-full px-3 py-2 rounded-xl text-sm font-semibold text-espresso bg-cream hover:bg-terracotta-light hover:text-terracotta border border-stone/70 text-left whitespace-nowrap transition-colors">Semester 3</button>
+            <button type="button" onclick="openNotesForSemester('Sem IV')" class="w-full px-3 py-2 rounded-xl text-sm font-semibold text-espresso bg-cream hover:bg-terracotta-light hover:text-terracotta border border-stone/70 text-left whitespace-nowrap transition-colors">Semester 4</button>
+        </div>
+    </div>
+
+    <!-- Mobile Floating Pill Bottom Navigation -->
+    <nav id="mobileBottomNav" class="mobile-bottom-nav md:hidden fixed bottom-3.5 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-md rounded-full p-1.5 grid grid-cols-5 gap-1">
+        <button type="button" data-nav="home" onclick="handleMobileNav('home')" class="mobile-nav-item active flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span class="text-[11px] font-semibold leading-none">Home</span>
+        </button>
+        <button type="button" data-nav="notes" onclick="handleMobileNav('notes')" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+            <span class="text-[11px] font-semibold leading-none">Notes</span>
+        </button>
+        <button type="button" data-nav="portal" onclick="handleMobileNav('portal')" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full">
+            <i data-lucide="external-link" class="w-5 h-5"></i>
+            <span class="text-[11px] font-semibold leading-none">Portal</span>
+        </button>
+        <button type="button" data-nav="syllabus" onclick="handleMobileNav('syllabus')" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full">
+            <i data-lucide="scroll-text" class="w-5 h-5"></i>
+            <span class="text-[11px] font-semibold leading-none">Syllabus</span>
+        </button>
+        <button type="button" data-nav="profile" onclick="handleMobileNav('profile')" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full">
+            <i data-lucide="user" class="w-5 h-5"></i>
+            <span class="text-[11px] font-semibold leading-none">Profile</span>
+        </button>
+    </nav>
+    <!-- Legal Modal (Terms & Conditions / Privacy Policy) -->
+    <div id="legalModal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeLegalModal()">
+        <div class="bg-surface border border-stone rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-stone pb-3">
+                <h3 id="legalModalTitle" class="font-editorial text-2xl font-semibold text-espresso">Terms &amp; Conditions</h3>
+                <button type="button" onclick="closeLegalModal()" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-cream" aria-label="Close">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="legalModalBody" class="text-sm text-muted space-y-3 leading-relaxed max-h-[60vh] overflow-y-auto"></div>
+            <div class="flex justify-end pt-2">
+                <button type="button" onclick="closeLegalModal()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-espresso text-surface">Close</button>
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>
