@@ -220,6 +220,7 @@
             border-color: #2E3444;
         }
             html.dark #mStatSubjects { color: #FFFFFF !important; }
+            blockquote { color: #3A3532 !important; }
             html.dark blockquote { color: #E2DCD3 !important; }
     </style>
     <script>
@@ -614,7 +615,7 @@
                     <span id="syncStatusText" class="text-xs text-muted">Synced &amp; Ready for Sharing</span>
                 </div>
 
-                <blockquote class="border-l-2 border-terracotta/60 pl-4 text-sm italic leading-relaxed text-[#3A3532] dark:text-[#E2DCD3]">
+                <blockquote class="border-l-2 border-terracotta/60 pl-4 text-sm italic leading-relaxed text-[#3A3532]">
                     &ldquo;College goes by way faster than you think when you&apos;re buried in assignments. Say yes to the random chai breaks, stay back after class just to talk, and don&apos;t rush through these years. One day, these ordinary campus afternoons will be the memories you wish you could replay.&rdquo;
                     <footer class="not-italic text-xs text-muted mt-2">&mdash; <strong class="font-bold text-espresso">Siba</strong></footer>
                 </blockquote>
@@ -1869,32 +1870,154 @@
                 if (!bySubject.size) {
                     groupsEl.innerHTML = `<div class="bg-surface border border-stone rounded-3xl p-6 text-center text-sm text-muted">No ${isNotesMode ? 'notes' : 'files'} uploaded for ${escapeHtml(semLabels[semKey] || semKey)} yet.</div>`;
                 } else {
-                    groupsEl.innerHTML = Array.from(bySubject.entries())
-                        .sort((a, b) => a[0].localeCompare(b[0]))
-                        .map(([subj, files]) => `
-                            <div class="bg-surface border border-stone rounded-3xl overflow-hidden shadow-editorial">
-                                <div class="px-4 py-3 bg-cream/70 border-b border-stone flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="w-2 h-2 rounded-full bg-terracotta shrink-0"></span>
-                                        <h3 class="text-sm font-bold text-espresso truncate">${escapeHtml(subj)}</h3>
-                                    </div>
-                                    <span class="text-[11px] font-semibold text-muted shrink-0">${files.length} ${files.length === 1 ? 'file' : 'files'}</span>
-                                </div>
-                                <div class="divide-y divide-stone">
-                                    ${files.map(item => `
-                                        <div class="p-4 flex items-center justify-between gap-3">
-                                            <button type="button" onclick="openPreviewModal('${item.id}')" class="min-w-0 text-left flex-1">
-                                                <div class="text-sm font-semibold text-espresso truncate">${escapeHtml(item.title)}</div>
-                                                <div class="text-[11px] text-muted mt-0.5 truncate">${escapeHtml(item.category || 'Resource')}${item.fileSize ? ' · ' + escapeHtml(item.fileSize) : ''}</div>
-                                            </button>
-                                            <button type="button" onclick="downloadResource('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white shrink-0">
-                                                Download
-                                            </button>
+                    const classifyMobileBucket = (it) => {
+                        const rawCat = String(it.category || '').toLowerCase();
+                        const text = `${it.title || ''} ${it.fileName || ''} ${it.description || ''}`.toLowerCase();
+                        if (rawCat.includes('previous year') || rawCat.includes('pyq') || rawCat.includes('question')) return 'Previous Year Question';
+                        if (/(pyq|previous year|question paper|exam question|mid sem|end sem)/.test(text)) return 'Previous Year Question';
+                        if (rawCat.includes('important') || rawCat.includes('note') || rawCat.includes('doc')) return 'Important Document';
+                        if (rawCat.includes('output') || rawCat.includes('image')) return 'Output Image';
+                        if (rawCat.includes('assignment')) return 'Assignment PDF';
+                        if (/(syllabus|important|admit|certificate|id card|marksheet|notes|record|exam|schedule)/.test(text)) return 'Important Document';
+                        if (it.fileType && it.fileType.startsWith('image/')) return 'Output Image';
+                        return 'Assignment PDF';
+                    };
+
+                    const bucketOrder = [
+                        { key: 'Assignment PDF', label: 'Assignment PDFs', icon: 'folder' },
+                        { key: 'Important Document', label: 'Important Files', icon: 'folder' },
+                        { key: 'Output Image', label: 'Output Images', icon: 'image' },
+                        { key: 'Previous Year Question', label: 'PYQs', icon: 'folder' }
+                    ];
+
+                    window.__mobileSubjState = {
+                        semKey,
+                        semLabel: semLabels[semKey] || semKey,
+                        bySubject,
+                        classifyMobileBucket,
+                        bucketOrder
+                    };
+
+                    window.renderMobileSubjectFolders = function() {
+                        const st = window.__mobileSubjState;
+                        if (!st || !groupsEl) return;
+                        if (titleEl) titleEl.textContent = st.semLabel;
+                        if (subEl) subEl.textContent = `${st.bySubject.size} ${st.bySubject.size === 1 ? 'subject' : 'subjects'} · Tap a subject to view banners`;
+                        if (countEl) countEl.textContent = `${matched.length} ${matched.length === 1 ? 'file' : 'files'}`;
+
+                        groupsEl.innerHTML = Array.from(st.bySubject.entries())
+                            .sort((a, b) => a[0].localeCompare(b[0]))
+                            .map(([subj, files]) => {
+                                const encSubj = encodeURIComponent(subj);
+                                return `
+                                    <button type="button" onclick="openMobileSubjectBanners(decodeURIComponent('${encSubj}'))" class="w-full text-left bg-surface border border-stone hover:border-terracotta/50 rounded-3xl p-4 flex items-center justify-between gap-3.5 shadow-editorial transition-all active:scale-[0.99]">
+                                        <div class="flex items-center gap-3.5 min-w-0">
+                                            <div class="w-12 h-12 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center shrink-0">
+                                                <i data-lucide="folder" class="w-5 h-5"></i>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="text-base font-bold text-espresso truncate">${escapeHtml(subj)}</div>
+                                                <div class="text-[11px] font-bold uppercase tracking-wider text-muted mt-0.5">${files.length} ${files.length === 1 ? 'FILE' : 'FILES'}</div>
+                                            </div>
                                         </div>
-                                    `).join('')}
-                                </div>
+                                        <i data-lucide="chevron-right" class="w-5 h-5 text-muted shrink-0"></i>
+                                    </button>
+                                `;
+                            }).join('');
+                        if (window.lucide) lucide.createIcons();
+                    };
+
+                    window.openMobileSubjectBanners = function(subj) {
+                        const st = window.__mobileSubjState;
+                        if (!st || !groupsEl) return;
+                        const files = st.bySubject.get(subj) || [];
+                        if (titleEl) titleEl.textContent = subj;
+                        if (subEl) subEl.textContent = `${st.semLabel} · Choose a category`;
+                        if (countEl) countEl.textContent = `${files.length} ${files.length === 1 ? 'file' : 'files'}`;
+
+                        const encSubj = encodeURIComponent(subj);
+                        const breadcrumb = `
+                            <div class="bg-surface border border-stone rounded-3xl px-3.5 py-2.5 flex items-center gap-2.5 shadow-editorial mb-4">
+                                <button type="button" onclick="renderMobileSubjectFolders()" class="w-9 h-9 rounded-full bg-cream border border-stone flex items-center justify-center text-muted hover:text-espresso shrink-0">
+                                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="renderMobileSubjectFolders()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-espresso shrink-0">
+                                    <i data-lucide="folder" class="w-4 h-4"></i>
+                                    <span>Subjects</span>
+                                </button>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-muted/60 shrink-0"></i>
+                                <span class="px-3 py-1 rounded-full bg-terracotta-light text-terracotta text-xs font-bold truncate">${escapeHtml(subj)}</span>
                             </div>
-                        `).join('');
+                        `;
+
+                        const bannersHtml = st.bucketOrder.map(bucket => {
+                            const bucketFiles = files.filter(it => st.classifyMobileBucket(it) === bucket.key);
+                            if (!bucketFiles.length) return '';
+                            const encBucket = encodeURIComponent(bucket.key);
+                            return `
+                                <button type="button" onclick="openMobileBannerFiles(decodeURIComponent('${encSubj}'), decodeURIComponent('${encBucket}'))" class="w-full text-left bg-surface border border-stone hover:border-terracotta/50 rounded-3xl p-4 flex items-center justify-between gap-3.5 shadow-editorial transition-all active:scale-[0.99]">
+                                    <div class="flex items-center gap-3.5 min-w-0">
+                                        <div class="w-12 h-12 rounded-2xl bg-cream border border-stone/70 text-muted flex items-center justify-center shrink-0">
+                                            <i data-lucide="${bucket.icon}" class="w-5 h-5"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-base font-bold text-espresso truncate">${escapeHtml(bucket.label)}</div>
+                                            <div class="text-[11px] font-bold uppercase tracking-wider text-muted mt-0.5">${bucketFiles.length} ${bucketFiles.length === 1 ? 'FILE' : 'FILES'}</div>
+                                        </div>
+                                    </div>
+                                    <i data-lucide="chevron-right" class="w-5 h-5 text-muted shrink-0"></i>
+                                </button>
+                            `;
+                        }).join('');
+
+                        groupsEl.innerHTML = breadcrumb + `<div class="space-y-3.5">${bannersHtml}</div>`;
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        if (window.lucide) lucide.createIcons();
+                    };
+
+                    window.openMobileBannerFiles = function(subj, bucketKey) {
+                        const st = window.__mobileSubjState;
+                        if (!st || !groupsEl) return;
+                        const files = (st.bySubject.get(subj) || []).filter(it => st.classifyMobileBucket(it) === bucketKey);
+                        const bucketObj = st.bucketOrder.find(b => b.key === bucketKey) || { label: bucketKey };
+                        const encSubj = encodeURIComponent(subj);
+                        if (titleEl) titleEl.textContent = bucketObj.label;
+                        if (subEl) subEl.textContent = `${subj} · ${st.semLabel}`;
+                        if (countEl) countEl.textContent = `${files.length} ${files.length === 1 ? 'file' : 'files'}`;
+
+                        const breadcrumb = `
+                            <div class="bg-surface border border-stone rounded-3xl px-3.5 py-2.5 flex items-center gap-2 shadow-editorial mb-4">
+                                <button type="button" onclick="openMobileSubjectBanners(decodeURIComponent('${encSubj}'))" class="w-9 h-9 rounded-full bg-cream border border-stone flex items-center justify-center text-muted hover:text-espresso shrink-0">
+                                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="openMobileSubjectBanners(decodeURIComponent('${encSubj}'))" class="text-xs font-semibold text-muted hover:text-espresso truncate max-w-[140px]">${escapeHtml(subj)}</button>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-muted/60 shrink-0"></i>
+                                <span class="px-3 py-1 rounded-full bg-terracotta-light text-terracotta text-xs font-bold truncate">${escapeHtml(bucketObj.label)}</span>
+                            </div>
+                        `;
+
+                        const filesHtml = `
+                            <div class="bg-surface border border-stone rounded-3xl divide-y divide-stone overflow-hidden shadow-editorial">
+                                ${files.map(item => `
+                                    <div class="p-4 flex items-center justify-between gap-3">
+                                        <button type="button" onclick="openPreviewModal('${item.id}')" class="min-w-0 text-left flex-1">
+                                            <div class="text-sm font-semibold text-espresso truncate">${escapeHtml(item.title)}</div>
+                                            <div class="text-[11px] text-muted mt-0.5 truncate">${escapeHtml(item.category || bucketKey)}${item.fileSize ? ' · ' + escapeHtml(item.fileSize) : ''}</div>
+                                        </button>
+                                        <button type="button" onclick="downloadResource('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white shrink-0">
+                                            Download
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+
+                        groupsEl.innerHTML = breadcrumb + filesHtml;
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        if (window.lucide) lucide.createIcons();
+                    };
+
+                    window.renderMobileSubjectFolders();
                 }
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
