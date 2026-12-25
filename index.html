@@ -615,7 +615,7 @@
 
                 <blockquote class="border-l-2 border-terracotta/60 pl-4 text-sm italic leading-relaxed" style="color: #3A3532;">
                     &ldquo;College goes by way faster than you think when you&apos;re buried in assignments. Say yes to the random chai breaks, stay back after class just to talk, and don&apos;t rush through these years. One day, these ordinary campus afternoons will be the memories you wish you could replay.&rdquo;
-                    <footer class="not-italic text-xs text-muted mt-2">&mdash; <strong class="font-bold text-espresso">Sibaprasad</strong></footer>
+                    <footer class="not-italic text-xs text-muted mt-2">&mdash; <strong class="font-bold text-espresso">Siba</strong></footer>
                 </blockquote>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-1">
@@ -1622,11 +1622,78 @@
             document.getElementById('legalModal')?.classList.add('hidden');
         };
 
+
+        function resolveDisplayNameFromUser(user) {
+            if (!user) return 'Student';
+            const meta = user.user_metadata || {};
+            const rawName = (
+                meta.full_name ||
+                meta.name ||
+                meta.display_name ||
+                meta.username ||
+                ''
+            ).toString().trim();
+            if (rawName) {
+                return rawName.split(/\s+/)[0];
+            }
+            const email = (user.email || '').trim();
+            if (email && email.includes('@')) {
+                const prefix = email.split('@')[0].split(/[._+-]/)[0] || email.split('@')[0];
+                return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+            }
+            return 'Student';
+        }
+
+        async function syncWelcomeNameFromDatabase(user) {
+            const mobileEl = document.getElementById('mobileWelcomeName');
+            const desktopEl = document.getElementById('desktopWelcomeName');
+
+            if (!user) {
+                if (mobileEl) mobileEl.textContent = 'Student';
+                if (desktopEl) desktopEl.textContent = 'Student';
+                return;
+            }
+
+            let displayName = resolveDisplayNameFromUser(user);
+
+            // Try fetching profile display name from Supabase database tables if available
+            const candidateTables = ['profiles', 'user_profiles', 'students'];
+            for (const table of candidateTables) {
+                try {
+                    const { data, error } = await supabase
+                        .from(table)
+                        .select('*')
+                        .or(`id.eq.${user.id},user_id.eq.${user.id}`)
+                        .limit(1)
+                        .maybeSingle();
+                    if (!error && data) {
+                        const dbName = (
+                            data.full_name ||
+                            data.name ||
+                            data.display_name ||
+                            data.username ||
+                            ''
+                        ).toString().trim();
+                        if (dbName) {
+                            displayName = dbName.split(/\s+/)[0];
+                            break;
+                        }
+                    }
+                } catch (_) {
+                    // Ignore missing/RLS-restricted optional profile tables
+                }
+            }
+
+            if (mobileEl) mobileEl.textContent = displayName;
+            if (desktopEl) desktopEl.textContent = displayName;
+        }
+
         function updateOwnerState() {
             isOwnerMode = Boolean(currentUser && OWNER_USER_ID !== 'YOUR_OWNER_AUTH_USER_UUID' && currentUser.id === OWNER_USER_ID);
             updateModeUI();
             updateFriendAuthUI();
             syncLoginFirstGate();
+            syncWelcomeNameFromDatabase(currentUser);
         }
 
         async function loadResources() {
@@ -1717,7 +1784,6 @@
                                 <span class="text-base font-bold text-espresso truncate">${sem.label}</span>
                                 ${soonBadge}
                             </div>
-
                             <div class="text-xs text-muted mt-0.5 truncate">${meta}</div>
                         </div>
                     </div>
