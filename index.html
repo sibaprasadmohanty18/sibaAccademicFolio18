@@ -565,6 +565,19 @@
                 </div>
                 <div id="groupOutputsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
+
+            <div id="groupPyqSection" class="space-y-3.5">
+                <div class="flex items-center justify-between border-b border-stone pb-2.5 gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-stone/80 text-espresso flex items-center justify-center shrink-0">
+                            <i data-lucide="scroll-text" class="w-4 h-4"></i>
+                        </span>
+                        <h2 class="font-editorial text-xl sm:text-2xl font-semibold text-espresso truncate">Previous Year Questions</h2>
+                    </div>
+                    <span id="groupPyqCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface border border-stone text-muted shrink-0">0 files</span>
+                </div>
+                <div id="groupPyqGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
         </section>
         <section id="resourcesContainer" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
 
@@ -2191,6 +2204,8 @@
                 const classifyBucket = (it) => {
                     const rawCat = String(it.category || '').toLowerCase();
                     const text = `${it.title || ''} ${it.fileName || ''} ${it.description || ''}`.toLowerCase();
+                    if (rawCat.includes('previous year') || rawCat.includes('pyq') || rawCat.includes('question')) return 'Previous Year Question';
+                    if (/\b(pyq|previous year|question paper|exam question|mid sem|end sem)\b/.test(text)) return 'Previous Year Question';
                     if (rawCat.includes('important') || rawCat.includes('note') || rawCat.includes('doc')) return 'Important Document';
                     if (rawCat.includes('output') || rawCat.includes('image')) return 'Output Image';
                     if (rawCat.includes('assignment')) return 'Assignment PDF';
@@ -2202,7 +2217,8 @@
                 const buckets = [
                     { cat: 'Important Document', secId: 'groupImportantSection', gridId: 'groupImportantGrid', countId: 'groupImportantCount' },
                     { cat: 'Assignment PDF', secId: 'groupAssignmentsSection', gridId: 'groupAssignmentsGrid', countId: 'groupAssignmentsCount' },
-                    { cat: 'Output Image', secId: 'groupOutputsSection', gridId: 'groupOutputsGrid', countId: 'groupOutputsCount' }
+                    { cat: 'Output Image', secId: 'groupOutputsSection', gridId: 'groupOutputsGrid', countId: 'groupOutputsCount' },
+                    { cat: 'Previous Year Question', secId: 'groupPyqSection', gridId: 'groupPyqGrid', countId: 'groupPyqCount' }
                 ];
 
                 buckets.forEach(b => {
