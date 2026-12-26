@@ -1775,8 +1775,15 @@
 
             mSemList.innerHTML = semesters.map(sem => {
                 const matched = allResources.filter(item => {
-                    const text = `${item.batch || ''} ${item.title || ''} ${item.description || ''}`.toLowerCase();
-                    return sem.tokens.some(t => text.includes(t));
+                    const text = `${item.batch || ''} ${item.title || ''} ${item.fileName || ''} ${item.description || ''}`.toLowerCase();
+                    const matchesSem = sem.tokens.some(t => text.includes(t));
+                    if (matchesSem) return true;
+                    // Fallback: if a file has no explicit Sem II/III/IV tag, include it in Semester 1
+                    if (sem.key === 'Sem I') {
+                        const otherTokens = ['sem ii', 'sem 2', 'semester 2', 'semester ii', 'sem iii', 'sem 3', 'semester 3', 'semester iii', 'sem iv', 'sem 4', 'semester 4', 'semester iv'];
+                        if (!otherTokens.some(t => text.includes(t))) return true;
+                    }
+                    return false;
                 });
                 const subCount = new Set(matched.map(r => r.subject).filter(Boolean)).size;
                 const latestTs = matched.length ? Math.max(...matched.map(r => r.createdAt || 0)) : 0;
@@ -1846,8 +1853,14 @@
             };
             const tokens = tokensMap[semKey] || [semKey.toLowerCase()];
             const semMatched = allResources.filter(item => {
-                const text = `${item.batch || ''} ${item.title || ''} ${item.description || ''}`.toLowerCase();
-                return tokens.some(t => text.includes(t));
+                const text = `${item.batch || ''} ${item.title || ''} ${item.fileName || ''} ${item.description || ''}`.toLowerCase();
+                if (tokens.some(t => text.includes(t))) return true;
+                // Fallback: if a file has no explicit Sem II/III/IV tag, include it in Semester 1
+                if (semKey === 'Sem I') {
+                    const otherTokens = ['sem ii', 'sem 2', 'semester 2', 'semester ii', 'sem iii', 'sem 3', 'semester 3', 'semester iii', 'sem iv', 'sem 4', 'semester 4', 'semester iv'];
+                    if (!otherTokens.some(t => text.includes(t))) return true;
+                }
+                return false;
             });
             const isNotesMode = activeCategory === 'Important Document';
             const matched = isNotesMode
