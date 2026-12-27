@@ -1827,22 +1827,22 @@
                 seenKeys.add(key);
                 return true;
             });
+            const FILEBASE_GATEWAY = 'https://genuine-blue-booby.myfilebase.com/ipfs';
+            const FILEBASE_CIDS = {
+                // Add 'your/storage_path.pdf': 'Qm...', entries from exam-mitra-assets
+            };
             cloudResources = uniqueRows.map(item => {
-  const FILEBASE_GATEWAY = 'https://genuine-blue-booby.myfilebase.com/ipfs';
-  const FILEBASE_CIDS = {
-    // 'your/storage_path.pdf': 'Qm...',
-  };
-  const cid = FILEBASE_CIDS[item.storage_path];
-  const fileUrl = cid ? `${FILEBASE_GATEWAY}/${cid}` : '';
-
-  return {
-    id: item.id, title: item.title, category: item.category, subject: item.subject,
-    batch: item.batch || '', description: item.description || '', fileName: item.file_name,
-    fileType: item.file_type || '', fileSize: item.file_size ? formatBytes(item.file_size) : '',
-    fileData: fileUrl, storage_path: item.storage_path,
-    createdAt: item.created_at ? new Date(item.created_at).getTime() : Date.now(), isSample: false
-  };
-});
+                const cid = FILEBASE_CIDS[item.storage_path];
+                const supabaseUrl = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(item.storage_path).data.publicUrl;
+                const fileUrl = cid ? `${FILEBASE_GATEWAY}/${cid}` : supabaseUrl;
+                return {
+                    id: item.id, title: item.title, category: item.category, subject: item.subject,
+                    batch: item.batch || '', description: item.description || '', fileName: item.file_name,
+                    fileType: item.file_type || '', fileSize: item.file_size ? formatBytes(item.file_size) : '',
+                    fileData: fileUrl, storage_path: item.storage_path,
+                    createdAt: item.created_at ? new Date(item.created_at).getTime() : Date.now(), isSample: false
+                };
+            });
             const existingIds = new Set(cloudResources.map(r => r.id));
             allResources = [...cloudResources, ...SAMPLE_RESOURCES.filter(r => !existingIds.has(r.id))];
             document.getElementById('syncStatusText').textContent = 'Supabase Synced • Live for Friends';
@@ -2786,16 +2786,25 @@
             const body = document.getElementById('previewBody');
             const isImage = item.category === 'Output Image' || (item.fileType && item.fileType.startsWith('image/'));
             const isPdf = item.fileType === 'application/pdf' || (item.fileName && item.fileName.toLowerCase().endsWith('.pdf'));
-            if (isImage) body.innerHTML = `<img src="${item.fileData}" class="max-w-full max-h-[65vh] rounded-2xl bg-white">`;
-            else if (isPdf) body.innerHTML = `<iframe src="${item.fileData}" class="w-full h-[65vh] rounded-2xl bg-white"></iframe>`;
-            else body.innerHTML = `<div class="bg-surface p-8 rounded-2xl text-center">Ready for download.</div>`;
+            if (!item.fileData) {
+                body.innerHTML = `<div class="bg-surface p-8 rounded-2xl text-center text-muted">Preview link is not available yet.</div>`;
+            } else if (isImage) {
+                body.innerHTML = `<img src="${item.fileData}" class="max-w-full max-h-[65vh] rounded-2xl bg-white">`;
+            } else if (isPdf) {
+                body.innerHTML = `<iframe src="${item.fileData}" class="w-full h-[65vh] rounded-2xl bg-white"></iframe>`;
+            } else {
+                body.innerHTML = `<div class="bg-surface p-8 rounded-2xl text-center">Ready for download.</div>`;
+            }
             document.getElementById('previewModal').classList.remove('hidden');
         };
         window.closePreviewModal = () => { document.getElementById('previewModal').classList.add('hidden'); document.getElementById('previewBody').innerHTML = ''; };
         window.downloadResource = function(id) {
             if (!requireAuthForFileAccess('download files')) return;
             const item = allResources.find(r => r.id === id);
-            if (!item?.fileData) return;
+            if (!item?.fileData) {
+                showToast('File link is not available yet');
+                return;
+            }
             const a = document.createElement('a');
             a.href = item.fileData; a.target = '_blank'; a.download = item.fileName || item.title;
             document.body.appendChild(a); a.click(); a.remove();
