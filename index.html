@@ -1827,13 +1827,32 @@
                 seenKeys.add(key);
                 return true;
             });
+            const FILEBASE_GATEWAY = 'https://genuine-blue-booby.myfilebase.com/ipfs';
+            const FILEBASE_UPLOAD_ENDPOINT = ''; // Optional: set to your Supabase Edge Function or Cloudflare Worker URL
+            const FILEBASE_CIDS = {
+                // Add 'your/storage_path.pdf': 'Qm...', entries from exam-mitra-assets
+            };
+            const USE_SUPABASE_FALLBACK_WHEN_UNMAPPED = true;
+            const filebaseCidEntries = Object.entries(FILEBASE_CIDS);
+            const filebaseByBasename = {};
+            for (const [k, v] of filebaseCidEntries) {
+                const base = k.split('/').pop();
+                if (base && !filebaseByBasename[base]) filebaseByBasename[base] = v;
+            }
             cloudResources = uniqueRows.map(item => {
-                const { data: publicData } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(item.storage_path);
+                const rawPath = item.storage_path || '';
+                const baseName = rawPath.split('/').pop() || item.file_name || '';
+                const dbCid = item.filebase_cid || item.cid || item.ipfs_cid || '';
+                const cid = dbCid || FILEBASE_CIDS[rawPath] || FILEBASE_CIDS[baseName] || filebaseByBasename[baseName] || '';
+                const supabaseUrl = USE_SUPABASE_FALLBACK_WHEN_UNMAPPED
+                    ? supabase.storage.from(STORAGE_BUCKET).getPublicUrl(rawPath).data.publicUrl
+                    : '';
+                const fileUrl = cid ? `${FILEBASE_GATEWAY}/${cid}` : supabaseUrl;
                 return {
                     id: item.id, title: item.title, category: item.category, subject: item.subject,
                     batch: item.batch || '', description: item.description || '', fileName: item.file_name,
                     fileType: item.file_type || '', fileSize: item.file_size ? formatBytes(item.file_size) : '',
-                    fileData: publicData.publicUrl, storage_path: item.storage_path,
+                    fileData: fileUrl, storage_path: item.storage_path,
                     createdAt: item.created_at ? new Date(item.created_at).getTime() : Date.now(), isSample: false
                 };
             });
@@ -2691,32 +2710,65 @@
                 const file = selectedFilePayload;
                 const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
                 const storagePath = `${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
+                let uploadedCid = '';
 
-                setProgress(35, 'Uploading file to Supabase Storage...');
-                const { error: uploadError } = await supabase.storage
-                    .from(STORAGE_BUCKET)
-                    .upload(storagePath, file, { cacheControl: '3600', upsert: false });
+                if (FILEBASE_UPLOAD_ENDPOINT) {
+                    setProgress(35, 'Uploading file to Filebase IPFS...');
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('storagePath', storagePath);
+                    formData.append('bucket', 'exam-mitra-assets');
 
-                if (uploadError) {
-                    throw new Error(
-                        `Storage upload failed [bucket="${STORAGE_BUCKET}", path="${storagePath}"]: ${uploadError.message}`
-                    );
+                    const sessionRes = await supabase.auth.getSession();
+                    const accessToken = sessionRes?.data?.session?.access_token || '';
+                    const fbRes = await fetch(FILEBASE_UPLOAD_ENDPOINT, {
+                        method: 'POST',
+                        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+                        body: formData
+                    });
+                    if (!fbRes.ok) {
+                        const errText = await fbRes.text().catch(() => '');
+                        throw new Error(`Filebase upload failed (${fbRes.status}): ${errText || fbRes.statusText}`);
+                    }
+                    const fbData = await fbRes.json();
+                    uploadedCid = fbData.cid || fbData.Cid || '';
+                    if (!uploadedCid) {
+                        throw new Error('Filebase upload succeeded but returned no CID.');
+                    }
+                } else {
+                    setProgress(35, 'Uploading file to Supabase Storage...');
+                    const { error: uploadError } = await supabase.storage
+                        .from(STORAGE_BUCKET)
+                        .upload(storagePath, file, { cacheControl: '3600', upsert: false });
+
+                    if (uploadError) {
+                        throw new Error(
+                            `Storage upload failed [bucket="${STORAGE_BUCKET}", path="${storagePath}"]: ${uploadError.message}`
+                        );
+                    }
                 }
 
                 setProgress(75, 'Saving record to academic_resources...');
-                const { error: insertError } = await supabase
+                const baseRow = {
+                    title,
+                    category,
+                    subject,
+                    batch,
+                    description,
+                    file_name: file.name,
+                    file_type: file.type || 'application/octet-stream',
+                    file_size: file.size,
+                    storage_path: storagePath
+                };
+                const rowToInsert = uploadedCid ? { ...baseRow, filebase_cid: uploadedCid } : baseRow;
+                let { error: insertError } = await supabase
                     .from('academic_resources')
-                    .insert({
-                        title,
-                        category,
-                        subject,
-                        batch,
-                        description,
-                        file_name: file.name,
-                        file_type: file.type || 'application/octet-stream',
-                        file_size: file.size,
-                        storage_path: storagePath
-                    });
+                    .insert(rowToInsert);
+
+                if (insertError && uploadedCid && /filebase_cid|column/i.test(insertError.message || '')) {
+                    const retry = await supabase.from('academic_resources').insert(baseRow);
+                    insertError = retry.error;
+                }
 
                 if (insertError) {
                     console.warn('[Exam Mitra Upload] DB insert failed; cleaning up orphaned storage object:', storagePath);
@@ -2780,19 +2832,60 @@
             const body = document.getElementById('previewBody');
             const isImage = item.category === 'Output Image' || (item.fileType && item.fileType.startsWith('image/'));
             const isPdf = item.fileType === 'application/pdf' || (item.fileName && item.fileName.toLowerCase().endsWith('.pdf'));
-            if (isImage) body.innerHTML = `<img src="${item.fileData}" class="max-w-full max-h-[65vh] rounded-2xl bg-white">`;
-            else if (isPdf) body.innerHTML = `<iframe src="${item.fileData}" class="w-full h-[65vh] rounded-2xl bg-white"></iframe>`;
-            else body.innerHTML = `<div class="bg-surface p-8 rounded-2xl text-center">Ready for download.</div>`;
+            if (!item.fileData) {
+                body.innerHTML = `<div class="bg-surface p-8 rounded-2xl text-center text-muted">Preview link is not available yet.</div>`;
+            } else if (isImage) {
+                body.innerHTML = `<img src="${item.fileData}" class="max-w-full max-h-[65vh] rounded-2xl bg-white">`;
+            } else if (isPdf) {
+                body.innerHTML = `<iframe src="${item.fileData}" class="w-full h-[65vh] rounded-2xl bg-white"></iframe>`;
+            } else {
+                body.innerHTML = `<div class="bg-surface p-8 rounded-2xl text-center">Ready for download.</div>`;
+            }
             document.getElementById('previewModal').classList.remove('hidden');
         };
         window.closePreviewModal = () => { document.getElementById('previewModal').classList.add('hidden'); document.getElementById('previewBody').innerHTML = ''; };
-        window.downloadResource = function(id) {
+        window.downloadResource = async function(id) {
             if (!requireAuthForFileAccess('download files')) return;
             const item = allResources.find(r => r.id === id);
-            if (!item?.fileData) return;
-            const a = document.createElement('a');
-            a.href = item.fileData; a.target = '_blank'; a.download = item.fileName || item.title;
-            document.body.appendChild(a); a.click(); a.remove();
+            if (!item?.fileData) {
+                showToast('File link is not available yet');
+                return;
+            }
+            const rawName = (item.fileName || item.title || 'resource').trim();
+            const isPdf = (item.fileType && item.fileType.toLowerCase().includes('pdf')) || rawName.toLowerCase().endsWith('.pdf');
+            const downloadName = isPdf && !rawName.toLowerCase().endsWith('.pdf') ? `${rawName}.pdf` : rawName;
+
+            showToast('Preparing download...');
+            try {
+                const resp = await fetch(item.fileData, { mode: 'cors' });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const blob = await resp.blob();
+                const forceBlob = new Blob([blob], { type: isPdf ? 'application/pdf' : (blob.type || 'application/octet-stream') });
+                const blobUrl = URL.createObjectURL(forceBlob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = downloadName;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+                showToast(`Downloading ${downloadName}`);
+            } catch (err) {
+                // Fallback if CORS blocks fetch on a gateway: try attachment query or open direct URL
+                const sep = item.fileData.includes('?') ? '&' : '?';
+                const fallbackUrl = item.fileData.includes('myfilebase.com')
+                    ? `${item.fileData}${sep}download=1`
+                    : item.fileData;
+                const a = document.createElement('a');
+                a.href = fallbackUrl;
+                a.download = downloadName;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }
         };
         window.downloadAllManifest = function() {
             const blob = new Blob([allResources.map((r, i) => `${i + 1}. ${r.title} (${r.subject})`).join('\n')], { type: 'text/plain' });
