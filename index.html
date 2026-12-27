@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Accademicfolio — All in one place</title>
+    <title>Folio — Academic Resource & Assignment Archive</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
@@ -220,8 +220,87 @@
             border-color: #2E3444;
         }
             html.dark #mStatSubjects { color: #FFFFFF !important; }
+            .folio-mobile-ai-btn,
+            .folio-mobile-todo-btn {
+                background-color: #FBF8F3 !important;
+                border-color: #E5DDD3 !important;
+                color: #1F1B18 !important;
+            }
+            html.dark .folio-mobile-ai-btn,
+            html.dark .folio-mobile-todo-btn {
+                background-color: #1A1F2E !important;
+                border-color: #2E364D !important;
+                color: #F3EFE9 !important;
+            }
+            html.dark .folio-mobile-ai-btn:hover,
+            html.dark .folio-mobile-todo-btn:hover {
+                background-color: #22293C !important;
+                border-color: rgba(224, 122, 86, 0.55) !important;
+            }
             blockquote { color: #3A3532 !important; }
             html.dark blockquote { color: #E2DCD3 !important; }
+
+        /* Global Professional Button Hover & Active Micro-Interactions */
+        button,
+        a[role="button"],
+        .cat-pill,
+        .sem-btn,
+        .mobile-nav-item,
+        .quiz-opt-btn {
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.2s ease,
+                        background-color 0.2s ease,
+                        border-color 0.2s ease,
+                        color 0.2s ease;
+        }
+        button:not(:disabled):not(.mobile-nav-item):hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 6px 18px -4px rgba(31, 27, 24, 0.14);
+        }
+        html.dark button:not(:disabled):not(.mobile-nav-item):hover {
+            box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.55);
+        }
+        button:not(:disabled):active {
+            transform: translateY(0) scale(0.98);
+        }
+        button:focus-visible {
+            outline: 2px solid #C9633F;
+            outline-offset: 2px;
+        }
+        /* Primary terracotta button glow */
+        button.bg-terracotta:not(:disabled):hover {
+            box-shadow: 0 8px 22px -4px rgba(201, 99, 63, 0.42);
+        }
+        /* Subtle border highlight on surface/cream buttons */
+        button.bg-surface:not(:disabled):hover,
+        button.bg-cream:not(:disabled):hover {
+            border-color: rgba(201, 99, 63, 0.55);
+        }
+        html.dark button.bg-surface:not(:disabled):hover,
+        html.dark button.bg-cream:not(:disabled):hover {
+            border-color: rgba(224, 122, 86, 0.6);
+        }
+        /* Mobile bottom nav pill hover */
+        .mobile-nav-item:not(.active):hover {
+            background-color: rgba(201, 99, 63, 0.10);
+            color: #C9633F;
+        }
+        html.dark .mobile-nav-item:not(.active):hover {
+            background-color: rgba(224, 122, 86, 0.16);
+            color: #E07A56;
+        }
+        /* Day mode hover for AI Test & To-Do buttons */
+        .folio-mobile-ai-btn:hover,
+        .folio-mobile-todo-btn:hover {
+            background-color: #F4E5DF !important;
+            border-color: rgba(201, 99, 63, 0.55) !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            button, a[role="button"], .cat-pill, .sem-btn, .mobile-nav-item, .quiz-opt-btn {
+                transition: none !important;
+                transform: none !important;
+            }
+        }
     </style>
     <script>
         (function() {
@@ -273,7 +352,7 @@
                         Academic Folio
                     </span>
                     <span class="text-[11px] uppercase tracking-widest text-muted font-medium hidden sm:block mt-0.5">
-                       SOA | ITER
+                        Assignment & Resource Archive
                     </span>
                 </div>
             </div>
@@ -344,16 +423,29 @@
             <div class="grid grid-cols-3 gap-2.5">
                 <div class="bg-surface border border-stone rounded-2xl p-3 text-center shadow-editorial">
                     <div class="text-[10px] font-bold uppercase tracking-wider text-muted">Total Files</div>
-                    <div id="mStatFiles" class="font-editorial text-2xl font-semibold text-espresso mt-0.5">0</div>
+                    <div id="mStatFiles" class="font-editorial text-2xl font-semibold text-espresso mt-0.5 tabular-nums">0</div>
                 </div>
                 <div class="bg-surface border border-stone rounded-2xl p-3 text-center shadow-editorial">
                     <div class="text-[10px] font-bold uppercase tracking-wider text-muted">Subjects</div>
-                    <div id="mStatSubjects" class="font-editorial text-2xl font-semibold mt-0.5" style="color: #000000;">0</div>
+                    <div id="mStatSubjects" class="font-editorial text-2xl font-semibold mt-0.5 tabular-nums" style="color: #000000;">0</div>
                 </div>
                 <div class="bg-surface border border-stone rounded-2xl p-3 text-center shadow-editorial">
                     <div class="text-[10px] font-bold uppercase tracking-wider text-muted">Semesters</div>
-                    <div id="mStatSemesters" class="font-editorial text-2xl font-semibold text-espresso mt-0.5">4</div>
+                    <div id="mStatSemesters" class="font-editorial text-2xl font-semibold text-espresso mt-0.5 tabular-nums">4</div>
                 </div>
+            </div>
+
+            <!-- Mobile AI Test & To-Do List Row (Matches Reference Image) -->
+            <div id="mobileStudyToolsRow" class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="openAiQuizModal()" class="folio-mobile-ai-btn folio-mobile-todo-btn w-full rounded-2xl px-4 py-3.5 border border-stone bg-surface text-espresso flex items-center justify-center gap-2.5 text-sm font-semibold shadow-editorial transition-all active:scale-[0.98]">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-terracotta shrink-0"></i>
+                    <span>AI Test</span>
+                </button>
+                <button type="button" onclick="openTodoModal()" class="folio-mobile-todo-btn w-full rounded-2xl px-4 py-3.5 border border-stone bg-surface text-espresso flex items-center justify-center gap-2.5 text-sm font-semibold shadow-editorial transition-all active:scale-[0.98]">
+                    <i data-lucide="list-todo" class="w-4 h-4 text-muted shrink-0"></i>
+                    <span>To-Do List</span>
+                    <span id="todoBadgeCount" class="hidden px-1.5 py-0.5 rounded-full bg-terracotta text-white text-[10px] font-bold leading-none">0</span>
+                </button>
             </div>
 
             <!-- Semesters List Only -->
@@ -380,19 +472,30 @@
                     </h2>
                     <p class="text-sm text-muted mt-0.5">Your MCA notes, PYQs and assignments — all in one place.</p>
                 </div>
-                <div id="desktopUpdateBanner" class="bg-surface border border-stone border-l-4 border-l-terracotta rounded-2xl px-4 py-2.5 flex items-center justify-between gap-4 shadow-editorial">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-terracotta">
-                            <span class="w-2 h-2 rounded-full bg-terracotta"></span>
-                            <span>UPDATE</span>
-                        </div>
-                        <p class="text-xs text-espresso mt-0.5">
-                            Welcome to Academic Folio! 🎉 Dive into your study materials now.
-                        </p>
-                    </div>
-                    <button type="button" onclick="document.getElementById('desktopUpdateBanner')?.classList.add('hidden')" aria-label="Dismiss update" class="p-1 rounded-lg text-muted hover:text-espresso hover:bg-cream shrink-0">
-                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="openAiQuizModal()" class="folio-mobile-ai-btn folio-mobile-todo-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border border-stone bg-surface text-espresso text-sm font-semibold shadow-editorial transition-all active:scale-[0.98]">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-terracotta shrink-0"></i>
+                        <span>AI Test</span>
                     </button>
+                    <button type="button" onclick="openTodoModal()" class="folio-mobile-todo-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-stone bg-surface text-espresso text-sm font-semibold shadow-editorial transition-all active:scale-[0.98]">
+                        <i data-lucide="list-todo" class="w-4 h-4 text-muted shrink-0"></i>
+                        <span>To-Do List</span>
+                        <span id="desktopTodoBadgeCount" class="hidden px-1.5 py-0.5 rounded-full bg-terracotta text-white text-[10px] font-bold leading-none">0</span>
+                    </button>
+                    <div id="desktopUpdateBanner" class="bg-surface border border-stone border-l-4 border-l-terracotta rounded-2xl px-4 py-2 flex items-center justify-between gap-3 shadow-editorial">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-terracotta">
+                                <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                                <span>UPDATE</span>
+                            </div>
+                            <p class="text-xs text-espresso mt-0.5">
+                                Welcome to Academic Folio! 🎉 Dive into your study materials now.
+                            </p>
+                        </div>
+                        <button type="button" onclick="document.getElementById('desktopUpdateBanner')?.classList.add('hidden')" aria-label="Dismiss update" class="p-1 rounded-lg text-muted hover:text-espresso hover:bg-cream shrink-0">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -402,13 +505,13 @@
                     <div class="max-w-xl">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta-light text-terracotta text-[11px] font-bold uppercase tracking-wider mb-3">
                             <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
-                            mca semester archive
+                            Shared Study Repository
                         </div>
                         <h1 class="font-editorial text-4xl lg:text-5xl font-semibold text-espresso leading-[1.08] tracking-tight">
-                            Assignments, Lab Outputs, Pyqs &amp; Essential Coursework.
+                            Assignments, Lab Outputs &amp; Essential Coursework.
                         </h1>
                         <p class="text-sm text-muted mt-3 leading-relaxed">
-                            A curated digital archive for classmates and study partners. Browse verified assignment PDFs, terminal &amp; diagram outputs, pyqs, and lecture notes—ready for instant preview and one-click download.
+                            A curated digital archive for classmates and study partners. Browse verified assignment PDFs, terminal &amp; diagram outputs, and lecture notes—ready for instant preview and one-click download.
                         </p>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
@@ -1755,6 +1858,70 @@
             return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
         }
 
+
+        // Smooth Count-Up Animation starting from 1 when target >= 1
+        const folioCounterTargets = new WeakMap();
+        const folioCounterRafs = new WeakMap();
+
+        function animateCountFromOne(el, rawTarget, duration = 900) {
+            if (!el) return;
+            const target = Math.max(0, parseInt(rawTarget, 10) || 0);
+            const prevTarget = folioCounterTargets.get(el);
+
+            if (target === 0) {
+                const prevRaf = folioCounterRafs.get(el);
+                if (prevRaf) cancelAnimationFrame(prevRaf);
+                folioCounterTargets.set(el, 0);
+                el.textContent = '0';
+                return;
+            }
+
+            if (target === 1) {
+                const prevRaf = folioCounterRafs.get(el);
+                if (prevRaf) cancelAnimationFrame(prevRaf);
+                folioCounterTargets.set(el, 1);
+                el.textContent = '1';
+                return;
+            }
+
+            if (prevTarget === target && Number(el.textContent) === target) {
+                return;
+            }
+
+            const prevRaf = folioCounterRafs.get(el);
+            if (prevRaf) cancelAnimationFrame(prevRaf);
+            folioCounterTargets.set(el, target);
+
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reducedMotion) {
+                el.textContent = String(target);
+                return;
+            }
+
+            const startVal = 1;
+            const startTime = performance.now();
+            el.textContent = String(startVal);
+
+            function tick(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(startVal + (target - startVal) * eased);
+                el.textContent = String(Math.max(1, Math.min(target, current)));
+
+                if (progress < 1) {
+                    const rafId = requestAnimationFrame(tick);
+                    folioCounterRafs.set(el, rafId);
+                } else {
+                    el.textContent = String(target);
+                    folioCounterRafs.delete(el);
+                }
+            }
+
+            const rafId = requestAnimationFrame(tick);
+            folioCounterRafs.set(el, rafId);
+        }
+
         function updateMobileHomeDashboard() {
             const mFiles = document.getElementById('mStatFiles');
             const mSubjects = document.getElementById('mStatSubjects');
@@ -1763,8 +1930,10 @@
             if (!mSemList || !mRecentList) return;
 
             const uniqueSubjects = new Set(allResources.map(r => r.subject).filter(Boolean));
-            if (mFiles) mFiles.textContent = allResources.length;
-            if (mSubjects) mSubjects.textContent = uniqueSubjects.size;
+            if (mFiles) animateCountFromOne(mFiles, allResources.length, 950);
+            if (mSubjects) animateCountFromOne(mSubjects, uniqueSubjects.size, 750);
+            const mSem = document.getElementById('mStatSemesters');
+            if (mSem) animateCountFromOne(mSem, 4, 650);
 
             const semesters = [
                 { key: 'Sem I', label: 'Semester 1', tokens: ['sem i', 'sem 1', 'semester 1', 'semester i'] },
@@ -2073,14 +2242,14 @@
             const assignments = allResources.filter(r => r.category === 'Assignment PDF').length;
             const images = allResources.filter(r => r.category === 'Output Image').length;
             const docs = allResources.filter(r => r.category === 'Important Document').length;
-            document.getElementById('statTotal').textContent = total;
-            document.getElementById('statAssignments').textContent = assignments;
-            document.getElementById('statImages').textContent = images;
-            document.getElementById('statDocs').textContent = docs;
-            const dt = document.getElementById('dStatTotal'); if (dt) dt.textContent = total;
-            const da = document.getElementById('dStatAssignments'); if (da) da.textContent = assignments;
-            const di = document.getElementById('dStatImages'); if (di) di.textContent = images;
-            const dd = document.getElementById('dStatDocs'); if (dd) dd.textContent = docs;
+            animateCountFromOne(document.getElementById('statTotal'), total, 950);
+            animateCountFromOne(document.getElementById('statAssignments'), assignments, 850);
+            animateCountFromOne(document.getElementById('statImages'), images, 850);
+            animateCountFromOne(document.getElementById('statDocs'), docs, 850);
+            const dt = document.getElementById('dStatTotal'); if (dt) animateCountFromOne(dt, total, 950);
+            const da = document.getElementById('dStatAssignments'); if (da) animateCountFromOne(da, assignments, 850);
+            const di = document.getElementById('dStatImages'); if (di) animateCountFromOne(di, images, 850);
+            const dd = document.getElementById('dStatDocs'); if (dd) animateCountFromOne(dd, docs, 850);
         }
         window.syncDesktopSearch = function(val) {
             document.getElementById('searchInput').value = val;
@@ -3217,6 +3386,738 @@
             </div>
         </div>
     </div>
+
+
+
+
+    <!-- AI Subject Test Modal (Unlimited Questions via Gemini API + Built-in Unlimited Procedural Fallback) -->
+    <div id="aiQuizModal" class="hidden fixed inset-0 z-[55] bg-espresso/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeAiQuizModal()">
+        <div class="bg-surface border border-stone rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-stone">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center shrink-0">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-editorial text-xl sm:text-2xl font-semibold text-espresso leading-tight truncate">AI Subject Test</h3>
+                        <p class="text-xs text-muted truncate">Unlimited fresh questions via Gemini AI or instant generator</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="toggleAiSettingsPanel()" title="Gemini API Key Settings" class="p-2 rounded-xl text-muted hover:text-terracotta hover:bg-cream" aria-label="AI Settings">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="closeAiQuizModal()" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-cream" aria-label="Close">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Gemini API Key Settings -->
+            <div id="aiSettingsPanel" class="hidden mt-3 p-3.5 rounded-2xl bg-cream border border-stone space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-espresso flex items-center gap-1.5">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5 text-terracotta"></i>
+                        <span>Gemini API Key (Optional — Unlimited Live AI)</span>
+                    </span>
+                    <span id="aiKeyStatusBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-surface border border-stone text-muted">Offline Mode</span>
+                </div>
+                <p class="text-[11px] text-muted leading-relaxed">
+                    Add your free <strong>Google AI Studio (Gemini)</strong> API key to generate truly unlimited, unique questions on any subject &amp; topic. Saved only in your browser. Without a key, the built-in unlimited question generator runs automatically.
+                </p>
+                <div class="flex items-center gap-2">
+                    <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API key (AIza...)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-surface border border-stone text-xs text-espresso focus:outline-none focus:border-terracotta">
+                    <button type="button" onclick="saveGeminiApiKey()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white shrink-0">Save</button>
+                    <button type="button" onclick="clearGeminiApiKey()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-surface border border-stone text-muted hover:text-red-600 shrink-0">Clear</button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto py-4 space-y-4">
+                <!-- Setup View -->
+                <div id="quizSetupView" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">1. Select Semester</label>
+                            <select id="quizSemesterSelect" onchange="updateQuizSubjectsBySemester()" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
+                                <option value="Sem I">Semester 1</option>
+                                <option value="Sem II">Semester 2</option>
+                                <option value="Sem III">Semester 3</option>
+                                <option value="Sem IV">Semester 4</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">2. Select Subject</label>
+                            <select id="quizSubjectSelect" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
+                                <option value="Digital Logic Design">Digital Logic Design</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Specific Topic (Optional)</label>
+                        <input type="text" id="quizTopicInput" placeholder="e.g., JK Flip-Flops, SQL Joins, Graph Theory, Pointers..." class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Questions</label>
+                            <select id="quizCountSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
+                                <option value="5">5 Questions</option>
+                                <option value="10">10 Questions</option>
+                                <option value="15">15 Questions</option>
+                                <option value="20">20 Questions</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Difficulty</label>
+                            <select id="quizDifficultySelect" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
+                                <option value="easy">Easy</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" id="startQuizBtn" onclick="startAiQuiz()" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white text-sm font-semibold shadow-sm transition-all">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span id="startQuizBtnText">Generate &amp; Start Test</span>
+                    </button>
+                    <p id="quizModeHint" class="text-[11px] text-center text-muted">
+                        Uses <strong>built-in unlimited generator</strong> by default. Click the ⚙️ icon above to add a Gemini API key for live AI questions on any topic.
+                    </p>
+                </div>
+
+                <!-- Loading View -->
+                <div id="quizLoadingView" class="hidden py-10 text-center space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center mx-auto animate-pulse">
+                        <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    </div>
+                    <p id="quizLoadingText" class="text-sm font-semibold text-espresso">Generating fresh questions...</p>
+                    <p class="text-xs text-muted">Crafting unique MCQs tailored to your subject &amp; difficulty</p>
+                </div>
+
+                <!-- Active Quiz View -->
+                <div id="quizActiveView" class="hidden space-y-4">
+                    <div class="flex items-center justify-between gap-2 text-xs font-semibold text-muted">
+                        <span id="quizProgressText">Question 1 of 5</span>
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span id="quizSourceBadge" class="px-2 py-0.5 rounded-full bg-cream border border-stone text-[10px] font-bold uppercase text-muted">Built-in AI</span>
+                            <span id="quizSubjectTag" class="px-2.5 py-0.5 rounded-full bg-terracotta-light text-terracotta truncate max-w-[160px]">Subject</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-1.5 bg-cream rounded-full overflow-hidden border border-stone">
+                        <div id="quizProgressBar" class="h-full bg-terracotta transition-all duration-300" style="width: 20%"></div>
+                    </div>
+                    <div id="quizQuestionCard" class="bg-cream/70 border border-stone rounded-2xl p-4 sm:p-5 space-y-3">
+                        <p id="quizQuestionText" class="text-sm sm:text-base font-semibold text-espresso leading-relaxed"></p>
+                        <div id="quizOptionsList" class="space-y-2"></div>
+                        <div id="quizExplanationBox" class="hidden mt-3 p-3 rounded-xl bg-surface border border-stone text-xs text-muted leading-relaxed"></div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <button type="button" onclick="resetAiQuiz()" class="px-4 py-2 rounded-xl text-xs font-semibold text-muted hover:text-espresso border border-stone bg-cream">Change Subject</button>
+                        <button type="button" id="quizNextBtn" onclick="nextAiQuizQuestion()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-espresso text-surface hover:opacity-95 disabled:opacity-40" disabled>Next Question</button>
+                    </div>
+                </div>
+
+                <!-- Result View -->
+                <div id="quizResultView" class="hidden text-center py-4 space-y-4">
+                    <div class="w-16 h-16 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center mx-auto">
+                        <i data-lucide="award" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso">Test Complete!</h4>
+                        <p id="quizScoreSummary" class="text-sm text-muted mt-1">You scored 4 out of 5 (80%)</p>
+                    </div>
+                    <div id="quizFeedbackText" class="text-xs sm:text-sm text-espresso bg-cream border border-stone rounded-2xl p-4 max-w-md mx-auto"></div>
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                        <button type="button" onclick="startAiQuiz()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-terracotta hover:bg-terracotta-hover text-white">Generate New Questions</button>
+                        <button type="button" onclick="resetAiQuiz()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-cream border border-stone text-espresso">New Subject</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily To-Do List Modal -->
+    <div id="todoListModal" class="hidden fixed inset-0 z-[55] bg-espresso/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeTodoModal()">
+        <div class="bg-surface border border-stone rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-stone">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center shrink-0">
+                        <i data-lucide="list-todo" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-editorial text-xl sm:text-2xl font-semibold text-espresso leading-tight">Daily Study To-Do</h3>
+                        <p id="todoTodayDate" class="text-xs text-muted">Plan your daily study tasks</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTodoModal()" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-cream" aria-label="Close">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="addTodoTask(event)" class="py-4 space-y-2.5 border-b border-stone">
+                <input type="text" id="todoTaskInput" required placeholder="e.g., Revise JK flip-flop counter notes..." class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone text-sm text-espresso focus:outline-none focus:border-terracotta">
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="todoSemesterInput" onchange="updateTodoSubjectsBySemester()" class="w-full px-3 py-2 rounded-xl bg-cream border border-stone text-xs text-espresso focus:outline-none focus:border-terracotta">
+                        <option value="Sem I">Semester 1</option>
+                        <option value="Sem II">Semester 2</option>
+                        <option value="Sem III">Semester 3</option>
+                        <option value="Sem IV">Semester 4</option>
+                    </select>
+                    <select id="todoSubjectInput" class="w-full min-w-0 px-3 py-2 rounded-xl bg-cream border border-stone text-xs text-espresso focus:outline-none focus:border-terracotta">
+                        <option value="Digital Logic Design">Digital Logic Design</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="todoPriorityInput" class="flex-1 px-3 py-2 rounded-xl bg-cream border border-stone text-xs text-espresso focus:outline-none focus:border-terracotta">
+                        <option value="normal">Priority: Normal</option>
+                        <option value="high">Priority: High</option>
+                    </select>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold shrink-0">Add Task</button>
+                </div>
+            </form>
+
+            <div class="flex items-center justify-between pt-3 pb-2 text-xs text-muted">
+                <span id="todoStatsText">0 / 0 completed</span>
+                <button type="button" onclick="clearCompletedTodos()" class="text-terracotta font-semibold hover:underline">Clear completed</button>
+            </div>
+
+            <div id="todoItemsList" class="flex-1 overflow-y-auto space-y-2 pr-0.5 min-h-[140px]"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const GEMINI_KEY_STORAGE = 'folio_gemini_api_key';
+
+            // Base curated question bank (used as seed + offline fallback)
+            const QUIZ_BANK = {
+                'Digital Logic Design': [
+                    { q: 'Which flip-flop toggles its output when both inputs are HIGH (1)?', opts: ['SR Flip-Flop', 'D Flip-Flop', 'JK Flip-Flop', 'Latch'], a: 2, exp: 'In a JK flip-flop, J=1 and K=1 toggles the previous state (Q_next = Q\').' },
+                    { q: 'How many states does a 3-bit synchronous binary up-counter have?', opts: ['3', '6', '8', '9'], a: 2, exp: 'An n-bit binary counter has 2^n states; for n=3, 2^3 = 8 states (000 to 111).' },
+                    { q: 'Which gate is known as a universal gate?', opts: ['XOR', 'AND', 'NAND', 'OR'], a: 2, exp: 'NAND (and NOR) can implement any Boolean function.' },
+                    { q: 'A 3-to-8 decoder has how many select/input lines?', opts: ['2', '3', '8', '4'], a: 1, exp: 'A decoder with n inputs has 2^n outputs. For 8 outputs, n = 3.' },
+                    { q: 'De Morgan\'s theorem states that (A · B)\' equals:', opts: ['A\' · B\'', 'A\' + B\'', 'A + B', 'A\' · B'], a: 1, exp: 'The complement of a product is the sum of the complements: (A·B)\' = A\' + B\'.' },
+                    { q: 'In a Full Adder, how many input bits are added together?', opts: ['1', '2', '3', '4'], a: 2, exp: 'A Full Adder adds A, B, and Carry-in (Cin).' },
+                    { q: 'Which Boolean law states A + A\' = 1?', opts: ['Idempotent', 'Complement', 'Distributive', 'Associative'], a: 1, exp: 'Complement law states A + A\' = 1 and A · A\' = 0.' },
+                    { q: 'Which circuit selects one of many inputs to forward to a single output?', opts: ['Demultiplexer', 'Multiplexer', 'Encoder', 'Comparator'], a: 1, exp: 'A multiplexer (MUX) acts as a data selector.' },
+                    { q: 'A K-map for 4 variables has how many cells?', opts: ['8', '12', '16', '32'], a: 2, exp: 'An n-variable K-map has 2^n cells; 2^4 = 16.' }
+                ],
+                'Unix & Linux Programming': [
+                    { q: 'Which command displays the current working directory?', opts: ['ls', 'pwd', 'cd', 'dir'], a: 1, exp: 'pwd stands for Print Working Directory.' },
+                    { q: 'Which command changes file permissions in Linux?', opts: ['chown', 'chmod', 'chgrp', 'ls -l'], a: 1, exp: 'chmod (change mode) updates read, write, and execute permissions.' },
+                    { q: 'Which command searches for a text pattern inside files?', opts: ['find', 'grep', 'cat', 'touch'], a: 1, exp: 'grep searches file contents using patterns/regex.' },
+                    { q: 'Which symbol redirects stdout to overwrite a file?', opts: ['<', '>', '>>', '|'], a: 1, exp: 'Single > overwrites; >> appends.' },
+                    { q: 'Which command lists currently running processes?', opts: ['ps', 'proc', 'run', 'jobs -a'], a: 0, exp: 'ps reports a snapshot of current processes.' },
+                    { q: 'Which command shows the first 10 lines of a file by default?', opts: ['top', 'head', 'tail', 'less'], a: 1, exp: 'head prints the beginning (10 lines by default) of a file.' },
+                    { q: 'What does the pipe operator (|) do?', opts: ['Copies a file', 'Sends output of one command as input to another', 'Deletes a file', 'Runs in background'], a: 1, exp: 'Piping chains commands by connecting stdout to stdin.' },
+                    { q: 'Which command creates a new empty file?', opts: ['mkdir', 'touch', 'rm', 'mv'], a: 1, exp: 'touch creates an empty file or updates its timestamp.' },
+                    { q: 'Which command terminates a process by its PID?', opts: ['stop', 'end', 'kill', 'exit'], a: 2, exp: 'kill sends a signal (default SIGTERM) to a process ID.' }
+                ],
+                'Data Mining & Warehousing': [
+                    { q: 'What does ETL stand for in data warehousing?', opts: ['Extract, Transform, Load', 'Evaluate, Test, Link', 'Export, Transfer, Log', 'Edit, Track, Load'], a: 0, exp: 'ETL extracts data from sources, transforms it, and loads it into the warehouse.' },
+                    { q: 'Which algorithm is commonly used for association rule mining?', opts: ['K-Means', 'Apriori', 'Dijkstra', 'Binary Search'], a: 1, exp: 'Apriori finds frequent itemsets to generate association rules.' },
+                    { q: 'Clustering is an example of which type of learning?', opts: ['Supervised', 'Unsupervised', 'Reinforcement', 'Semi-supervised'], a: 1, exp: 'Clustering groups unlabeled data based on similarity.' },
+                    { q: 'In OLAP, what does "Roll-up" do?', opts: ['Adds more detail', 'Aggregates data to a higher level', 'Deletes a dimension', 'Creates a backup'], a: 1, exp: 'Roll-up summarizes data by climbing up a concept hierarchy.' },
+                    { q: 'Which schema has a central fact table directly connected to dimension tables?', opts: ['Star Schema', 'Snowflake Schema', 'Ring Schema', 'Mesh Schema'], a: 0, exp: 'Star schema uses denormalized dimension tables directly around a fact table.' },
+                    { q: 'K-Means assigns each point to the cluster with the nearest:', opts: ['Root', 'Centroid', 'Leaf', 'Edge'], a: 1, exp: 'K-Means minimizes distance to each cluster centroid.' },
+                    { q: 'A data warehouse is typically:', opts: ['Volatile', 'Subject-oriented and non-volatile', 'Only real-time cache', 'Unstructured only'], a: 1, exp: 'W.H. Inmon defines it as subject-oriented, integrated, time-variant, and non-volatile.' }
+                ],
+                'Software Engineering': [
+                    { q: 'Which SDLC model is linear and sequential?', opts: ['Agile', 'Spiral', 'Waterfall', 'Scrum'], a: 2, exp: 'Waterfall moves sequentially through requirements, design, implementation, testing, and maintenance.' },
+                    { q: 'In Scrum, a fixed time-boxed development cycle is called a:', opts: ['Phase', 'Sprint', 'Milestone', 'Branch'], a: 1, exp: 'Sprints typically last 1 to 4 weeks.' },
+                    { q: 'Which testing checks individual functions or modules in isolation?', opts: ['System Testing', 'Unit Testing', 'Acceptance Testing', 'Load Testing'], a: 1, exp: 'Unit testing verifies the smallest testable parts of code.' },
+                    { q: 'What does SRS stand for?', opts: ['Software Requirement Specification', 'System Runtime Service', 'Standard Release Schedule', 'Source Review System'], a: 0, exp: 'SRS documents all functional and non-functional requirements.' },
+                    { q: 'Which model explicitly focuses on risk analysis in each iteration?', opts: ['Waterfall', 'Spiral', 'V-Model', 'Prototype'], a: 1, exp: 'Boehm\'s Spiral model integrates risk analysis into every loop.' },
+                    { q: 'High cohesion and low coupling lead to software that is:', opts: ['Harder to maintain', 'More modular and maintainable', 'Slower to compile', 'Less reusable'], a: 1, exp: 'Good design maximizes cohesion within modules and minimizes coupling between them.' },
+                    { q: 'Regression testing is done to ensure:', opts: ['New changes did not break existing features', 'UI colors match', 'Code is shorter', 'Servers are faster'], a: 0, exp: 'Regression tests re-run after modifications.' }
+                ],
+                'Design & Analysis of Algorithms': [
+                    { q: 'What is the time complexity of Binary Search on a sorted array?', opts: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'], a: 1, exp: 'Binary search halves the search space at each step: O(log n).' },
+                    { q: 'Which sorting algorithm uses the Divide and Conquer strategy?', opts: ['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Selection Sort'], a: 2, exp: 'Merge Sort splits the array recursively and merges sorted halves.' },
+                    { q: 'What is the worst-case time complexity of Quick Sort?', opts: ['O(n)', 'O(n log n)', 'O(n^2)', 'O(log n)'], a: 2, exp: 'Poor pivot choices can degrade Quick Sort to O(n^2).' },
+                    { q: 'Dijkstra\'s algorithm finds the shortest path in graphs with:', opts: ['Negative weights', 'Non-negative weights', 'Unweighted trees only', 'Cycles only'], a: 1, exp: 'Dijkstra requires non-negative edge weights.' },
+                    { q: 'Which data structure is used for Breadth-First Search (BFS)?', opts: ['Stack', 'Queue', 'Heap', 'Trie'], a: 1, exp: 'BFS explores level by level using a FIFO queue.' },
+                    { q: 'Kruskal\'s algorithm computes a:', opts: ['Shortest Path', 'Minimum Spanning Tree', 'Topological Sort', 'Strongly Connected Component'], a: 1, exp: 'Kruskal\'s algorithm greedily builds an MST.' },
+                    { q: 'Which algorithm is greedy?', opts: ['Huffman Coding', 'Floyd-Warshall', 'Bellman-Ford', '0/1 Knapsack DP'], a: 0, exp: 'Huffman coding greedily merges the two lowest-frequency nodes.' }
+                ],
+                'Mathematics of Computing': [
+                    { q: 'A relation that is reflexive, symmetric, and transitive is called an:', opts: ['Partial order', 'Equivalence relation', 'Bijection', 'Identity'], a: 1, exp: 'Those three properties define an equivalence relation.' },
+                    { q: 'What is the contrapositive of P → Q?', opts: ['Q → P', '¬P → ¬Q', '¬Q → ¬P', 'P ∧ ¬Q'], a: 2, exp: 'The contrapositive ¬Q → ¬P is logically equivalent to P → Q.' },
+                    { q: 'Which statement is a tautology?', opts: ['P ∧ ¬P', 'P ∨ ¬P', 'P → ¬P', '¬P'], a: 1, exp: 'P ∨ ¬P is always true regardless of the truth value of P.' },
+                    { q: 'A graph where every vertex has the same degree is called:', opts: ['Complete', 'Regular', 'Bipartite', 'Planar'], a: 1, exp: 'A k-regular graph has degree k at every vertex.' },
+                    { q: 'The determinant of a 2×2 identity matrix is:', opts: ['0', '1', '2', '-1'], a: 1, exp: 'det([[1,0],[0,1]]) = 1×1 - 0×0 = 1.' }
+                ],
+                'General Academics': [
+                    { q: 'Which study technique alternates 25 minutes of focus with 5-minute breaks?', opts: ['Feynman', 'Pomodoro', 'Leitner', 'Cornell'], a: 1, exp: 'The Pomodoro technique helps maintain steady focus.' },
+                    { q: 'In programming, DRY stands for:', opts: ['Do Repeat Yourself', 'Don\'t Repeat Yourself', 'Data Ready Yield', 'Debug Run Yield'], a: 1, exp: 'DRY reduces code duplication.' },
+                    { q: 'Which HTTP status code means "Not Found"?', opts: ['200', '301', '404', '500'], a: 2, exp: '404 indicates the requested resource was not found.' },
+                    { q: 'What does SQL stand for?', opts: ['Structured Query Language', 'Simple Queue Logic', 'System Query List', 'Standard Quick Link'], a: 0, exp: 'SQL manages and queries relational databases.' },
+                    { q: 'Which version control system is most widely used with GitHub?', opts: ['SVN', 'Git', 'CVS', 'Mercurial'], a: 1, exp: 'GitHub hosts Git repositories.' }
+                ]
+            };
+
+            // Procedural question generators so offline mode also generates UNLIMITED unique questions
+            function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+            function shuffle(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+            function makeUniqueOptions(correct, candidates) {
+                const set = new Set([String(correct)]);
+                for (const c of shuffle(candidates)) {
+                    if (set.size >= 4) break;
+                    set.add(String(c));
+                }
+                const opts = shuffle(Array.from(set));
+                return { opts, a: opts.indexOf(String(correct)) };
+            }
+
+            function generateProceduralQuestion(subject) {
+                if (subject === 'Digital Logic Design') {
+                    const mode = randInt(1, 3);
+                    if (mode === 1) {
+                        const n = randInt(5, 63);
+                        const bin = n.toString(2);
+                        const { opts, a } = makeUniqueOptions(bin, [
+                            (n + 1).toString(2), (n - 1).toString(2), (n + 2).toString(2), (n ^ 3).toString(2), (n + 4).toString(2)
+                        ]);
+                        return { q: `Convert decimal ${n} into binary.`, opts, a, exp: `${n} in base-2 is ${bin}.` };
+                    } else if (mode === 2) {
+                        const bits = randInt(2, 6);
+                        const states = Math.pow(2, bits);
+                        const { opts, a } = makeUniqueOptions(states, [bits * 2, states / 2, states * 2, states - 1, bits + 2]);
+                        return { q: `How many unique states/cells can a ${bits}-bit binary counter or ${bits}-variable K-map represent?`, opts, a, exp: `2^${bits} = ${states}.` };
+                    } else {
+                        const n = randInt(16, 255);
+                        const hex = n.toString(16).toUpperCase();
+                        const { opts, a } = makeUniqueOptions(hex, [
+                            (n + 1).toString(16).toUpperCase(), (n - 1).toString(16).toUpperCase(),
+                            (n + 16).toString(16).toUpperCase(), (n ^ 0x0F).toString(16).toUpperCase()
+                        ]);
+                        return { q: `What is the hexadecimal equivalent of decimal ${n}?`, opts, a, exp: `Dividing ${n} by 16 gives ${hex}.` };
+                    }
+                }
+                if (subject === 'Unix & Linux Programming') {
+                    const r = randInt(0, 7), w = randInt(0, 7), x = randInt(0, 7);
+                    const toStr = d => ((d & 4) ? 'r' : '-') + ((d & 2) ? 'w' : '-') + ((d & 1) ? 'x' : '-');
+                    const correct = `${toStr(r)}${toStr(w)}${toStr(x)}`;
+                    const code = `${r}${w}${x}`;
+                    const { opts, a } = makeUniqueOptions(correct, [
+                        `${toStr(w)}${toStr(r)}${toStr(x)}`, `${toStr(7)}${toStr(w)}${toStr(x)}`,
+                        `${toStr(r)}${toStr(x)}${toStr(w)}`, `${toStr((r + 1) % 8)}${toStr(w)}${toStr(x)}`
+                    ]);
+                    return { q: `What symbolic permission matches "chmod ${code} file.sh"?`, opts, a, exp: `${code} maps owner=${toStr(r)}, group=${toStr(w)}, others=${toStr(x)} (r=4, w=2, x=1).` };
+                }
+                if (subject === 'Mathematics of Computing') {
+                    const mode = randInt(1, 3);
+                    if (mode === 1) {
+                        const n = randInt(3, 8);
+                        const edges = n - 1;
+                        const { opts, a } = makeUniqueOptions(edges, [n, n + 1, 2 * n, Math.max(1, n - 2)]);
+                        return { q: `How many edges are in a connected tree with ${n} vertices?`, opts, a, exp: `Every tree with n vertices has exactly n - 1 = ${edges} edges.` };
+                    } else if (mode === 2) {
+                        const n = randInt(3, 6);
+                        let fact = 1; for (let i = 2; i <= n; i++) fact *= i;
+                        const { opts, a } = makeUniqueOptions(fact, [fact * 2, fact / 2, n * n, n * (n - 1)]);
+                        return { q: `How many distinct permutations exist for ${n} unique items?`, opts, a, exp: `${n}! = ${fact}.` };
+                    } else {
+                        const a1 = randInt(1, 6), b1 = randInt(1, 4), c1 = randInt(1, 4), d1 = randInt(1, 6);
+                        const det = a1 * d1 - b1 * c1;
+                        const { opts, a } = makeUniqueOptions(det, [det + 2, det - 2, a1 * d1 + b1 * c1, -det]);
+                        return { q: `What is the determinant of the 2×2 matrix [[${a1}, ${b1}], [${c1}, ${d1}]]?`, opts, a, exp: `(${a1}×${d1}) - (${b1}×${c1}) = ${det}.` };
+                    }
+                }
+                // Fallback: pick random from bank
+                const pool = QUIZ_BANK[subject] || QUIZ_BANK['General Academics'];
+                return pool[randInt(0, pool.length - 1)];
+            }
+
+            async function generateWithGemini(subject, topic, count, difficulty) {
+                const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+                if (!apiKey) return null;
+
+                const prompt = `Generate exactly ${count} unique multiple-choice questions for a college MCA student.
+Subject: ${subject}${topic ? `\nFocus Topic: ${topic}` : ''}
+Difficulty: ${difficulty}
+Return ONLY valid JSON (no markdown fences, no extra text) as an array of objects with this exact schema:
+[{"q":"question text","opts":["option A","option B","option C","option D"],"a":0,"exp":"short explanation"}]
+Where "a" is the 0-based index (0, 1, 2, or 3) of the correct option.`;
+
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { temperature: 0.9, responseMimeType: 'application/json' }
+                    })
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(`Gemini API error (${res.status}): ${errText.slice(0, 120)}`);
+                }
+                const data = await res.json();
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+                const parsed = JSON.parse(cleaned);
+                if (!Array.isArray(parsed) || !parsed.length) throw new Error('Invalid JSON returned by AI.');
+                return parsed.filter(x => x && x.q && Array.isArray(x.opts) && x.opts.length === 4 && typeof x.a === 'number');
+            }
+
+            function updateAiKeyBadge() {
+                const key = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+                const badge = document.getElementById('aiKeyStatusBadge');
+                const hint = document.getElementById('quizModeHint');
+                const input = document.getElementById('geminiApiKeyInput');
+                if (input && key) input.value = key;
+                if (badge) {
+                    badge.textContent = key ? 'Gemini Live' : 'Built-in Unlimited';
+                    badge.className = key
+                        ? 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300'
+                        : 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-surface border border-stone text-muted';
+                }
+                if (hint) {
+                    hint.innerHTML = key
+                        ? 'Connected to <strong>Gemini AI</strong> — generating unlimited fresh questions for any subject &amp; topic.'
+                        : 'Uses <strong>built-in unlimited generator</strong> by default. Click the ⚙️ icon above to add a Gemini API key for live AI questions on any topic.';
+                }
+            }
+
+            window.toggleAiSettingsPanel = function() {
+                document.getElementById('aiSettingsPanel')?.classList.toggle('hidden');
+                updateAiKeyBadge();
+            };
+            window.saveGeminiApiKey = function() {
+                const val = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+                if (!val) return;
+                localStorage.setItem(GEMINI_KEY_STORAGE, val);
+                updateAiKeyBadge();
+                document.getElementById('aiSettingsPanel')?.classList.add('hidden');
+            };
+            window.clearGeminiApiKey = function() {
+                localStorage.removeItem(GEMINI_KEY_STORAGE);
+                const input = document.getElementById('geminiApiKeyInput');
+                if (input) input.value = '';
+                updateAiKeyBadge();
+            };
+
+            const SEMESTER_SUBJECTS = {
+                'Sem I': [
+                    'Programming projects with Java 1',
+                    'Mathematics of Computing 1',
+                    'Computer System Organization 1',
+                    'Full Stack Web Devlopment 1',
+                    'Fundamental of Communication 1',
+                    'Introduction to Python Programming'
+                ],
+                'Sem II': [
+                    'Programming projects with Java 2',
+                    'Computer System Organization 2',
+                    'Data Structures and Algorithims with Python',
+                    'Full Stack Web Devlopment 2',
+                    'Fundamental of Communication 12',
+                    'Mathematics of Computing 2'
+                ],
+                'Sem III': [
+                    'Object Oriented Design',
+                    'Operating System Design',
+                    'Learning Computer Algorithims',
+                    'Introduction to Machine Learning',
+                    'Computer Networking Fundamentals',
+                    'Database Design and Implemantation',
+                    'Python Programming Practice'
+                ],
+                'Sem IV': [
+                    'Elective-I',
+                    'Elective-II'
+                ]
+            };
+
+            function getSubjectsForSemester(semKey) {
+                const base = [...(SEMESTER_SUBJECTS[semKey] || SEMESTER_SUBJECTS['Sem I'])];
+                // Also merge any subjects dynamically present in the archive for that semester if available
+                try {
+                    if (Array.isArray(window.allResources) && window.allResources.length) {
+                        const tokensMap = {
+                            'Sem I': ['sem i', 'sem 1', 'semester 1', 'semester i'],
+                            'Sem II': ['sem ii', 'sem 2', 'semester 2', 'semester ii'],
+                            'Sem III': ['sem iii', 'sem 3', 'semester 3', 'semester iii'],
+                            'Sem IV': ['sem iv', 'sem 4', 'semester 4', 'semester iv']
+                        };
+                        const tokens = tokensMap[semKey] || [semKey.toLowerCase()];
+                        window.allResources.forEach(item => {
+                            if (!item || !item.subject) return;
+                            const text = `${item.batch || ''} ${item.title || ''} ${item.fileName || ''} ${item.description || ''}`.toLowerCase();
+                            const matches = tokens.some(t => text.includes(t));
+                            if (matches && !base.includes(item.subject)) {
+                                base.unshift(item.subject);
+                            }
+                        });
+                    }
+                } catch (e) {}
+                return base;
+            }
+
+            window.updateQuizSubjectsBySemester = function() {
+                const sem = document.getElementById('quizSemesterSelect')?.value || 'Sem I';
+                const sel = document.getElementById('quizSubjectSelect');
+                if (!sel) return;
+                const list = getSubjectsForSemester(sem);
+                sel.innerHTML = list.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</option>`).join('');
+            };
+
+            window.updateTodoSubjectsBySemester = function() {
+                const sem = document.getElementById('todoSemesterInput')?.value || 'Sem I';
+                const sel = document.getElementById('todoSubjectInput');
+                if (!sel) return;
+                const list = getSubjectsForSemester(sem);
+                sel.innerHTML = list.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</option>`).join('');
+            };
+
+            let quizState = { questions: [], index: 0, score: 0, answered: false, subject: '', sourceLabel: 'Built-in AI' };
+
+            window.openAiQuizModal = function() {
+                updateAiKeyBadge();
+                updateQuizSubjectsBySemester();
+                document.getElementById('aiQuizModal')?.classList.remove('hidden');
+                if (window.lucide) lucide.createIcons();
+            };
+
+            window.closeAiQuizModal = function() {
+                document.getElementById('aiQuizModal')?.classList.add('hidden');
+            };
+
+            window.resetAiQuiz = function() {
+                document.getElementById('quizSetupView')?.classList.remove('hidden');
+                document.getElementById('quizLoadingView')?.classList.add('hidden');
+                document.getElementById('quizActiveView')?.classList.add('hidden');
+                document.getElementById('quizResultView')?.classList.add('hidden');
+            };
+
+            window.startAiQuiz = async function() {
+                const subject = document.getElementById('quizSubjectSelect')?.value || 'General Academics';
+                const topic = (document.getElementById('quizTopicInput')?.value || '').trim();
+                const count = Math.max(1, parseInt(document.getElementById('quizCountSelect')?.value || '5', 10));
+                const difficulty = document.getElementById('quizDifficultySelect')?.value || 'medium';
+
+                document.getElementById('quizSetupView')?.classList.add('hidden');
+                document.getElementById('quizResultView')?.classList.add('hidden');
+                document.getElementById('quizActiveView')?.classList.add('hidden');
+                document.getElementById('quizLoadingView')?.classList.remove('hidden');
+                if (window.lucide) lucide.createIcons();
+
+                let questions = [];
+                let sourceLabel = 'Built-in AI';
+
+                try {
+                    const aiQs = await generateWithGemini(subject, topic, count, difficulty);
+                    if (aiQs && aiQs.length) {
+                        questions = aiQs.slice(0, count);
+                        sourceLabel = 'Gemini AI';
+                    }
+                } catch (err) {
+                    console.warn('Gemini generation failed, using built-in unlimited generator:', err);
+                    sourceLabel = 'Built-in AI (Fallback)';
+                }
+
+                if (!questions.length) {
+                    const basePool = shuffle(QUIZ_BANK[subject] || QUIZ_BANK['General Academics']);
+                    const seenQ = new Set();
+                    for (const item of basePool) {
+                        if (questions.length >= count) break;
+                        questions.push(item);
+                        seenQ.add(item.q);
+                    }
+                    // Fill remaining slots with procedurally generated unique questions
+                    let guard = 0;
+                    while (questions.length < count && guard < 100) {
+                        guard++;
+                        const gen = generateProceduralQuestion(subject);
+                        if (!seenQ.has(gen.q) || guard > 50) {
+                            questions.push(gen);
+                            seenQ.add(gen.q);
+                        }
+                    }
+                }
+
+                quizState = { subject, questions, index: 0, score: 0, answered: false, sourceLabel };
+                document.getElementById('quizLoadingView')?.classList.add('hidden');
+                document.getElementById('quizActiveView')?.classList.remove('hidden');
+                renderQuizQuestion();
+            };
+
+            function renderQuizQuestion() {
+                const qObj = quizState.questions[quizState.index];
+                const total = quizState.questions.length;
+                quizState.answered = false;
+
+                document.getElementById('quizProgressText').textContent = `Question ${quizState.index + 1} of ${total}`;
+                document.getElementById('quizSubjectTag').textContent = quizState.subject;
+                document.getElementById('quizSourceBadge').textContent = quizState.sourceLabel;
+                document.getElementById('quizProgressBar').style.width = `${((quizState.index + 1) / total) * 100}%`;
+                document.getElementById('quizQuestionText').textContent = qObj.q;
+
+                const expBox = document.getElementById('quizExplanationBox');
+                expBox.classList.add('hidden');
+                expBox.textContent = '';
+
+                const nextBtn = document.getElementById('quizNextBtn');
+                nextBtn.disabled = true;
+                nextBtn.textContent = quizState.index + 1 === total ? 'See Score' : 'Next Question';
+
+                const optsEl = document.getElementById('quizOptionsList');
+                optsEl.innerHTML = qObj.opts.map((opt, idx) => `
+                    <button type="button" data-idx="${idx}" onclick="selectQuizOption(${idx})" class="quiz-opt-btn w-full text-left px-4 py-3 rounded-xl bg-surface border border-stone text-xs sm:text-sm text-espresso hover:border-terracotta/70 transition-all">
+                        <span class="font-bold text-terracotta mr-2">${String.fromCharCode(65 + idx)}.</span>${String(opt).replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+                    </button>
+                `).join('');
+            }
+
+            window.selectQuizOption = function(idx) {
+                if (quizState.answered) return;
+                quizState.answered = true;
+                const qObj = quizState.questions[quizState.index];
+                const isCorrect = idx === qObj.a;
+                if (isCorrect) quizState.score++;
+
+                document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                    const bIdx = Number(btn.dataset.idx);
+                    btn.disabled = true;
+                    if (bIdx === qObj.a) {
+                        btn.className = 'quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold bg-emerald-100 border-emerald-500 text-emerald-900';
+                    } else if (bIdx === idx && !isCorrect) {
+                        btn.className = 'quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold bg-red-100 border-red-400 text-red-900';
+                    } else {
+                        btn.className = 'quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border border-stone text-xs sm:text-sm text-muted opacity-70 bg-surface';
+                    }
+                });
+
+                const expBox = document.getElementById('quizExplanationBox');
+                expBox.innerHTML = `<strong class="text-espresso">${isCorrect ? 'Correct!' : 'Not quite.'}</strong> ${String(qObj.exp || '').replace(/</g,'&lt;').replace(/>/g,'&gt;')}`;
+                expBox.classList.remove('hidden');
+                document.getElementById('quizNextBtn').disabled = false;
+            };
+
+            window.nextAiQuizQuestion = function() {
+                if (quizState.index + 1 < quizState.questions.length) {
+                    quizState.index++;
+                    renderQuizQuestion();
+                } else {
+                    const total = quizState.questions.length;
+                    const pct = Math.round((quizState.score / total) * 100);
+                    document.getElementById('quizActiveView')?.classList.add('hidden');
+                    document.getElementById('quizResultView')?.classList.remove('hidden');
+                    document.getElementById('quizScoreSummary').textContent = `You scored ${quizState.score} out of ${total} (${pct}%)`;
+                    document.getElementById('quizFeedbackText').textContent =
+                        pct >= 80 ? 'Great command over ' + quizState.subject + '! Hit "Generate New Questions" for another fresh set.'
+                        : pct >= 50 ? 'Solid effort! Review the explanations and generate a new set to practice more.'
+                        : 'Good starting point. Check your Semester notes in Academic Folio and try a fresh set.';
+                    if (window.lucide) lucide.createIcons();
+                }
+            };
+
+            // ===== Daily To-Do List Logic =====
+            const TODO_KEY = 'folio_daily_todos_v1';
+            let todos = [];
+            try { todos = JSON.parse(localStorage.getItem(TODO_KEY) || '[]'); } catch (e) { todos = []; }
+
+            function saveTodos() {
+                try { localStorage.setItem(TODO_KEY, JSON.stringify(todos)); } catch (e) {}
+                updateTodoBadge();
+            }
+
+            function updateTodoBadge() {
+                const pending = todos.filter(t => !t.done).length;
+                ['todoBadgeCount', 'desktopTodoBadgeCount'].forEach(id => {
+                    const badge = document.getElementById(id);
+                    if (!badge) return;
+                    badge.textContent = String(pending);
+                    badge.classList.toggle('hidden', pending === 0);
+                });
+            }
+
+            function renderTodos() {
+                const list = document.getElementById('todoItemsList');
+                const stats = document.getElementById('todoStatsText');
+                const dateEl = document.getElementById('todoTodayDate');
+                if (dateEl) {
+                    dateEl.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+                }
+                const doneCount = todos.filter(t => t.done).length;
+                if (stats) stats.textContent = `${doneCount} / ${todos.length} completed`;
+                if (!list) return;
+
+                if (!todos.length) {
+                    list.innerHTML = `<div class="p-6 text-center text-xs text-muted bg-cream/60 border border-dashed border-stone rounded-2xl">No tasks yet. Add your first daily study task above!</div>`;
+                    return;
+                }
+
+                list.innerHTML = todos.map(t => `
+                    <div class="flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-2xl border ${t.done ? 'bg-cream/50 border-stone/60 opacity-70' : 'bg-cream border-stone'}">
+                        <label class="flex items-start gap-3 flex-1 min-w-0 cursor-pointer">
+                            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodoTask('${t.id}')" class="mt-0.5 w-4 h-4 accent-[#C9633F] rounded cursor-pointer shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-sm font-medium ${t.done ? 'line-through text-muted' : 'text-espresso'} break-words">${t.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+                                <div class="flex items-center gap-1.5 mt-1">
+                                    ${t.semester ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-surface border border-stone text-terracotta">${t.semester}</span>` : ''}<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-surface border border-stone text-muted">${t.subject}</span>
+                                    ${t.priority === 'high' ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-terracotta-light text-terracotta uppercase">High</span>' : ''}
+                                </div>
+                            </div>
+                        </label>
+                        <button type="button" onclick="deleteTodoTask('${t.id}')" class="p-1.5 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 shrink-0" aria-label="Delete task">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join('');
+                if (window.lucide) lucide.createIcons();
+            }
+
+            window.openTodoModal = function() {
+                updateTodoSubjectsBySemester();
+                document.getElementById('todoListModal')?.classList.remove('hidden');
+                renderTodos();
+                if (window.lucide) lucide.createIcons();
+            };
+            window.closeTodoModal = function() {
+                document.getElementById('todoListModal')?.classList.add('hidden');
+            };
+            window.addTodoTask = function(e) {
+                e.preventDefault();
+                const input = document.getElementById('todoTaskInput');
+                const text = (input?.value || '').trim();
+                if (!text) return;
+                const semester = document.getElementById('todoSemesterInput')?.value || 'Sem I';
+                const subject = document.getElementById('todoSubjectInput')?.value || 'General';
+                const priority = document.getElementById('todoPriorityInput')?.value || 'normal';
+                todos.unshift({ id: String(Date.now()), text, semester, subject, priority, done: false });
+                input.value = '';
+                saveTodos();
+                renderTodos();
+            };
+            window.toggleTodoTask = function(id) {
+                const t = todos.find(x => x.id === id);
+                if (t) { t.done = !t.done; saveTodos(); renderTodos(); }
+            };
+            window.deleteTodoTask = function(id) {
+                todos = todos.filter(x => x.id !== id);
+                saveTodos();
+                renderTodos();
+            };
+            window.clearCompletedTodos = function() {
+                todos = todos.filter(x => !x.done);
+                saveTodos();
+                renderTodos();
+            };
+
+            updateQuizSubjectsBySemester();
+            updateTodoSubjectsBySemester();
+            updateTodoBadge();
+        })();
+    </script>
+    <!-- ===== END ADDED ===== -->
 
 </body>
 </html>
