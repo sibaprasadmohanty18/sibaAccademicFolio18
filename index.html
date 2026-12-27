@@ -18,24 +18,24 @@
             theme: {
                 extend: {
                     colors: {
-                        cream: '#F6F1EA',
-                        surface: '#FBF8F3',
+                        cream: '#F5F7FB',
+                        surface: '#FFFFFF',
                         terracotta: {
-                            DEFAULT: '#C9633F',
-                            hover: '#B55331',
-                            light: '#F4E5DF'
+                            DEFAULT: '#0F766E',
+                            hover: '#0B5D57',
+                            light: '#E6F4F2'
                         },
-                        espresso: '#1F1B18',
-                        muted: '#6E655F',
-                        stone: '#E5DDD3'
+                        espresso: '#172033',
+                        muted: '#4B5568',
+                        stone: '#DCE3EE'
                     },
                     fontFamily: {
                         serif: ['Newsreader', 'Georgia', 'serif'],
                         sans: ['Inter', 'system-ui', 'sans-serif']
                     },
                     boxShadow: {
-                        'editorial': '0 4px 20px -2px rgba(31, 27, 24, 0.05)',
-                        'editorial-hover': '0 10px 28px -4px rgba(31, 27, 24, 0.09)',
+                        'editorial': '0 4px 20px -2px rgba(20, 33, 61, 0.05)',
+                        'editorial-hover': '0 10px 28px -4px rgba(20, 33, 61, 0.09)',
                     }
                 }
             }
@@ -44,8 +44,8 @@
 
     <style>
         body {
-            background-color: #F6F1EA;
-            color: #1F1B18;
+            background-color: #F5F7FB;
+            color: #172033;
             font-family: 'Inter', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
@@ -54,10 +54,10 @@
             font-family: 'Newsreader', Georgia, serif;
         }
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #F6F1EA; }
-        ::-webkit-scrollbar-thumb { background: #D8CFC4; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #C2B6A8; }
-        .drag-active { border-color: #C9633F !important; background-color: #F4E5DF !important; }
+        ::-webkit-scrollbar-track { background: #F5F7FB; }
+        ::-webkit-scrollbar-thumb { background: #DCE3EE; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+        .drag-active { border-color: #0F766E !important; background-color: #E6F4F2 !important; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         @media (max-width: 639px) {
@@ -112,7 +112,7 @@
         }
         html.dark .bg-terracotta-light,
         html.dark .bg-terracotta-light\/60 {
-            background-color: rgba(201, 99, 63, 0.18) !important;
+            background-color: rgba(15, 118, 110, 0.18) !important;
         }
         html.dark input,
         html.dark select,
@@ -131,10 +131,10 @@
         /* Mobile Floating Pill Bottom Navigation */
         .mobile-bottom-nav {
             background: rgba(251, 248, 243, 0.92);
-            border: 1px solid #E5DDD3;
+            border: 1px solid #DCE3EE;
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            box-shadow: 0 12px 32px -6px rgba(31, 27, 24, 0.16);
+            box-shadow: 0 12px 32px -6px rgba(20, 33, 61, 0.16);
         }
         html.dark .mobile-bottom-nav {
             background: rgba(26, 29, 38, 0.94);
@@ -142,37 +142,37 @@
             box-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.55);
         }
         .mobile-nav-item {
-            color: #6E655F;
+            color: #4B5568;
             transition: all 0.2s ease;
         }
         html.dark .mobile-nav-item {
             color: #8E95A5;
         }
         .mobile-nav-item.active {
-            background-color: #F4E5DF;
-            color: #C9633F;
+            background-color: #E6F4F2;
+            color: #0F766E;
         }
         html.dark .mobile-nav-item.active {
-            background-color: rgba(201, 99, 63, 0.22);
-            color: #E07A56;
+            background-color: rgba(15, 118, 110, 0.22);
+            color: #F4B740;
         }
         /* Explicit Day & Night theme colors for Profile & Syllabus views */
         #profileViewModal,
         #syllabusViewModal {
-            background: radial-gradient(circle at top right, rgba(201, 99, 63, 0.08), transparent 45%), #F6F1EA;
-            color: #1F1B18;
+            background: radial-gradient(circle at top right, rgba(15, 118, 110, 0.08), transparent 45%), #F5F7FB;
+            color: #172033;
         }
         html.dark #profileViewModal,
         html.dark #syllabusViewModal {
-            background: radial-gradient(circle at top right, rgba(201, 99, 63, 0.14), transparent 45%), #0F1117;
+            background: radial-gradient(circle at top right, rgba(15, 118, 110, 0.14), transparent 45%), #0F1117;
             color: #F3EFE9;
         }
         #profileViewModal .folio-card,
         #syllabusViewModal .folio-syllabus-card {
-            background-color: #FBF8F3;
-            border-color: #E5DDD3;
-            color: #1F1B18;
-            box-shadow: 0 12px 32px -8px rgba(31, 27, 24, 0.08);
+            background-color: #FFFFFF;
+            border-color: #DCE3EE;
+            color: #172033;
+            box-shadow: 0 12px 32px -8px rgba(20, 33, 61, 0.08);
         }
         html.dark #profileViewModal .folio-card,
         html.dark #syllabusViewModal .folio-syllabus-card {
@@ -183,7 +183,7 @@
         }
         #profileViewModal h2, #profileViewModal h3, #profileViewModal .folio-val,
         #syllabusViewModal h2, #syllabusViewModal h3 {
-            color: #1F1B18;
+            color: #172033;
         }
         html.dark #profileViewModal h2, html.dark #profileViewModal h3, html.dark #profileViewModal .folio-val,
         html.dark #syllabusViewModal h2, html.dark #syllabusViewModal h3 {
@@ -191,16 +191,16 @@
         }
         #profileViewModal .folio-muted,
         #syllabusViewModal .folio-muted {
-            color: #6E655F;
+            color: #4B5568;
         }
         html.dark #profileViewModal .folio-muted,
         html.dark #syllabusViewModal .folio-muted {
             color: #9CA3AF;
         }
         #profileViewModal .folio-back-btn {
-            background-color: #F6F1EA;
-            color: #1F1B18;
-            border-color: #E5DDD3;
+            background-color: #F5F7FB;
+            color: #172033;
+            border-color: #DCE3EE;
         }
         html.dark #profileViewModal .folio-back-btn {
             background-color: #191D29;
@@ -209,9 +209,9 @@
         }
         #profileSemesterSelect,
         #profileSemesterSelect option {
-            background-color: #FBF8F3;
-            color: #1F1B18;
-            border-color: #D8CFC4;
+            background-color: #FFFFFF;
+            color: #172033;
+            border-color: #DCE3EE;
         }
         html.dark #profileSemesterSelect,
         html.dark #profileSemesterSelect option {
@@ -222,9 +222,9 @@
             html.dark #mStatSubjects { color: #FFFFFF !important; }
             .folio-mobile-ai-btn,
             .folio-mobile-todo-btn {
-                background-color: #FBF8F3 !important;
-                border-color: #E5DDD3 !important;
-                color: #1F1B18 !important;
+                background-color: #FFFFFF !important;
+                border-color: #DCE3EE !important;
+                color: #172033 !important;
             }
             html.dark .folio-mobile-ai-btn,
             html.dark .folio-mobile-todo-btn {
@@ -235,7 +235,7 @@
             html.dark .folio-mobile-ai-btn:hover,
             html.dark .folio-mobile-todo-btn:hover {
                 background-color: #22293C !important;
-                border-color: rgba(224, 122, 86, 0.55) !important;
+                border-color: rgba(244, 183, 64, 0.55) !important;
             }
             blockquote { color: #3A3532 !important; }
             html.dark blockquote { color: #E2DCD3 !important; }
@@ -255,7 +255,7 @@
         }
         button:not(:disabled):not(.mobile-nav-item):hover {
             transform: translateY(-1.5px);
-            box-shadow: 0 6px 18px -4px rgba(31, 27, 24, 0.14);
+            box-shadow: 0 6px 18px -4px rgba(20, 33, 61, 0.14);
         }
         html.dark button:not(:disabled):not(.mobile-nav-item):hover {
             box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.55);
@@ -264,36 +264,36 @@
             transform: translateY(0) scale(0.98);
         }
         button:focus-visible {
-            outline: 2px solid #C9633F;
+            outline: 2px solid #0F766E;
             outline-offset: 2px;
         }
         /* Primary terracotta button glow */
         button.bg-terracotta:not(:disabled):hover {
-            box-shadow: 0 8px 22px -4px rgba(201, 99, 63, 0.42);
+            box-shadow: 0 8px 22px -4px rgba(15, 118, 110, 0.42);
         }
         /* Subtle border highlight on surface/cream buttons */
         button.bg-surface:not(:disabled):hover,
         button.bg-cream:not(:disabled):hover {
-            border-color: rgba(201, 99, 63, 0.55);
+            border-color: rgba(15, 118, 110, 0.55);
         }
         html.dark button.bg-surface:not(:disabled):hover,
         html.dark button.bg-cream:not(:disabled):hover {
-            border-color: rgba(224, 122, 86, 0.6);
+            border-color: rgba(244, 183, 64, 0.6);
         }
         /* Mobile bottom nav pill hover */
         .mobile-nav-item:not(.active):hover {
-            background-color: rgba(201, 99, 63, 0.10);
-            color: #C9633F;
+            background-color: rgba(15, 118, 110, 0.10);
+            color: #0F766E;
         }
         html.dark .mobile-nav-item:not(.active):hover {
-            background-color: rgba(224, 122, 86, 0.16);
-            color: #E07A56;
+            background-color: rgba(244, 183, 64, 0.16);
+            color: #F4B740;
         }
         /* Day mode hover for AI Test & To-Do buttons */
         .folio-mobile-ai-btn:hover,
         .folio-mobile-todo-btn:hover {
-            background-color: #F4E5DF !important;
-            border-color: rgba(201, 99, 63, 0.55) !important;
+            background-color: #E6F4F2 !important;
+            border-color: rgba(15, 118, 110, 0.55) !important;
         }
         @media (prefers-reduced-motion: reduce) {
             button, a[role="button"], .cat-pill, .sem-btn, .mobile-nav-item, .quiz-opt-btn {
@@ -326,7 +326,7 @@
             </p>
             <div class="flex flex-col gap-3">
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <button type="button" onclick="openFriendAuthFromGate('login')" class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-terracotta hover:bg-terracotta-hover text-white shadow-sm transition-all">
+                    <button type="button" onclick="openFriendAuthFromGate('login')" class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-[#14213D] hover:bg-[#0F766E] text-white shadow-sm transition-all">
                         <i data-lucide="log-in" class="w-4 h-4"></i> Login
                     </button>
                     <button type="button" onclick="openFriendAuthFromGate('signup')" class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-cream hover:bg-stone/60 text-espresso border border-stone transition-all">
@@ -383,7 +383,7 @@
                     <span id="modeText" class="hidden sm:inline">Owner Login</span>
                 </button>
 
-                <button id="headerUploadBtn" onclick="openUploadModal()" class="hidden inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white transition-all shadow-sm active:scale-[0.98]">
+                <button id="headerUploadBtn" onclick="openUploadModal()" class="hidden inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#14213D] hover:bg-[#0F766E] text-white transition-all shadow-sm active:scale-[0.98]">
                     <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Upload File</span>
                 </button>
@@ -659,7 +659,7 @@
             <div id="groupOutputsSection" class="space-y-3.5">
                 <div class="flex items-center justify-between border-b border-stone pb-2.5 gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-xl bg-amber-100/80 text-amber-900 flex items-center justify-center shrink-0">
+                        <span class="w-8 h-8 rounded-xl bg-[#FEF6E4] text-[#F4B740] flex items-center justify-center shrink-0">
                             <i data-lucide="image" class="w-4 h-4"></i>
                         </span>
                         <h2 class="font-editorial text-xl sm:text-2xl font-semibold text-espresso truncate">Output Images</h2>
@@ -872,7 +872,7 @@
                 </div>
                 <div class="flex items-center justify-end gap-2.5 pt-2">
                     <button type="button" onclick="closePasscodeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">Cancel</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">Owner Login</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-[#14213D] hover:bg-[#0F766E] text-white shadow-sm">Owner Login</button>
                 </div>
             </form>
         </div>
@@ -951,7 +951,7 @@
                 </div>
                 <div class="flex items-center justify-end gap-3 pt-3 border-t border-stone">
                     <button type="button" onclick="closeUploadModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">Cancel</button>
-                    <button type="submit" id="saveResourceBtn" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm transition-all">
+                    <button type="submit" id="saveResourceBtn" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-medium bg-[#14213D] hover:bg-[#0F766E] text-white shadow-sm transition-all">
                         <i data-lucide="check" class="w-4 h-4"></i>
                         <span id="saveResourceBtnText">Publish Resource</span>
                     </button>
@@ -972,7 +972,7 @@
                     <h3 id="previewTitle" class="font-editorial text-xl sm:text-2xl font-semibold text-espresso truncate">Document Title</h3>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button id="previewDownloadBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm transition-all">
+                    <button id="previewDownloadBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-[#14213D] hover:bg-[#0F766E] text-white shadow-sm transition-all">
                         <i data-lucide="download" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">Download File</span>
                     </button>
@@ -981,7 +981,7 @@
                     </button>
                 </div>
             </div>
-            <div id="previewBody" class="flex-1 overflow-auto bg-[#EDE6DC] flex items-center justify-center p-4 sm:p-6 min-h-[360px]"></div>
+            <div id="previewBody" class="flex-1 overflow-auto bg-[#E6F4F2] flex items-center justify-center p-4 sm:p-6 min-h-[360px]"></div>
             <div class="px-5 sm:px-7 py-3.5 border-t border-stone bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted">
                 <p id="previewDesc" class="text-espresso/90 line-clamp-2"></p>
                 <div class="flex items-center gap-3 shrink-0 font-medium">
@@ -1067,7 +1067,7 @@
 
                 <div class="flex items-center justify-end gap-2.5 pt-2">
                     <button type="button" onclick="closeFriendAuthModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">Cancel</button>
-                    <button type="submit" id="friendAuthSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">Login</button>
+                    <button type="submit" id="friendAuthSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-[#14213D] hover:bg-[#0F766E] text-white shadow-sm">Login</button>
                 </div>
             </form>
         </div>
@@ -1105,7 +1105,7 @@
                 </div>
                 <div class="flex items-center justify-end gap-2.5 pt-2">
                     <button type="button" onclick="closeRecoveryPasswordModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-espresso">Cancel</button>
-                    <button type="submit" id="recoveryPasswordSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-terracotta hover:bg-terracotta-hover text-white shadow-sm">Update Password</button>
+                    <button type="submit" id="recoveryPasswordSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-[#14213D] hover:bg-[#0F766E] text-white shadow-sm">Update Password</button>
                 </div>
             </form>
         </div>
@@ -2199,7 +2199,7 @@
                                             <div class="text-sm font-semibold text-espresso truncate">${escapeHtml(item.title)}</div>
                                             <div class="text-[11px] text-muted mt-0.5 truncate">${escapeHtml(item.category || bucketKey)}${item.fileSize ? ' · ' + escapeHtml(item.fileSize) : ''}</div>
                                         </button>
-                                        <button type="button" onclick="downloadResource('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white shrink-0">
+                                        <button type="button" onclick="downloadResource('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#14213D] hover:bg-[#0F766E] text-white shrink-0">
                                             Download
                                         </button>
                                     </div>
@@ -2426,7 +2426,7 @@
 
         function getCategoryBadgeStyle(category) {
             if (category === 'Assignment PDF') return { icon: 'file-text', badgeClass: 'bg-terracotta-light text-terracotta border-terracotta/20' };
-            if (category === 'Output Image') return { icon: 'image', badgeClass: 'bg-amber-100/80 text-amber-900 border-amber-300/50' };
+            if (category === 'Output Image') return { icon: 'image', badgeClass: 'bg-[#FEF6E4] text-[#F4B740] border-amber-300/50' };
             return { icon: 'book-marked', badgeClass: 'bg-stone/70 text-espresso border-stone' };
         }
 
@@ -2459,7 +2459,7 @@
                     <span class="text-[11px] font-medium text-muted truncate">${escapeHtml(item.fileSize || 'PDF')} • ${dateStr}</span>
                     <div class="flex items-center gap-2 shrink-0">
                         <button onclick="openPreviewModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cream hover:bg-stone/60 text-espresso border border-stone"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Preview</button>
-                        <button onclick="downloadResource('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white"><i data-lucide="download" class="w-3.5 h-3.5"></i> Download</button>
+                        <button onclick="downloadResource('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#14213D] hover:bg-[#0F766E] text-white"><i data-lucide="download" class="w-3.5 h-3.5"></i> Download</button>
                     </div>
                 </div>
             </article>`;
@@ -3229,7 +3229,7 @@
             <div class="folio-card border rounded-3xl p-6">
                 <!-- Header: Avatar + Name + Email -->
                 <div class="flex items-center gap-4 pb-6 border-b border-stone dark:border-[#262A36]">
-                    <div id="profileAvatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#C9633F] to-[#8F5B48] text-white font-sans text-3xl font-semibold flex items-center justify-center shrink-0 shadow-sm">
+                    <div id="profileAvatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0F766E] to-[#0F766E] text-white font-sans text-3xl font-semibold flex items-center justify-center shrink-0 shadow-sm">
                         S
                     </div>
                     <div class="min-w-0">
@@ -3427,7 +3427,7 @@
                 </p>
                 <div class="flex items-center gap-2">
                     <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API key (AIza...)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-surface border border-stone text-xs text-espresso focus:outline-none focus:border-terracotta">
-                    <button type="button" onclick="saveGeminiApiKey()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white shrink-0">Save</button>
+                    <button type="button" onclick="saveGeminiApiKey()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#14213D] hover:bg-[#0F766E] text-white shrink-0">Save</button>
                     <button type="button" onclick="clearGeminiApiKey()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-surface border border-stone text-muted hover:text-red-600 shrink-0">Clear</button>
                 </div>
             </div>
@@ -3475,7 +3475,7 @@
                             </select>
                         </div>
                     </div>
-                    <button type="button" id="startQuizBtn" onclick="startAiQuiz()" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white text-sm font-semibold shadow-sm transition-all">
+                    <button type="button" id="startQuizBtn" onclick="startAiQuiz()" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#14213D] hover:bg-[#0F766E] text-white text-sm font-semibold shadow-sm transition-all">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
                         <span id="startQuizBtnText">Generate &amp; Start Test</span>
                     </button>
@@ -3503,7 +3503,7 @@
                         </div>
                     </div>
                     <div class="w-full h-1.5 bg-cream rounded-full overflow-hidden border border-stone">
-                        <div id="quizProgressBar" class="h-full bg-terracotta transition-all duration-300" style="width: 20%"></div>
+                        <div id="quizProgressBar" class="h-full bg-[#F4B740] transition-all duration-300" style="width: 20%"></div>
                     </div>
                     <div id="quizQuestionCard" class="bg-cream/70 border border-stone rounded-2xl p-4 sm:p-5 space-y-3">
                         <p id="quizQuestionText" class="text-sm sm:text-base font-semibold text-espresso leading-relaxed"></p>
@@ -3527,7 +3527,7 @@
                     </div>
                     <div id="quizFeedbackText" class="text-xs sm:text-sm text-espresso bg-cream border border-stone rounded-2xl p-4 max-w-md mx-auto"></div>
                     <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-                        <button type="button" onclick="startAiQuiz()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-terracotta hover:bg-terracotta-hover text-white">Generate New Questions</button>
+                        <button type="button" onclick="startAiQuiz()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#14213D] hover:bg-[#0F766E] text-white">Generate New Questions</button>
                         <button type="button" onclick="resetAiQuiz()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-cream border border-stone text-espresso">New Subject</button>
                     </div>
                 </div>
@@ -3571,7 +3571,7 @@
                         <option value="normal">Priority: Normal</option>
                         <option value="high">Priority: High</option>
                     </select>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold shrink-0">Add Task</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#14213D] hover:bg-[#0F766E] text-white text-xs font-semibold shrink-0">Add Task</button>
                 </div>
             </form>
 
@@ -4271,7 +4271,7 @@ Return strictly a valid JSON array of objects, each with:
                 list.innerHTML = todos.map(t => `
                     <div class="flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-2xl border ${t.done ? 'bg-cream/50 border-stone/60 opacity-70' : 'bg-cream border-stone'}">
                         <label class="flex items-start gap-3 flex-1 min-w-0 cursor-pointer">
-                            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodoTask('${t.id}')" class="mt-0.5 w-4 h-4 accent-[#C9633F] rounded cursor-pointer shrink-0">
+                            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodoTask('${t.id}')" class="mt-0.5 w-4 h-4 accent-[#F4B740] rounded cursor-pointer shrink-0">
                             <div class="min-w-0">
                                 <div class="text-sm font-medium ${t.done ? 'line-through text-muted' : 'text-espresso'} break-words">${t.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
                                 <div class="flex items-center gap-1.5 mt-1">
