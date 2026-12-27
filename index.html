@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Accademicfolio — All in one place</title>
+    <title>Exam Mitra — All in one place</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
@@ -305,7 +305,7 @@
     <script>
         (function() {
             try {
-                if (localStorage.getItem('folio_theme') === 'dark') {
+                if (localStorage.getItem('exam_mitra_theme') === 'dark') {
                     document.documentElement.classList.add('dark');
                 }
             } catch (e) {}
@@ -322,7 +322,7 @@
             </div>
             <h1 class="font-editorial text-3xl font-semibold text-espresso mb-2">Login Required</h1>
             <p class="text-sm text-muted leading-relaxed mb-6">
-                Sign in with your <strong>Friend Account</strong> (or <strong>Owner Mode</strong>) first to unlock Academic Folio and access assignment PDFs.
+                Sign in with your <strong>Friend Account</strong> (or <strong>Owner Mode</strong>) first to unlock Exam Mitra and access assignment PDFs.
             </p>
             <div class="flex flex-col gap-3">
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -349,7 +349,7 @@
                 </div>
                 <div class="min-w-0">
                     <span class="font-editorial text-lg sm:text-2xl font-semibold tracking-tight text-espresso block leading-none truncate">
-                        Academic Folio
+                        Exam Mitra
                     </span>
                     <span class="text-[11px] uppercase tracking-widest text-muted font-medium hidden sm:block mt-0.5">
                         SOA | ITER
@@ -410,7 +410,7 @@
                             <span>UPDATE</span>
                         </div>
                         <p class="text-xs text-espresso mt-1 leading-relaxed">
-                            Welcome to Academic Folio! 🎉 Dive into your study materials now.
+                            Welcome to Exam Mitra! 🎉 Dive into your study materials now.
                         </p>
                     </div>
                     <button type="button" onclick="dismissMobileUpdateBanner()" aria-label="Dismiss update" class="p-1 rounded-lg text-muted hover:text-espresso hover:bg-cream shrink-0">
@@ -489,7 +489,7 @@
                                 <span>UPDATE</span>
                             </div>
                             <p class="text-xs text-espresso mt-0.5">
-                                Welcome to Academic Folio! 🎉 Dive into your study materials now.
+                                Welcome to Exam Mitra! 🎉 Dive into your study materials now.
                             </p>
                         </div>
                         <button type="button" onclick="document.getElementById('desktopUpdateBanner')?.classList.add('hidden')" aria-label="Dismiss update" class="p-1 rounded-lg text-muted hover:text-espresso hover:bg-cream shrink-0">
@@ -505,7 +505,7 @@
                     <div class="max-w-xl">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta-light text-terracotta text-[11px] font-bold uppercase tracking-wider mb-3">
                             <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
-                            MCA ACCADEMIC ARCHIEVE
+                            MCA EXAM MITRA ARCHIVE
                         </div>
                         <h1 class="font-editorial text-4xl lg:text-5xl font-semibold text-espresso leading-[1.08] tracking-tight">
                             Assignments, Lab Outputs, PYQs &amp; Essential Coursework.
@@ -726,7 +726,7 @@
                         <div class="w-10 h-10 rounded-xl bg-terracotta text-surface flex items-center justify-center shrink-0">
                             <i data-lucide="book-open-check" class="w-5 h-5"></i>
                         </div>
-                        <span class="font-editorial text-xl font-semibold text-espresso">Academic Folio</span>
+                        <span class="font-editorial text-xl font-semibold text-espresso">Exam Mitra</span>
                     </div>
                     <span id="syncStatusText" class="text-xs text-muted">Synced &amp; Ready for Sharing</span>
                 </div>
@@ -807,7 +807,7 @@
                 </div>
 
                 <div class="pt-4 border-t border-stone/70 text-center text-xs text-muted space-y-1">
-                    <p>&copy; 2026 Academic Folio. All rights reserved.</p>
+                    <p>&copy; 2026 Exam Mitra. All rights reserved.</p>
                     <p>Crafted with <span class="text-terracotta">&hearts;</span> by <span class="font-semibold text-espresso">Sibaprasad Mohanty</span></p>
                 </div>
             </div>
@@ -1085,7 +1085,7 @@
                 </button>
             </div>
             <h2 class="font-editorial text-2xl font-semibold text-espresso mb-1">Set New Password</h2>
-            <p class="text-sm text-muted mb-5">Enter your new password below to finish recovering your Academic Folio account.</p>
+            <p class="text-sm text-muted mb-5">Enter your new password below to finish recovering your Exam Mitra account.</p>
             <form onsubmit="submitNewRecoveryPassword(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">New Password</label>
@@ -1153,9 +1153,9 @@
                     href.includes('error_code=');
                 if (hasRecovery) {
                     window.__FORCE_RECOVERY_MODAL__ = true;
-                    sessionStorage.setItem('folio_pending_recovery_url', href);
-                    sessionStorage.setItem('folio_pending_recovery_hash', hash);
-                    sessionStorage.setItem('folio_pending_recovery_search', search);
+                    sessionStorage.setItem('exam_mitra_pending_recovery_url', href);
+                    sessionStorage.setItem('exam_mitra_pending_recovery_hash', hash);
+                    sessionStorage.setItem('exam_mitra_pending_recovery_search', search);
                     const show = function() {
                         const gate = document.getElementById('loginFirstGate');
                         if (gate) gate.classList.add('hidden');
@@ -1193,8 +1193,8 @@
         let pendingDeleteId = null;
         let resourcesChannel = null;
         let friendAuthMode = 'login';
-        let notifications = JSON.parse(localStorage.getItem('folio_notifications') || '[]');
-        let unreadNotifCount = Number(localStorage.getItem('folio_unread_notifs') || '0');
+        let notifications = JSON.parse(localStorage.getItem('exam_mitra_notifications') || '[]');
+        let unreadNotifCount = Number(localStorage.getItem('exam_mitra_unread_notifs') || '0');
 
         // Per-user notification state & Realtime guards
         let lastCheckedUserId = null;
@@ -1212,7 +1212,7 @@
 
         window.toggleTheme = function() {
             const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('folio_theme', isDark ? 'dark' : 'light');
+            localStorage.setItem('exam_mitra_theme', isDark ? 'dark' : 'light');
             updateThemeIcon();
             showToast(isDark ? 'Night mode enabled' : 'Day mode enabled');
         };
@@ -1380,7 +1380,7 @@
 
         function setNotificationBadgeCount(count) {
             unreadNotifCount = Math.max(0, Number(count) || 0);
-            localStorage.setItem('folio_unread_notifs', String(unreadNotifCount));
+            localStorage.setItem('exam_mitra_unread_notifs', String(unreadNotifCount));
             updateNotifBadge();
         }
 
@@ -1393,7 +1393,7 @@
                 .maybeSingle();
 
             if (error) {
-                console.warn('[Academic Folio] user_notification_state read fallback:', error.message);
+                console.warn('[Exam Mitra] user_notification_state read fallback:', error.message);
                 return null;
             }
             userNotificationState = data || {
@@ -1419,7 +1419,7 @@
                 .gt('created_at', since);
 
             if (error) {
-                console.warn('[Academic Folio] unread count fallback:', error.message);
+                console.warn('[Exam Mitra] unread count fallback:', error.message);
                 updateNotifBadge();
                 return unreadNotifCount;
             }
@@ -1446,7 +1446,7 @@
                 .limit(15);
 
             if (error) {
-                console.warn('[Academic Folio] loadUploadAlerts fallback:', error.message);
+                console.warn('[Exam Mitra] loadUploadAlerts fallback:', error.message);
                 currentAlertItems = notifications.slice(0, 15);
                 return currentAlertItems;
             }
@@ -1459,7 +1459,7 @@
                 time: row.created_at ? new Date(row.created_at).getTime() : Date.now()
             }));
             notifications = currentAlertItems.slice(0, 20);
-            localStorage.setItem('folio_notifications', JSON.stringify(notifications));
+            localStorage.setItem('exam_mitra_notifications', JSON.stringify(notifications));
             return currentAlertItems;
         }
 
@@ -1469,7 +1469,7 @@
                 userNotificationState = null;
                 currentAlertItems = [];
                 notifications = [];
-                localStorage.setItem('folio_notifications', '[]');
+                localStorage.setItem('exam_mitra_notifications', '[]');
                 setNotificationBadgeCount(0);
                 renderNotifications();
                 return;
@@ -1525,8 +1525,8 @@
 
         async function initSupabase() {
             try {
-                const rawHash = window.location.hash || sessionStorage.getItem('folio_pending_recovery_hash') || '';
-                const rawSearch = window.location.search || sessionStorage.getItem('folio_pending_recovery_search') || '';
+                const rawHash = window.location.hash || sessionStorage.getItem('exam_mitra_pending_recovery_hash') || '';
+                const rawSearch = window.location.search || sessionStorage.getItem('exam_mitra_pending_recovery_search') || '';
                 const hashParams = new URLSearchParams(rawHash.replace(/^#/, ''));
                 const searchParams = new URLSearchParams(rawSearch.replace(/^\?/, ''));
                 const accessToken = hashParams.get('access_token');
@@ -1677,7 +1677,7 @@
         
 
         window.openEmailSupportAction = function() {
-            const mailto = 'mailto:sibaprasadmohanty32@gmail.com?subject=' + encodeURIComponent('Academic Folio Support');
+            const mailto = 'mailto:sibaprasadmohanty32@gmail.com?subject=' + encodeURIComponent('Exam Mitra Support');
             try {
                 navigator.clipboard?.writeText('sibaprasadmohanty32@gmail.com').catch(() => {});
             } catch (e) {}
@@ -1690,8 +1690,8 @@
             showToast('Opening mail app... Email copied: sibaprasadmohanty32@gmail.com');
         };
         window.openShareMaterialsAction = function() {
-            const subject = encodeURIComponent('Academic Folio — Study Material Contribution');
-            const body = encodeURIComponent('Hi Siba,\n\nI would like to share notes / assignments / PYQs for Academic Folio:\n- Semester: \n- Subject: \n- Details: ');
+            const subject = encodeURIComponent('Exam Mitra — Study Material Contribution');
+            const body = encodeURIComponent('Hi Siba,\n\nI would like to share notes / assignments / PYQs for Exam Mitra:\n- Semester: \n- Subject: \n- Details: ');
             const mailto = `mailto:sibaprasadmohanty32@gmail.com?subject=${subject}&body=${body}`;
             try {
                 navigator.clipboard?.writeText('sibaprasadmohanty32@gmail.com').catch(() => {});
@@ -1721,14 +1721,14 @@
             if (type === 'privacy') {
                 titleEl.textContent = 'Privacy Policy';
                 bodyEl.innerHTML = `
-                    <p><strong class="text-espresso">Account Data:</strong> Academic Folio uses Supabase authentication to store your sign-in session and profile details solely for accessing course materials.</p>
+                    <p><strong class="text-espresso">Account Data:</strong> Exam Mitra uses Supabase authentication to store your sign-in session and profile details solely for accessing course materials.</p>
                     <p><strong class="text-espresso">Files &amp; Alerts:</strong> Uploaded notes, assignments, and notification preferences are used only to keep the shared study archive synchronized.</p>
                     <p><strong class="text-espresso">Contact:</strong> For privacy or removal requests, email <a href="mailto:sibaprasadmohanty32@gmail.com" class="text-terracotta underline">sibaprasadmohanty32@gmail.com</a>.</p>
                 `;
             } else {
                 titleEl.textContent = 'Terms & Conditions';
                 bodyEl.innerHTML = `
-                    <p><strong class="text-espresso">Educational Use:</strong> All notes, lab outputs, and question papers on Academic Folio are provided for peer study and reference.</p>
+                    <p><strong class="text-espresso">Educational Use:</strong> All notes, lab outputs, and question papers on Exam Mitra are provided for peer study and reference.</p>
                     <p><strong class="text-espresso">Academic Integrity:</strong> Do not submit shared materials as-is where original work is required by your institution.</p>
                     <p><strong class="text-espresso">Availability:</strong> Content may be updated, corrected, or removed by maintainers without prior notice.</p>
                 `;
@@ -2643,7 +2643,7 @@
 
             if (!isOwnerMode || !currentUser) {
                 const msg = 'Upload blocked: Sign in with the Owner account first.';
-                console.error('[Academic Folio Upload]', msg, { isOwnerMode, currentUserId: currentUser?.id });
+                console.error('[Exam Mitra Upload]', msg, { isOwnerMode, currentUserId: currentUser?.id });
                 showToast(msg);
                 return;
             }
@@ -2659,7 +2659,7 @@
 
             if (!title || !subject) {
                 const msg = 'Please enter both a Resource Title and Subject.';
-                console.error('[Academic Folio Upload]', msg);
+                console.error('[Exam Mitra Upload]', msg);
                 showToast(msg);
                 return;
             }
@@ -2719,7 +2719,7 @@
                     });
 
                 if (insertError) {
-                    console.warn('[Academic Folio Upload] DB insert failed; cleaning up orphaned storage object:', storagePath);
+                    console.warn('[Exam Mitra Upload] DB insert failed; cleaning up orphaned storage object:', storagePath);
                     await supabase.storage.from(STORAGE_BUCKET).remove([storagePath]).catch(() => {});
                     throw new Error(
                         `Database insert failed (${insertError.code || 'error'}): ${insertError.message}`
@@ -2732,7 +2732,7 @@
                 showToast('Published!');
             } catch (err) {
                 const detail = err?.message || String(err);
-                console.error('[Academic Folio Upload Error]', err);
+                console.error('[Exam Mitra Upload Error]', err);
                 setProgress(0, `Failed: ${detail}`);
                 showToast(detail);
             } finally {
@@ -2797,7 +2797,7 @@
         window.downloadAllManifest = function() {
             const blob = new Blob([allResources.map((r, i) => `${i + 1}. ${r.title} (${r.subject})`).join('\n')], { type: 'text/plain' });
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob); a.download = 'Academic_Folio_Index.txt';
+            a.href = URL.createObjectURL(blob); a.download = 'Exam_Mitra_Index.txt';
             document.body.appendChild(a); a.click(); a.remove();
         };
         window.sharePortal = () => { navigator.clipboard?.writeText(window.location.href); showToast('Portal link copied!'); };
@@ -2915,8 +2915,8 @@
             const href = window.location.href || '';
             const hash = window.location.hash || '';
             const search = window.location.search || '';
-            const savedHash = sessionStorage.getItem('folio_pending_recovery_hash') || '';
-            const savedSearch = sessionStorage.getItem('folio_pending_recovery_search') || '';
+            const savedHash = sessionStorage.getItem('exam_mitra_pending_recovery_hash') || '';
+            const savedSearch = sessionStorage.getItem('exam_mitra_pending_recovery_search') || '';
             return (
                 isPasswordRecoveryActive ||
                 href.includes('type=recovery') ||
@@ -2984,17 +2984,17 @@
         window.closeRecoveryPasswordModal = () => {
             isPasswordRecoveryActive = false;
             window.__FORCE_RECOVERY_MODAL__ = false;
-            sessionStorage.removeItem('folio_pending_recovery_url');
-            sessionStorage.removeItem('folio_pending_recovery_hash');
-            sessionStorage.removeItem('folio_pending_recovery_search');
+            sessionStorage.removeItem('exam_mitra_pending_recovery_url');
+            sessionStorage.removeItem('exam_mitra_pending_recovery_hash');
+            sessionStorage.removeItem('exam_mitra_pending_recovery_search');
             document.getElementById('recoveryPasswordModal')?.classList.add('hidden');
             syncLoginFirstGate();
         };
         window.applyRecoveryRedirectUrl = () => {
             const rawTarget = (document.getElementById('recoveryRedirectInput')?.value || (window.location.origin + window.location.pathname)).trim();
             const normalizedTarget = rawTarget.endsWith('/') ? rawTarget : rawTarget + '/';
-            const search = window.location.search || sessionStorage.getItem('folio_pending_recovery_search') || '';
-            const hash = window.location.hash || sessionStorage.getItem('folio_pending_recovery_hash') || '';
+            const search = window.location.search || sessionStorage.getItem('exam_mitra_pending_recovery_search') || '';
+            const hash = window.location.hash || sessionStorage.getItem('exam_mitra_pending_recovery_hash') || '';
             window.location.replace(normalizedTarget + search + hash);
         };
         window.submitNewRecoveryPassword = async function(e) {
@@ -3008,8 +3008,8 @@
 
             let { data: { session } } = await supabase.auth.getSession();
             if (!session?.user) {
-                const hashParams = new URLSearchParams((window.location.hash || sessionStorage.getItem('folio_pending_recovery_hash') || '').replace(/^#/, ''));
-                const searchParams = new URLSearchParams((window.location.search || sessionStorage.getItem('folio_pending_recovery_search') || '').replace(/^\?/, ''));
+                const hashParams = new URLSearchParams((window.location.hash || sessionStorage.getItem('exam_mitra_pending_recovery_hash') || '').replace(/^#/, ''));
+                const searchParams = new URLSearchParams((window.location.search || sessionStorage.getItem('exam_mitra_pending_recovery_search') || '').replace(/^\?/, ''));
                 const accessToken = hashParams.get('access_token');
                 const refreshToken = hashParams.get('refresh_token');
                 const tokenHash = searchParams.get('token_hash') || hashParams.get('token_hash');
@@ -3038,9 +3038,9 @@
             if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
             isPasswordRecoveryActive = false;
             window.__FORCE_RECOVERY_MODAL__ = false;
-            sessionStorage.removeItem('folio_pending_recovery_url');
-            sessionStorage.removeItem('folio_pending_recovery_hash');
-            sessionStorage.removeItem('folio_pending_recovery_search');
+            sessionStorage.removeItem('exam_mitra_pending_recovery_url');
+            sessionStorage.removeItem('exam_mitra_pending_recovery_hash');
+            sessionStorage.removeItem('exam_mitra_pending_recovery_search');
             currentUser = data.user || session.user;
             if (window.history && window.history.replaceState) {
                 window.history.replaceState({}, document.title, window.location.pathname);
@@ -3067,7 +3067,7 @@
             const nowIso = new Date().toISOString();
             currentAlertItems = [];
             notifications = [];
-            localStorage.setItem('folio_notifications', '[]');
+            localStorage.setItem('exam_mitra_notifications', '[]');
             setNotificationBadgeCount(0);
             renderNotifications();
 
@@ -3081,7 +3081,7 @@
                     .from('user_notification_state')
                     .upsert(userNotificationState, { onConflict: 'user_id' });
                 if (error) {
-                    console.warn('[Academic Folio] Mark all read state save failed:', error.message);
+                    console.warn('[Exam Mitra] Mark all read state save failed:', error.message);
                 }
             }
         };
@@ -3129,7 +3129,7 @@
             if (error) console.warn('Push subscription save failed:', error);
         }
 
-        async function showUploadBrowserNotification(fileName, subject = 'Academic Folio') {
+        async function showUploadBrowserNotification(fileName, subject = 'Exam Mitra') {
             const body = `${fileName} is uploaded check it`;
             if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
@@ -3137,7 +3137,7 @@
                 if ('serviceWorker' in navigator) {
                     const reg = await navigator.serviceWorker.getRegistration();
                     if (reg) {
-                        await reg.showNotification(subject || 'Academic Folio', {
+                        await reg.showNotification(subject || 'Exam Mitra', {
                             body,
                             tag: `upload-${fileName}`,
                             renotify: true
@@ -3145,7 +3145,7 @@
                         return;
                     }
                 }
-                const n = new Notification(subject || 'Academic Folio', { body });
+                const n = new Notification(subject || 'Exam Mitra', { body });
                 n.onclick = () => {
                     window.focus();
                     document.getElementById('notifPanel')?.classList.remove('hidden');
@@ -3185,7 +3185,7 @@
             };
             currentAlertItems = [entry, ...currentAlertItems.filter(n => n.id !== entry.id)].slice(0, 20);
             notifications = currentAlertItems.slice(0, 20);
-            localStorage.setItem('folio_notifications', JSON.stringify(notifications));
+            localStorage.setItem('exam_mitra_notifications', JSON.stringify(notifications));
 
             if (!skipBadgeIncrement) {
                 setNotificationBadgeCount(unreadNotifCount + 1);
@@ -3586,7 +3586,7 @@
 
     <script>
         (function() {
-            const GEMINI_KEY_STORAGE = 'folio_gemini_api_key';
+            const GEMINI_KEY_STORAGE = 'exam_mitra_gemini_api_key';
 
             // Base curated question bank matching your exact SEMESTER_SUBJECTS
             const QUIZ_BANK = {
@@ -3760,7 +3760,7 @@
             }
 
             // Track recently asked questions per subject in localStorage so offline mode avoids repeats
-            const SEEN_QUIZ_KEY = 'folio_seen_quiz_questions_v1';
+            const SEEN_QUIZ_KEY = 'exam_mitra_seen_quiz_questions_v1';
             function getSeenSet(subject) {
                 try {
                     const map = JSON.parse(localStorage.getItem(SEEN_QUIZ_KEY) || '{}');
@@ -4227,13 +4227,13 @@ Return strictly a valid JSON array of objects, each with:
                     document.getElementById('quizFeedbackText').textContent =
                         pct >= 80 ? 'Great command over ' + quizState.subject + '! Hit "Generate New Questions" for another fresh set.'
                         : pct >= 50 ? 'Solid effort! Review the explanations and generate a new set to practice more.'
-                        : 'Good starting point. Check your Semester notes in Academic Folio and try a fresh set.';
+                        : 'Good starting point. Check your Semester notes in Exam Mitra and try a fresh set.';
                     if (window.lucide) lucide.createIcons();
                 }
             };
 
             // ===== Daily To-Do List Logic =====
-            const TODO_KEY = 'folio_daily_todos_v1';
+            const TODO_KEY = 'exam_mitra_daily_todos_v1';
             let todos = [];
             try { todos = JSON.parse(localStorage.getItem(TODO_KEY) || '[]'); } catch (e) { todos = []; }
 
